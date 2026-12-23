@@ -1,0 +1,1778 @@
+﻿using NeoRune;
+using System.Collections.Generic;
+using UE.EnhancedInput;
+using UE.AngelscriptEnhancedInput;
+using UE.CoreUObject;
+using UE.Engine;
+using UE.GameplayAbilities;
+using UE.GameplayMessageRuntime;
+using UE.GameplayTags;
+using UE.SWCoreGAS;
+using UE.SWCoreGameplay;
+using UE.Dungeons;
+using UE.SlateCore;
+using UE.UMG;
+using UE.SWCoreTypes;
+using UE.WorldStateSystem;
+
+namespace RiftBossProbe;
+
+/// <summary>Per-request response object; callbacks are bound to this ticket, never looked up by scene scan.</summary>
+public class RiftBossTicket : UActorSpawnResponseObjectDelegates
+{
+    public ModActor Owner;
+    public FGameplayTag SpawnTag;
+    public AActor ResolvedActor;
+    public AActor ConstructedActor;
+    public bool Ready;
+    public bool Failed;
+    public bool ConstructSeen;
+    public bool SetupComplete;
+
+    public void Bind(ModActor owner, FGameplayTag tag)
+    {
+        Owner = owner;
+        SpawnTag = tag;
+        OnPostConstruct += OnOwnConstructed;
+        OnPostSpawn += OnOwnSpawned;
+        OnFailedSpawn += OnOwnFailed;
+    }
+
+    void OnOwnConstructed(AActor actor)
+    {
+        if (Owner != null) Owner.HandleConstructed(this, actor);
+    }
+
+    void OnOwnSpawned(AActor actor)
+    {
+        if (Owner != null) Owner.HandleSpawned(this, actor);
+    }
+
+    void OnOwnFailed(TSoftClassPtr<AActor> actorClass, AActor constructedActor)
+    {
+        if (Owner != null) Owner.HandleFailed(this);
+    }
+
+    public void Unbind()
+    {
+        OnPostConstruct -= OnOwnConstructed;
+        OnPostSpawn -= OnOwnSpawned;
+        OnFailedSpawn -= OnOwnFailed;
+        Owner = null;
+    }
+}
+
+public class RiftBossProbeHud : ScreenWidget
+{
+    UTextBlock body;
+
+    public static RiftBossProbeHud Open(UObject context)
+    {
+        var widget = UWidgetBlueprintLibrary.Create(context, Unreal.ClassOf<RiftBossProbeHud>(), World.PlayerController(context)) as RiftBossProbeHud;
+        if (widget == null || !widget.Build()) return null;
+        widget.ShowAt(new FVector2D { X = 0, Y = 112 }, new FVector2D { X = 0.5f, Y = 0 }, ScreenWidget.UnderGameUI);
+        return widget;
+    }
+
+    bool Build()
+    {
+        var tree = WidgetTree;
+        if (tree == null)
+        {
+            tree = UGameplayStatics.SpawnObject(Unreal.ClassOf<UWidgetTree>(), this) as UWidgetTree;
+            WidgetTree = tree;
+        }
+        var frame = UGameplayStatics.SpawnObject(Unreal.ClassOf<UBorder>(), tree) as UBorder;
+        body = UGameplayStatics.SpawnObject(Unreal.ClassOf<UTextBlock>(), tree) as UTextBlock;
+        if (tree == null || frame == null || body == null) return false;
+        var font = body.Font;
+        font.Size = 13;
+        body.SetFont(font);
+        body.SetColorAndOpacity(new FSlateColor
+        {
+            SpecifiedColor = new FLinearColor { R = 1f, G = 0.78f, B = 0.5f, A = 1 },
+            ColorUseRule = ESlateColorStylingMode.UseColor_Specified,
+        });
+        frame.SetBrushColor(new FLinearColor { R = 0, G = 0, B = 0, A = 0.82f });
+        frame.SetPadding(new FMargin { Left = 14, Top = 9, Right = 14, Bottom = 9 });
+        frame.AddChild(body);
+        tree.RootWidget = frame;
+        return true;
+    }
+
+    public void SetStatus(string text)
+    {
+        if (body != null) body.SetText(text);
+    }
+}
+
+/// <summary>
+/// Offline-only, unattended native Boss probe. It detects a stable local in-game world without input,
+/// runs one guarded native melee action in a single round: native Soul Witch request -> sample targetability/hostility/HP ->
+/// stop on first hero HP drop or five seconds -> tear down the exact owned actor -> audit at +1s ->
+/// quarantine the hero for four more seconds. A persistent diagnostic marker prevents repeats
+/// across level reloads.
+/// It never sends OS input, damages an actor directly, loots, claims rewards or writes inventory/quests.
+/// </summary>
+[ModSetting.Heading("Rift Boss Probe 0.2.9 - 原生 GAS 攻击 + 真实死亡判定 + 召唤物/毒云归属清理")]
+[ModSetting.Text("仅限离线单人测试英雄。进入可游玩区域后无需点按钮：自动预检→原生生成 Soul Witch→采样→清理→1秒复查→4秒隔离观察；仅一次，近距离自动请求一次普通近战。首次测到英雄掉血或满5秒即清理，禁止主动攻击或拾取。")]
+[ModSetting.EventButton("BossStop", "停止自动测试并清理当前目标", ButtonText = "停止自动测试并清理当前目标")]
+
+public class ModActor : AActor, IModSettings
+{
+    const int Detecting = 0;
+    const int PreflightState = 1;
+    const int SpawnRequest = 2;
+    const int Observing = 3;
+    const int Auditing = 4;
+    const int Quarantine = 5;
+    const int Completed = 6;
+    const int Halted = 7;
+
+    const int MaxRounds = 1;
+    const double DetectDwellSeconds = 1.0;
+    const double SpawnTimeoutSeconds = 8.0;
+    const double ObserveForSeconds = 5.0;
+    const double PollSeconds = 0.25;
+    const double AuditSeconds = 1.0;
+    const double QuarantineSeconds = 4.0;
+    const float MinHeroFraction = 0.5f;
+
+    RiftBossTicket ticket;
+    AActor enemy;
+    RiftBossProbeHud hud;
+    UAsyncAction_ListenForGameplayMessage deathListener;
+    string selectedTag = "";
+    string selectedLabel = "";
+    string stateText = "SCANNING - local in-game world with valid hero";
+    string resultText = "";
+    string enemyText = "-";
+    string targetText = "?";
+    string hostileText = "?";
+    int state = Detecting;
+    double observeDeadline;
+    double spawnedAt;
+    double nextPoll;
+    double detectSince = -1;
+    double detectNextPoll;
+    double auditAt;
+    double quarantineDeadline;
+    double quarantineNextPoll;
+    string bossRead = "-";
+    string heroRead = "-";
+    string elapsed = "-";
+    float lastEnemyHealth = -1f;
+    float lastHeroHealth = -1f;
+    float previousHeroHealth = -1f;
+    bool heroSampleSeen;
+    bool sawHealthy;
+    bool sawHeroDamage;
+    bool stopped;
+
+    string saved = "";
+    int frames;
+    int bCount;
+    int hCount;
+    float bFirst;
+    float hFirst;
+    float bLast;
+    float hLast;
+    float bLow;
+    float hLow;
+    string targetEver = "?";
+    string hostileEver = "?";
+    string firstDrop = "-";
+
+    string pendingStop = "";
+    int durationMs;
+    int checks;
+    float baseline = -1f;
+    string exportStatus = "-";
+    int issuedCount;
+    string endReason = "none";
+    string heroLookup = "NA";
+    string bossLookup = "NA";
+    bool auditPending;
+    AActor tracked;
+
+    string sessionKey = "";
+    int roundNo;
+    int completedRounds;
+    float sessionInitialHp = -1f;
+    float quarantineRefHp = -1f;
+    string lastAudit = "NA";
+    int detectGood;
+    bool autoEnabled = true;
+    bool manualStopRequested;
+    ABaseCharacter subject;
+
+    protected override void ReceiveBeginPlay()
+    {
+        stopped = false;
+        sessionKey = NewKey();
+        roundNo = 0;
+        completedRounds = 0;
+        sessionInitialHp = -1f;
+        autoEnabled = true;
+        manualStopRequested = false;
+        detectSince = -1;
+        detectNextPoll = 0;
+        detectGood = 0;
+        ticket = null;
+        enemy = null;
+        tracked = null;
+        ResetStats();
+        ResetRoundFields();
+        state = Detecting;
+        stateText = "SCANNING - local in-game world with valid hero";
+        EnsureDeathListener();
+        UpdateHud();
+    }
+
+    string NewKey()
+    {
+        return UKismetGuidLibrary.Conv_GuidToString(UKismetGuidLibrary.NewGuid());
+    }
+
+    void EnsureDeathListener()
+    {
+        if (deathListener != null || stopped) return;
+        deathListener = GameEvents.Listen(this, GameChannels.UIPlayerDied, null, false);
+        if (deathListener != null) deathListener.OnMessageReceived += OnPlayerDied;
+    }
+
+    void OnPlayerDied(UAsyncAction_ListenForGameplayMessage message, FGameplayTag channel)
+    {
+        if (stopped) return;
+        if (state == Detecting) return;
+        if (state == PreflightState) { FailRound("pre-death"); return; }
+        if (state == SpawnRequest) { pendingStop = "pending-death"; return; }
+        if (state == Observing)
+        {
+            resultText = "hero-death";
+            // Death message is independent of sampled health.
+            Say("REAL HERO DEATH MESSAGE after candidate spawn; stopping and cleaning target", 10f);
+            UpdateHud();
+            FinishObservation("hero-death");
+            return;
+        }
+        if (state == Auditing || state == Quarantine)
+        {
+            FinishSession("hero-death-after-cleanup", false);
+        }
+    }
+
+    void StopDeathListener()
+    {
+        if (deathListener == null) return;
+        deathListener.OnMessageReceived -= OnPlayerDied;
+        GameEvents.Stop(deathListener);
+        deathListener = null;
+    }
+
+    void Say(string message, float seconds)
+    {
+        GameUI.Toast(this, "RiftBossProbe: " + message, seconds);
+    }
+
+    string EnvironmentShort()
+    {
+        string issue = GateIssue();
+        if (issue == "") return "OK";
+        if (issue == "not-ingame") return "WAIT-CUTSCENE";
+        return issue;
+    }
+
+    void UpdateHud()
+    {
+        if (stopped) return;
+        if (hud == null) hud = RiftBossProbeHud.Open(this);
+        if (hud == null) return;
+        if ((state == Completed || state == Halted) && saved != "")
+        {
+            hud.SetStatus(saved);
+            return;
+        }
+        string s = "RIFT 0.2.9 AUTO  R" + Num(roundNo) + "/" + Num(MaxRounds) + "  AUTO=" + (autoEnabled ? "ON" : "OFF") + "\n";
+        s += "GATE: " + EnvironmentShort() + "  AUDIT: " + lastAudit + "\n";
+        s += "STATE: " + stateText + "\n";
+        s += "CANDIDATE: " + (selectedLabel != "" ? selectedLabel : "-") + "\n";
+        s += "ENEMY: " + enemyText + "   TARGETABLE: " + targetText + "   HOSTILE: " + hostileText + "\n";
+        s += "B HP: " + HpText(lastEnemyHealth) + " " + bossRead + "\n";
+        s += "H " + heroRead + "\n";
+        s += "t=" + elapsed + " HERO HP: " + (lastHeroHealth >= 0f ? UKismetStringLibrary.Conv_DoubleToString(lastHeroHealth) : "?") + "  CLEANED: " + Num(issuedCount) + "\n";
+        s += "RESULT: " + (resultText != "" ? resultText : "-");
+        hud.SetStatus(s);
+    }
+
+    void HideHud()
+    {
+        if (hud == null) return;
+        hud.Hide();
+        hud = null;
+    }
+
+    float LegacyHealth(ABaseCharacter character)
+    {
+        if (character == null) return -1f;
+        var asc = character.AbilitySystemComponent;
+        if (asc == null) return -1f;
+        return asc.GetGameplayAttributeCurrentValue(Unreal.ClassOf<USWAttributeSet>(), "Health");
+    }
+
+    string HpText(float value)
+    {
+        return value >= 0f ? UKismetStringLibrary.Conv_DoubleToString(value) : "?";
+    }
+
+    float ReadHp(ABaseCharacter unit, bool boss)
+    {
+        float hp = -1f;
+        string lookup = "unit";
+        string info = "no character";
+        if (unit != null)
+        {
+            var asc = unit.AbilitySystemComponent;
+            lookup = "asc";
+            info = "no ASC";
+            if (asc != null && UKismetSystemLibrary.IsValid(asc))
+            {
+                info = UKismetSystemLibrary.GetClassDisplayName(UGameplayStatics.GetObjectClass(asc));
+                lookup = "attr";
+                FGameplayAttribute attr;
+                if (USWCoreGASUtil.TryGetAttributeSlow(asc, "Health", out attr))
+                {
+                    bool found = false;
+                    float value = asc.GetGameplayAttributeValue(attr, out found);
+                    info += found ? " try=Y found=Y" : " try=Y found=N";
+                    lookup = found ? "invalid" : "missing";
+                    if (found && value >= 0f) { hp = value; lookup = "ok"; }
+                }
+                else info += " try=N found=-";
+                info += " old=" + UKismetStringLibrary.Conv_DoubleToString(LegacyHealth(unit));
+            }
+        }
+        if (boss) bossLookup = lookup;
+        else heroLookup = lookup;
+        if (boss) bossRead = info;
+        else heroRead = info;
+        return hp;
+    }
+
+    void ResetStats()
+    {
+        frames = 0;
+        bCount = 0;
+        hCount = 0;
+        bFirst = -1f;
+        hFirst = -1f;
+        bLast = -1f;
+        hLast = -1f;
+        bLow = -1f;
+        hLow = -1f;
+        targetEver = "?";
+        hostileEver = "?";
+        firstDrop = "-";
+    }
+
+    void ResetRoundFields()
+    {
+        pendingStop = "";
+        durationMs = 0;
+        checks = 0;
+        baseline = -1f;
+        auditPending = false;
+        tracked = null;
+        issuedCount = 0;
+        endReason = "none";
+        heroLookup = "NA";
+        bossLookup = "NA";
+        quarantineRefHp = -1f;
+        postCount = 0;
+        postLast = -1f;
+        postMin = -1f;
+        postPeak = -1f;
+        dropFrom = -1f;
+        dropTo = -1f;
+        dropMs = -1;
+        postGap = false;
+        previousHeroHealth = -1f;
+        lastHeroHealth = -1f;
+        lastEnemyHealth = -1f;
+        heroSampleSeen = false;
+        sawHealthy = false;
+        sawHeroDamage = false;
+        bossRead = "-";
+        heroRead = "-";
+        elapsed = "-";
+        enemyText = "-";
+        targetText = "?";
+        hostileText = "?";
+        resultText = "";
+        saved = "";
+        manualStopRequested = false;
+        diagKeys = -1; diagCtx = -1; diagInst = -1; diagHasInst = -1; diagTrig0 = -1;
+        diagTrigMask = 0; diagValAny = 0; diagInjAny = 0; diagMontageAny = 0; diagTicks = 0;
+        diagUntil = -1; diagDone = false;
+        diagAnimAny = 0; diagYawSeen = false; diagYaw0 = 0; diagCtrlYaw0 = -999.0; diagCtrlSeen = false; diagYawMaxDelta = 0;
+        diagPcValAny = 0; diagHeroEic = -1; diagPcEic = -1; diagHeroInput = -1; diagPcInput = -1;
+        diagActType = -1; diagMappings = -1; diagCtxData = -1;
+        sent = false; activationAttempted = false; lowerFrames = 0; beforeStrike = -1f; hitMin = -1f;
+        actionResult = "not-sent"; meleeAbilityName = ""; meleeScore = -1;
+        bossKillConfirmed = false; bossDeathSource = "none"; teardownIssued = false; bossZeroFrames = 0;
+        ownedSummons.Clear(); trackedSummons.Clear();
+        summonOwnedCount = 0; summonCleanedCount = 0; unownedSkippedCount = 0; summonAuditAlive = 0;
+    }
+
+    string Seen(string oldValue, string current)
+    {
+        if (oldValue == "YES" || current == "YES") return "YES";
+        if (oldValue == "NO" || current == "NO") return "NO";
+        return "?";
+    }
+
+    void Record(float b, float h)
+    {
+        frames++;
+        targetEver = Seen(targetEver, targetText);
+        hostileEver = Seen(hostileEver, hostileText);
+        if (b >= 0f)
+        {
+            if (bCount == 0) bFirst = b;
+            if (bCount == 0 || b < bLow) bLow = b;
+            bLast = b;
+            bCount++;
+        }
+        if (h >= 0f)
+        {
+            if (hCount == 0) hFirst = h;
+            if (hCount == 0 || h < hLow) hLow = h;
+            hLast = h;
+            hCount++;
+        }
+    }
+
+    string Summary(string reason, int issued)
+    {
+        string line = "RIFT 0.2.9 AUTO R" + Num(roundNo) + "/" + Num(MaxRounds) + "   " + selectedTag + "   samples=" + Num(frames);
+        line += "\nBOSS HP first / low / last   " + HpText(bFirst) + " / " + HpText(bLow) + " / " + HpText(bLast) + "   valid=" + Num(bCount);
+        line += "\nHERO HP first / low / last   " + HpText(hFirst) + " / " + HpText(hLow) + " / " + HpText(hLast) + "   valid=" + Num(hCount);
+        line += "\nEVER   TARGETABLE " + targetEver + "   HOSTILE " + hostileEver;
+        line += "\nDROP " + firstDrop + "   END " + reason + "   AUDIT " + lastAudit;
+        line += "\nB " + bossRead + "\nH " + heroRead;
+        line += "\nCleanup issued=" + Num(issued) + "   adds unknown";
+        return line;
+    }
+
+    string SessionSummary(string reason, bool complete)
+    {
+        string head = "RIFT 0.2.9 AUTO SESSION   R" + Num(roundNo) + "/" + Num(MaxRounds) + " confirmed=" + Num(completedRounds);
+        head += "\nSESSION " + sessionKey;
+        head += "\nRESULT " + (complete ? "COMPLETED" : "HALTED") + "   reason=" + reason + "   lastAudit=" + lastAudit;
+        head += "\n" + Summary(endReason, issuedCount);
+        return head;
+    }
+
+    void Sample(double age)
+    {
+        elapsed = UKismetStringLibrary.Conv_IntToString((int)age);
+        stateText = "AUTO MELEE / ONE PULSE / 5s";
+        var unit = enemy as ABaseCharacter;
+        var hero = World.Player(this) as ABaseCharacter;
+        if (!UKismetSystemLibrary.IsValid(hero)) hero = null;
+        targetText = unit == null ? "?" : (unit.IsTargetable() ? "YES" : "NO");
+        hostileText = unit == null || hero == null ? "?" : (unit.IsHostileTowards(hero) ? "YES" : "NO");
+        float hp = ReadHp(unit, true);
+        float heroHp = ReadHp(hero, false);
+        Record(hp, heroHp);
+        if (hp > 0f) sawHealthy = true;
+        if (!teardownIssued && sawHealthy && bossLookup == "ok" && hp >= 0f && hp <= 0.01f)
+        {
+            bossZeroFrames++;
+            bossKillConfirmed = true;
+            bossDeathSource = "hp-zero";
+        }
+        if (lastEnemyHealth >= 0f && hp >= 0f && hp != lastEnemyHealth)
+            Say("Boss HP " + HpText(lastEnemyHealth) + " -> " + HpText(hp), 5f);
+        CollectOwnedSummons();
+        if (heroSampleSeen && heroHp >= 0f && heroHp < previousHeroHealth - 0.05f && !sawHeroDamage)
+        {
+            sawHeroDamage = true;
+            resultText = "Hero HP " + HpText(previousHeroHealth) + " -> " + HpText(heroHp);
+            firstDrop = resultText;
+            Say(resultText, 6f);
+        }
+        lastEnemyHealth = hp;
+        lastHeroHealth = heroHp;
+        previousHeroHealth = heroHp;
+        heroSampleSeen = heroHp >= 0f;
+        UpdateHud();
+    }
+
+    bool IsActive()
+    {
+        return state == Detecting || state == PreflightState || state == SpawnRequest || state == Observing || state == Auditing || state == Quarantine;
+    }
+
+    int DestroyTracked(AActor actor)
+    {
+        int issued = 0;
+        if (actor != null && actor != this && actor != World.Player(this) && UKismetSystemLibrary.IsValid(actor))
+        {
+            USWGameplayUtil.DeprecatedActorTeardown(actor);
+            if (UKismetSystemLibrary.IsValid(actor)) actor.K2_DestroyActor();
+            issued++;
+        }
+        return issued;
+    }
+
+    // 0.2.9: Strict provenance-based summon/hazard ownership tracking.
+    // Never destroys any actor whose Owner/Instigator chain cannot be proven to originate from our spawned target.
+    List<AActor> ownedSummons = new List<AActor>();
+    List<AActor> trackedSummons = new List<AActor>();
+    int summonOwnedCount;
+    int summonCleanedCount;
+    int unownedSkippedCount;
+    int summonAuditAlive;
+
+    bool IsOwnedByTarget(AActor candidate, AActor root)
+    {
+        if (candidate == null || root == null) return false;
+        if (candidate == this || candidate == root || candidate == World.Player(this) || candidate == World.PlayerController(this)) return false;
+        if (!UKismetSystemLibrary.IsValid(candidate)) return false;
+        var owner = candidate.GetOwner();
+        var inst = candidate.GetInstigator();
+        if (owner == root || inst == root) return true;
+        if (owner != null && ownedSummons.Contains(owner)) return true;
+        if (inst != null && ownedSummons.Contains(inst)) return true;
+        return false;
+    }
+
+    void CollectOwnedSummons()
+    {
+        if (enemy == null || !UKismetSystemLibrary.IsValid(enemy)) return;
+        List<AActor> allActors;
+        UGameplayStatics.GetAllActorsOfClass(this, Unreal.ClassOf<AActor>(), out allActors);
+        if (allActors == null) return;
+        int skippedThisPass = 0;
+        for (int pass = 0; pass < 2; pass++)
+        {
+            foreach (var actor in allActors)
+            {
+                if (actor == null || actor == this || actor == enemy || actor == World.Player(this) || actor == World.PlayerController(this)) continue;
+                if (!UKismetSystemLibrary.IsValid(actor)) continue;
+                if (ownedSummons.Contains(actor)) continue;
+                if (IsOwnedByTarget(actor, enemy))
+                {
+                    ownedSummons.Add(actor);
+                    summonOwnedCount = ownedSummons.Count;
+                }
+                else if (pass == 1)
+                {
+                    skippedThisPass++;
+                }
+            }
+        }
+        if (skippedThisPass > unownedSkippedCount) unownedSkippedCount = skippedThisPass;
+    }
+
+    int CleanupTrackedTarget()
+    {
+        teardownIssued = true;
+        CollectOwnedSummons();
+        trackedSummons.Clear();
+        int summonCleaned = 0;
+        foreach (var s in ownedSummons)
+        {
+            if (s != null)
+            {
+                trackedSummons.Add(s);
+                summonCleaned += DestroyTracked(s);
+            }
+        }
+        summonCleanedCount = summonCleaned;
+        ownedSummons.Clear();
+        if (ticket != null)
+        {
+            ticket.Unbind();
+            ticket = null;
+        }
+        int issued = DestroyTracked(enemy);
+        enemy = null;
+        return issued;
+    }
+
+    void FinishObservation(string result)
+    {
+        if (state == Completed || state == Halted || state == Auditing || state == Quarantine) return;
+        if (state == Observing) durationMs = (int)((World.RealTime(this) - spawnedAt) * 1000.0);
+        if (sent && actionResult == "activated" && lowerFrames == 0 && !bossKillConfirmed)
+            actionResult = "activated-no-hit";
+        state = Auditing;
+        stateText = "AUDITING - cleanup issued; target check at +1s";
+        resultText = result;
+        tracked = enemy;
+        int cleaned = CleanupTrackedTarget();
+        issuedCount = cleaned;
+        endReason = result;
+        auditPending = true;
+        cleanupTime = World.RealTime(this);
+        postPeak = lastHeroHealth;
+        checkAt = cleanupTime + PollSeconds;
+        auditAt = cleanupTime + AuditSeconds;
+        lastAudit = "NA";
+        ExportMarker("end");
+        WriteFile("RGA029_" + sessionKey + "_" + actionResult + "_" + Metric(beforeStrike) + "_" + Metric(hitMin) + "_" + Num(lowerFrames) + ".png");
+        WriteFile("RGD029_" + sessionKey + "_" + Num(roundNo) + "_" + (bossKillConfirmed ? "1" : "0") + "_" + bossDeathSource + "_" + Metric(bFirst) + "_" + Metric(bLast) + ".png");
+        WriteFile(DiagMarker());
+        ReadEffects("end");
+        saved = Summary(result, cleaned) + "\nExport " + exportStatus + "  pre HP " + HpText(baseline);
+        Say("ended: " + result + "; tracked-target cleanup issued=" + Num(cleaned), 11f);
+        UpdateHud();
+    }
+
+    void FailRound(string reason)
+    {
+        if (state == Completed || state == Halted || state == Auditing || state == Quarantine) return;
+        endReason = reason;
+        resultText = reason;
+        autoEnabled = false;
+        state = Halted;
+        stateText = "HALTED - " + reason;
+        ExportMarker("fail");
+        saved = SessionSummary(reason, false);
+        Say("HALTED: " + reason, 11f);
+        UpdateHud();
+    }
+
+    void FinishSession(string reason, bool complete)
+    {
+        if (state == Completed || state == Halted) return;
+        endReason = reason;
+        resultText = reason;
+        autoEnabled = false;
+        state = complete ? Completed : Halted;
+        stateText = complete ? "COMPLETED - automatic rounds finished" : "HALTED - " + reason;
+        ExportMarker(complete ? "done" : "halt");
+        if (reason == "post-audit-drop") ReadEffects("drop");
+        saved = SessionSummary(reason, complete);
+        Say(complete ? "AUTO COMPLETED " + Num(completedRounds) + " rounds" : "AUTO HALTED: " + reason, 12f);
+        UpdateHud();
+    }
+
+    void ArmRound(double now)
+    {
+        if (ticket != null || enemy != null || auditPending || lastAudit == "valid")
+        {
+            FinishSession("not-safe-to-arm", false);
+            return;
+        }
+        roundNo++;
+        if (roundNo > MaxRounds)
+        {
+            FinishSession("round-limit", true);
+            return;
+        }
+        ResetStats();
+        ResetRoundFields();
+        selectedTag = "SW.Mob.Witch.Type3";
+        selectedLabel = "Soul Witch / SW.Mob.Witch.Type3";
+        subject = null;
+        nextPoll = now;
+        readyAt = now + 3.0;
+        state = PreflightState;
+        stateText = "AUTO PREFLIGHT - stable offline + valid hero HP";
+        EnsureDeathListener();
+        Say("AUTO round " + Num(roundNo) + "/" + Num(MaxRounds) + " armed", 8f);
+        UpdateHud();
+    }
+
+    double readyAt;
+
+    double cleanupTime;
+    double checkAt;
+    int postCount;
+    int dropMs = -1;
+    float postLast = -1f;
+    float postMin = -1f;
+    float postPeak = -1f;
+    float dropFrom = -1f;
+    float dropTo = -1f;
+    bool postGap;
+
+    void RecordPost(double now, float hp)
+    {
+        if (!(hp > 0f)) { postGap = true; return; }
+        postCount++;
+        postLast = hp;
+        if (postMin < 0f || hp < postMin) postMin = hp;
+        if (dropMs < 0 && hp < postPeak - 0.05f)
+        {
+            dropMs = (int)((now - cleanupTime) * 1000.0);
+            dropFrom = postPeak;
+            dropTo = hp;
+        }
+        if (hp > postPeak) postPeak = hp;
+    }
+
+    void SampleAuditGap(double now)
+    {
+        if (state != Auditing || !auditPending || now < checkAt || now >= auditAt) return;
+        checkAt = now + PollSeconds;
+        if (GateIssue() != "" || subject == null || World.Player(this) != subject)
+        {
+            postGap = true;
+            return;
+        }
+        RecordPost(now, ReadHp(subject, false));
+    }
+
+    void TickAudit(double now)
+    {
+        if (!auditPending || now < auditAt) return;
+        auditPending = false;
+        string status = UKismetSystemLibrary.IsValid(tracked) ? "valid" : "invalid";
+        int aliveSummons = 0;
+        foreach (var s in trackedSummons)
+        {
+            if (s != null && UKismetSystemLibrary.IsValid(s)) aliveSummons++;
+        }
+        summonAuditAlive = aliveSummons;
+        if (aliveSummons > 0) status = "valid";
+        lastAudit = status;
+        ExportMarker(status);
+        WriteFile("RGS029_" + sessionKey + "_" + Num(roundNo) + "_o" + Num(summonOwnedCount) + "_c" + Num(summonCleanedCount) + "_u" + Num(unownedSkippedCount) + "_a" + Num(summonAuditAlive) + ".png");
+        saved += "\nTarget at +1s: " + status + "  summonsAlive=" + Num(aliveSummons) + "  export=" + exportStatus;
+        if (status == "valid")
+        {
+            int retried = DestroyTracked(tracked);
+            foreach (var s in trackedSummons)
+            {
+                if (s != null && UKismetSystemLibrary.IsValid(s)) retried += DestroyTracked(s);
+            }
+            issuedCount += retried;
+            tracked = null;
+            trackedSummons.Clear();
+            saved += "\nPost-audit cleanup retry issued=" + Num(retried);
+            autoEnabled = false;
+            if (state == Auditing) FinishSession("cleanup-still-valid", false);
+            UpdateHud();
+            return;
+        }
+        tracked = null;
+        trackedSummons.Clear();
+        if (state != Auditing)
+        {
+            UpdateHud();
+            return;
+        }
+        if (issuedCount > 0 && autoEnabled)
+        {
+            completedRounds = roundNo;
+            state = Quarantine;
+            stateText = "QUARANTINE - post-cleanup hero check " + Num((int)QuarantineSeconds) + "s";
+            quarantineDeadline = now + QuarantineSeconds;
+            quarantineNextPoll = now;
+            quarantineRefHp = lastHeroHealth;
+            Say("target invalid; quarantine " + Num((int)QuarantineSeconds) + "s before next round", 8f);
+        }
+        else
+        {
+            autoEnabled = false;
+            FinishSession(manualStopRequested ? "manual-stop" : (issuedCount > 0 ? "auto-disabled" : "cleanup-not-issued"), false);
+            return;
+        }
+        UpdateHud();
+    }
+
+    void TickQuarantine(double now)
+    {
+        if (state != Quarantine) return;
+        if (now < quarantineNextPoll) return;
+        quarantineNextPoll = now + PollSeconds;
+        if (!autoEnabled)
+        {
+            FinishSession("manual-stop", false);
+            return;
+        }
+        string issue = GateIssue();
+        if (issue != "" || World.Player(this) != subject)
+        {
+            FinishSession(issue != "" ? "post-audit-" + issue : "context-change", false);
+            return;
+        }
+        var hero = World.Player(this) as ABaseCharacter;
+        float hp = ReadHp(hero, false);
+        RecordPost(now, hp);
+        lastHeroHealth = hp;
+        if (!(hp > 0f))
+        {
+            FinishSession("post-audit-hero-hp-invalid", false);
+            return;
+        }
+        if (postGap) { FinishSession("audit-sample-gap", false); return; }
+        if (dropMs >= 0 || hp < quarantineRefHp - 0.05f)
+        {
+            sawHeroDamage = true;
+            FinishSession("post-audit-drop", false);
+            return;
+        }
+        if (hp > quarantineRefHp) quarantineRefHp = hp;
+        float floor = sessionInitialHp > 0f ? sessionInitialHp * MinHeroFraction : 1f;
+        if (hp < floor)
+        {
+            FinishSession("hero-hp-low", false);
+            return;
+        }
+        if (now < quarantineDeadline)
+        {
+            UpdateHud();
+            return;
+        }
+        if (completedRounds >= 1)
+        {
+            FinishSession("rounds-complete", true);
+            return;
+        }
+        ArmRound(now);
+    }
+
+    void TickDetecting(double now)
+    {
+        if (!autoEnabled) return;
+        if (detectSince < 0)
+        {
+            detectSince = now;
+            detectNextPoll = now;
+            detectGood = 0;
+        }
+        if (now < detectNextPoll)
+        {
+            UpdateHud();
+            return;
+        }
+        detectNextPoll = now + PollSeconds;
+        string issue = GateIssue();
+        var hero = World.Player(this) as ABaseCharacter;
+        if (issue != "" || hero == null || !UKismetSystemLibrary.IsValid(hero))
+        {
+            detectGood = 0;
+            detectSince = now;
+            stateText = "WAITING - " + (issue != "" ? issue : "no-hero");
+            UpdateHud();
+            return;
+        }
+        float hp = ReadHp(hero, false);
+        if (!(hp > 0f))
+        {
+            detectGood = 0;
+            detectSince = now;
+            lastHeroHealth = hp;
+            stateText = "WAITING - hero-hp-invalid";
+            UpdateHud();
+            return;
+        }
+        if (detectGood > 0 && hp < lastHeroHealth - 0.05f)
+        {
+            detectGood = 1;
+            detectSince = now;
+        }
+        else detectGood++;
+        lastHeroHealth = hp;
+        stateText = "WAITING - stable " + Num(detectGood) + " / offline in-game";
+        if (now - detectSince >= DetectDwellSeconds && detectGood >= 4)
+        {
+            ArmRound(now);
+            return;
+        }
+        UpdateHud();
+    }
+
+    string GateIssue()
+    {
+        if (!LocalOnly()) return "not-offline";
+        if (World.PlayerController(this) == null) return "no-controller";
+        var worldState = USubsystemBlueprintLibrary.GetWorldSubsystem(this, Unreal.ClassOf<UWorldStateSubsystem>()) as UWorldStateSubsystem;
+        if (worldState == null) return "no-worldstate";
+        if (worldState.GetCurrentState() != EWorldState.InGame) return "not-ingame";
+        string level = World.LevelName(this);
+        if (string.IsNullOrEmpty(level)) return "no-level";
+        if (level.StartsWith("Menu")) return "menu-level";
+        return "";
+    }
+
+    bool LocalOnly()
+    {
+        return UKismetSystemLibrary.IsStandalone(this) && !UKismetSystemLibrary.IsSplitScreen(this);
+    }
+
+    string Num(int n) { return UKismetStringLibrary.Conv_IntToString(n); }
+
+    // Numeric fields only. No level names, player data, render of the world or save slot.
+    string Metric(float value)
+    {
+        if (value < 0f) return "x";
+        return UKismetStringLibrary.Conv_DoubleToString(value);
+    }
+
+    string Marker(string phase)
+    {
+        string name = "RGP029_" + sessionKey + "_" + Num(roundNo) + "_" + phase + "_" + endReason;
+        name += "_" + Metric(baseline) + "_" + Num(frames);
+        name += "_" + Metric(bFirst) + "_" + Metric(bLow) + "_" + Metric(bLast) + "_" + Num(bCount);
+        name += "_" + Metric(hFirst) + "_" + Metric(hLow) + "_" + Metric(hLast) + "_" + Num(hCount);
+        name += "_" + (targetEver == "?" ? "NA" : targetEver) + "_" + (hostileEver == "?" ? "NA" : hostileEver);
+        name += "_" + Num(issuedCount) + "_" + heroLookup + "_" + bossLookup;
+        name += "_" + Num(durationMs) + "_" + Num(postCount) + "_" + Metric(postMin) + "_" + Metric(postLast);
+        name += "_" + (dropMs < 0 ? "x" : Num(dropMs)) + "_" + Metric(dropFrom) + "_" + Metric(dropTo);
+        return name + "_" + (postGap ? "1" : "0") + ".png";
+    }
+
+    // Read effect definitions only. Never consume, dispel or change an effect.
+    string FxToken(string s)
+    {
+        string text = "";
+        int length = UKismetStringLibrary.Len(s);
+        for (int i = 0; i < length && i < 46; i++)
+        {
+            int c = UKismetStringLibrary.GetCharacterAsNumber(s, i);
+            if ((c >= 65 && c <= 90) || (c >= 97 && c <= 122) || (c >= 48 && c <= 57) || c == 45)
+                text += UKismetStringLibrary.GetSubstring(s, i, 1);
+            else if (c == 95) text += "~";
+            else text += "!";
+        }
+        if (length > 46) text += "+";
+        return text == "" ? "unknown" : text;
+    }
+
+    void ReadEffects(string phase)
+    {
+        if (sessionKey == "" || subject == null || !UKismetSystemLibrary.IsValid(subject) || World.Player(this) != subject || !LocalOnly()) return;
+        var asc = subject.AbilitySystemComponent;
+        if (asc == null || !UKismetSystemLibrary.IsValid(asc)) return;
+        var list = asc.GetActiveEffects(new FGameplayEffectQuery());
+        if (list == null) return;
+        string prefix = "RGFX029_" + sessionKey + "_" + Num(roundNo) + "_" + phase + "_" + Num(list.Count);
+        string names = "";
+        int part = 0;
+        int n = 0;
+        for (int i = 0; i < list.Count && i < 12; i++)
+        {
+            var effect = UAbilitySystemBlueprintLibrary.GetGameplayEffectFromActiveEffectHandle(list[i]);
+            string label = "unknown";
+            if (effect != null && UKismetSystemLibrary.IsValid(effect))
+                label = FxToken(UKismetSystemLibrary.GetClassDisplayName(UGameplayStatics.GetObjectClass(effect)));
+            names += "_" + label;
+            n++;
+            if (n == 2)
+            {
+                if (!WriteFile(prefix + "_" + Num(part) + names + ".png")) return;
+                part++;
+                names = "";
+                n = 0;
+            }
+        }
+        if (n > 0 || list.Count == 0) WriteFile(prefix + "_" + Num(part) + names + ".png");
+    }
+
+    bool ExportMarker(string phase)
+    {
+        if (sessionKey == "") return false;
+        bool ok = WriteFile(Marker(phase));
+        exportStatus = ok ? phase : "failed";
+        return ok;
+    }
+
+    bool WriteFile(string file)
+    {
+        string path = UKismetSystemLibrary.GetProjectSavedDirectory() + "Logs";
+        if (!UBlueprintPathsLibrary.DirectoryExists(path) || UBlueprintPathsLibrary.FileExists(path + "/" + file)) return false;
+        var blank = UKismetRenderingLibrary.CreateRenderTarget2D(this, 2, 2, ETextureRenderTargetFormat.RTF_RGBA8,
+            new FLinearColor { R = 0f, G = 0f, B = 0f, A = 1f }, false, false);
+        if (blank == null) return false;
+        UKismetRenderingLibrary.ExportRenderTarget(this, blank, path, file);
+        UKismetRenderingLibrary.ReleaseRenderTarget2D(blank);
+        if (!UBlueprintPathsLibrary.FileExists(path + "/" + file)) return false;
+        return true;
+    }
+
+    void Preflight(double now)
+    {
+        if (now < nextPoll) return;
+        nextPoll = now + PollSeconds;
+        string issue = GateIssue();
+        if (issue != "")
+        {
+            FailRound("env-" + issue);
+            return;
+        }
+        var hero = World.Player(this) as ABaseCharacter;
+        if (hero == null || !UKismetSystemLibrary.IsValid(hero))
+        {
+            FailRound("no-player");
+            return;
+        }
+        if (checks == 0) subject = hero;
+        if (subject != hero)
+        {
+            FailRound("player-changed");
+            return;
+        }
+        float hp = ReadHp(hero, false);
+        if (checks == 0)
+        {
+            baseline = hp;
+            if (sessionInitialHp <= 0f) sessionInitialHp = hp;
+        }
+        if (!(hp > 0f))
+        {
+            FailRound("hero-hp-invalid");
+            return;
+        }
+        if (checks > 0 && hp < lastHeroHealth - 0.05f)
+        {
+            FailRound("unsafe-drop");
+            return;
+        }
+        float floor = sessionInitialHp > 0f ? sessionInitialHp * MinHeroFraction : 1f;
+        if (hp < floor)
+        {
+            FailRound("hero-hp-low");
+            return;
+        }
+        checks++;
+        lastHeroHealth = hp;
+        if (now > readyAt + 3.0)
+        {
+            FailRound("stale");
+            return;
+        }
+        if (now < readyAt || checks < 4)
+        {
+            UpdateHud();
+            return;
+        }
+        baseline = hp;
+        if (!ExportMarker("ready"))
+        {
+            FailRound("no-export");
+            return;
+        }
+        string guard = PrepareAction();
+        if (guard != "") { FailRound("guard-" + guard); return; }
+        ReadEffects("pre");
+        previousHeroHealth = hp;
+        heroSampleSeen = true;
+        BeginRequest(now);
+    }
+
+    bool sent;
+    bool activationAttempted;
+    int lowerFrames;
+    float beforeStrike = -1f;
+    float hitMin = -1f;
+    // 0.2.9: independent Boss death proof; teardown/K2_DestroyActor is never counted as a kill.
+    bool bossKillConfirmed;
+    string bossDeathSource = "none";
+    bool teardownIssued;
+    int bossZeroFrames;
+
+    // 0.2.0 read-only EnhancedInput diagnostics. No extra input is sent.
+    int diagKeys = -1;
+    int diagCtx = -1;
+    int diagInst = -1;
+    int diagHasInst = -1;
+    int diagTrig0 = -1;
+    int diagTrigMask;
+    int diagValAny;
+    int diagInjAny;
+    int diagMontageAny;
+    int diagTicks;
+    double diagUntil = -1;
+    bool diagDone;
+    int diagAnimAny;
+    bool diagYawSeen;
+    double diagYaw0;
+    double diagCtrlYaw0 = -999.0;
+    bool diagCtrlSeen;
+    double diagYawMaxDelta;
+    // 0.2.9 read-only binding-chain diagnostics: which actor holds the EnhancedInput binding,
+    // what value type the action expects, and whether any active mapping context exists.
+    int diagPcValAny;
+    int diagHeroEic;
+    int diagPcEic;
+    int diagHeroInput;
+    int diagPcInput;
+    int diagActType;
+    int diagMappings;
+    int diagCtxData;
+
+    string actionResult = "not-sent";
+    UEnhancedInputLocalPlayerSubsystem input;
+    UInputAction melee;
+    // 0.2.9: native GAS melee candidate and its granted spec handle. Selection is read-only;
+    // activation uses AbilitySystemComponent.TryActivateAbility once, with remote activation disabled.
+    FGameplayAbilitySpecHandle meleeHandle;
+    string meleeAbilityName = "";
+    int meleeScore = -1;
+
+    // 0.2.2: IA_Gamepad_MeleeAttack is not instantiated for keyboard/mouse play (0.2.0/0.2.1 diagnostics).
+    // Pick the live action object by name from ActionInstanceData; no asset path guess.
+    UInputAction FindInputAction(string name)
+    {
+        if (input == null || !UKismetSystemLibrary.IsValid(input)) return null;
+        var pi = UEnhancedInputLocalPlayerSubsystemScriptMixinLibrary.GetPlayerInput(input);
+        if (pi == null || !UKismetSystemLibrary.IsValid(pi)) return null;
+        var inst = pi.ActionInstanceData;
+        if (inst == null) return null;
+        foreach (var kv in inst)
+        {
+            var act = kv.Key;
+            if (act == null) continue;
+            if (UKismetSystemLibrary.GetObjectName(act) == name) return act;
+        }
+        return null;
+    }
+
+    // 0.2.9: score one granted melee ability candidate from exposed GAS fields only.
+    // Read-only scan; no GiveAbility, no attribute writes, no actor/class guesses.
+    bool FindMeleeAbility()
+    {
+        bool found = false;
+        int best = 0;
+        FGameplayAbilitySpecHandle bestHandle = new FGameplayAbilitySpecHandle();
+        string bestName = "";
+        if (subject != null && UKismetSystemLibrary.IsValid(subject))
+        {
+            var asc = subject.AbilitySystemComponent;
+            if (asc != null)
+            {
+                var specs = asc.ActivatableAbilities.Items;
+                if (specs != null)
+                {
+                    foreach (var spec in specs)
+                    {
+                        if (spec.Ability == null) continue;
+                        string name = UKismetSystemLibrary.GetObjectName(spec.Ability);
+                        string blob = name.ToLowerInvariant();
+                        var tags = spec.DynamicAbilityTags.GameplayTags;
+                        if (tags != null)
+                        {
+                            foreach (var tag in tags)
+                            {
+                                blob += " " + tag.TagName.ToString().ToLowerInvariant();
+                            }
+                        }
+                        int score = 0;
+                        if (blob.Contains("melee")) score += 10;
+                        if (blob.Contains("attack")) score += 5;
+                        if (blob.Contains("primary")) score += 3;
+                        if (blob.Contains("ranged") || blob.Contains("throw") || blob.Contains("dodge") || blob.Contains("artifact") || blob.Contains("potion") || blob.Contains("jump") || blob.Contains("teleport") || blob.Contains("emote") || blob.Contains("ui")) score -= 20;
+                        if (spec.InputID > 0) score += 2;
+                        if (score > best)
+                        {
+                            best = score;
+                            bestHandle = spec.Handle;
+                            bestName = name;
+                            found = true;
+                        }
+                    }
+                }
+            }
+        }
+        string marker = "RGM029_" + sessionKey + "_" + Num(roundNo) + "_s" + Num(found ? best : 0) + "_" + (found ? Tok(bestName, 30) : "none") + ".png";
+        WriteFile(marker);
+        if (!found) return false;
+        meleeHandle = bestHandle;
+        meleeAbilityName = bestName;
+        meleeScore = best;
+        return true;
+    }
+
+    // Returns "" when the single melee request may be issued, otherwise a short reason token.
+    // 0.2.0 keeps the 0.1.9 split of the former merged "action-guard" into distinct reason codes; no gate is relaxed.
+    string PrepareAction()
+    {
+        var pc = World.PlayerController(this);
+        if (pc == null || subject == null || World.Player(this) != subject) return "no-pc";
+        var asc = subject.AbilitySystemComponent;
+        if (asc == null) return "no-asc";
+        FGameplayAttribute attr;
+        if (!USWCoreGASUtil.TryGetAttributeSlow(asc,"MeleeDamageMultiplier",out attr)) return "attr-missing";
+        bool found = false;
+        float mul = asc.GetGameplayAttributeValue(attr,out found);
+        if (!found) return "attr-notfound";
+        if (!(mul > 0f && mul <= 1.05f)) return "attr-range";
+        input = USubsystemBlueprintLibrary.GetLocalPlayerSubSystemFromPlayerController(pc,Unreal.ClassOf<UEnhancedInputLocalPlayerSubsystem>()) as UEnhancedInputLocalPlayerSubsystem;
+        if (input == null) return "no-input";
+        melee = FindInputAction("IA_KBM_PrimaryAction");
+        if (melee == null) return "no-action";
+        if (UBlueprintPathsLibrary.FileExists(UKismetSystemLibrary.GetProjectSavedDirectory() + "Logs/RG029_single_used.png")) return "marker-used";
+        if (!WriteFile("RG029_single_used.png")) return "marker-write";
+        return "";
+    }
+
+    string ActToken(string s)
+    {
+        string text = "";
+        int length = UKismetStringLibrary.Len(s);
+        for (int i = 0; i < length && i < 40; i++)
+        {
+            int c = UKismetStringLibrary.GetCharacterAsNumber(s, i);
+            if ((c >= 65 && c <= 90) || (c >= 97 && c <= 122) || (c >= 48 && c <= 57) || c == 45) text += UKismetStringLibrary.GetSubstring(s, i, 1);
+            else if (c == 95) text += "~";
+            else text += "!";
+        }
+        if (length > 40) text += "=";
+        return text == "" ? "unknown" : text;
+    }
+
+    string Tok(string s, int limit)
+    {
+        if (s == null) return "null";
+        string text = "";
+        int length = UKismetStringLibrary.Len(s);
+        for (int i = 0; i < length && i < limit; i++)
+        {
+            int c = UKismetStringLibrary.GetCharacterAsNumber(s, i);
+            if ((c >= 65 && c <= 90) || (c >= 97 && c <= 122) || (c >= 48 && c <= 57) || c == 45) text += UKismetStringLibrary.GetSubstring(s, i, 1);
+            else if (c == 95) text += "~";
+            else text += "!";
+        }
+        if (length > limit) text += "=";
+        return text == "" ? "unknown" : text;
+    }
+
+    // Read-only: enumerate abilities granted to the hero. No activation and no mutation.
+    void WriteAbilityList()
+    {
+        if (sessionKey == "" || subject == null || !UKismetSystemLibrary.IsValid(subject)) return;
+        var asc = subject.AbilitySystemComponent;
+        if (asc == null) { WriteFile("RGK029_" + sessionKey + "_" + Num(roundNo) + "_n0_p0_noasc.png"); return; }
+        var specs = asc.ActivatableAbilities.Items;
+        int total = specs == null ? 0 : specs.Count;
+        string prefix = "RGK029_" + sessionKey + "_" + Num(roundNo) + "_n" + Num(total) + "_p";
+        string items = "";
+        int n = 0;
+        int part = 0;
+        if (specs != null)
+        {
+            foreach (var spec in specs)
+            {
+                string nm = spec.Ability == null ? "null" : UKismetSystemLibrary.GetObjectName(spec.Ability);
+                string tag = "x";
+                var tags = spec.DynamicAbilityTags.GameplayTags;
+                if (tags != null && tags.Count > 0) tag = Tok(tags[0].TagName.ToString(), 16);
+                items += "_" + Tok(nm, 26) + "+" + Num(spec.Level) + "+" + Num(spec.InputID) + "+" + Num(spec.ActiveCount) + "+" + tag;
+                n++;
+                if (n == 2)
+                {
+                    if (!WriteFile(prefix + Num(part) + items + ".png")) return;
+                    part++;
+                    items = "";
+                    n = 0;
+                }
+            }
+        }
+        if (n > 0 || total == 0) WriteFile(prefix + Num(part) + items + ".png");
+    }
+
+    // Read-only: names of actions that currently have input instance data, with mapped-key count.
+    void WriteActionList()
+    {
+        if (sessionKey == "" || input == null || !UKismetSystemLibrary.IsValid(input)) return;
+        var pi = UEnhancedInputLocalPlayerSubsystemScriptMixinLibrary.GetPlayerInput(input);
+        if (pi == null || !UKismetSystemLibrary.IsValid(pi)) return;
+        var inst = pi.ActionInstanceData;
+        if (inst == null) return;
+        int total = inst.Count;
+        string prefix = "RGL029_" + sessionKey + "_" + Num(roundNo) + "_n" + Num(total) + "_p";
+        string items = "";
+        int n = 0;
+        int part = 0;
+        foreach (var kv in inst)
+        {
+            var act = kv.Key;
+            string nm = act == null ? "null" : UKismetSystemLibrary.GetObjectName(act);
+            int kc = -1;
+            if (act != null)
+            {
+                var ks = UEnhancedInputLocalPlayerSubsystemScriptMixinLibrary.QueryKeysMappedToAction(input, act);
+                if (ks != null) kc = ks.Count;
+            }
+            items += "_" + ActToken(nm) + "+" + DNum(kc);
+            n++;
+            if (n == 3)
+            {
+                if (!WriteFile(prefix + Num(part) + items + ".png")) return;
+                part++;
+                items = "";
+                n = 0;
+            }
+        }
+        if (n > 0 || total == 0) WriteFile(prefix + Num(part) + items + ".png");
+    }
+
+    void DiagPre()
+    {
+        diagKeys = -1; diagCtx = -1; diagInst = -1; diagHasInst = -1; diagTrig0 = -1;
+        diagTrigMask = 0; diagValAny = 0; diagInjAny = 0; diagMontageAny = 0; diagTicks = 0; diagDone = false;
+        diagPcValAny = 0; diagHeroEic = -1; diagPcEic = -1; diagHeroInput = -1; diagPcInput = -1;
+        diagActType = -1; diagMappings = -1; diagCtxData = -1;
+        if (input != null && UKismetSystemLibrary.IsValid(input) && melee != null && UKismetSystemLibrary.IsValid(melee))
+        {
+            var keys = UEnhancedInputLocalPlayerSubsystemScriptMixinLibrary.QueryKeysMappedToAction(input, melee);
+            if (keys != null) diagKeys = keys.Count;
+            diagActType = (int)melee.ValueType;
+            var pi = UEnhancedInputLocalPlayerSubsystemScriptMixinLibrary.GetPlayerInput(input);
+            if (pi != null && UKismetSystemLibrary.IsValid(pi))
+            {
+                var ctx = pi.AppliedInputContexts;
+                if (ctx != null) diagCtx = ctx.Count;
+                var maps = pi.EnhancedActionMappings;
+                if (maps != null) diagMappings = maps.Count;
+                var ctxData = pi.AppliedInputContextData;
+                if (ctxData != null) diagCtxData = ctxData.Count;
+                var inst = pi.ActionInstanceData;
+                if (inst != null)
+                {
+                    diagInst = inst.Count;
+                    FInputActionInstance ai;
+                    if (inst.TryGetValue(melee, out ai)) { diagHasInst = 1; diagTrig0 = (int)ai.TriggerEvent; }
+                    else diagHasInst = 0;
+                }
+            }
+        }
+        WriteActionList();
+        WriteAbilityList();
+        FindMeleeAbility();
+        diagAnimAny = 0; diagYawSeen = false; diagYaw0 = 0; diagCtrlYaw0 = -999.0; diagCtrlSeen = false; diagYawMaxDelta = 0;
+        if (subject != null && UKismetSystemLibrary.IsValid(subject))
+        {
+            diagYaw0 = subject.K2_GetActorRotation().Yaw;
+            diagYawSeen = true;
+            diagHeroInput = subject.InputComponent != null ? 1 : 0;
+            diagHeroEic = subject.GetComponentByClass(Unreal.ClassOf<UEnhancedInputComponent>()) != null ? 1 : 0;
+        }
+        var pctrl = World.PlayerController(this);
+        if (pctrl != null)
+        {
+            diagCtrlYaw0 = pctrl.GetControlRotation().Yaw;
+            diagCtrlSeen = true;
+            diagPcInput = pctrl.InputComponent != null ? 1 : 0;
+            diagPcEic = pctrl.GetComponentByClass(Unreal.ClassOf<UEnhancedInputComponent>()) != null ? 1 : 0;
+        }
+        diagUntil = World.RealTime(this) + 1.0;
+    }
+
+    void DiagTick()
+    {
+        if (diagDone || diagUntil < 0) return;
+        if (World.RealTime(this) > diagUntil) { diagDone = true; return; }
+        diagTicks++;
+        if (input == null || melee == null || !UKismetSystemLibrary.IsValid(input) || !UKismetSystemLibrary.IsValid(melee)) return;
+        var pi = UEnhancedInputLocalPlayerSubsystemScriptMixinLibrary.GetPlayerInput(input);
+        if (pi != null && UKismetSystemLibrary.IsValid(pi))
+        {
+            var inst = pi.ActionInstanceData;
+            FInputActionInstance ai;
+            if (inst != null && inst.TryGetValue(melee, out ai)) diagTrigMask |= (int)ai.TriggerEvent;
+            var last = pi.LastInjectedActions;
+            if (last != null && last.Contains(melee)) diagInjAny = 1;
+        }
+        var pcDiag = World.PlayerController(this);
+        if (pcDiag != null && UKismetSystemLibrary.IsValid(pcDiag))
+        {
+            var vp = UEnhancedInputLibrary.GetBoundActionValue(pcDiag, melee);
+            if (UEnhancedInputLibrary.Conv_InputActionValueToBool(vp)) diagPcValAny = 1;
+        }
+        if (subject != null && UKismetSystemLibrary.IsValid(subject))
+        {
+            var v = UEnhancedInputLibrary.GetBoundActionValue(subject, melee);
+            if (UEnhancedInputLibrary.Conv_InputActionValueToBool(v)) diagValAny = 1;
+            if (subject.GetCurrentMontage() != null) diagMontageAny = 1;
+            var anim = subject.GetAnimInstance();
+            if (anim != null && UKismetSystemLibrary.IsValid(anim) && anim.IsAnyMontagePlaying()) diagAnimAny = 1;
+            if (diagYawSeen)
+            {
+                double d = subject.K2_GetActorRotation().Yaw - diagYaw0;
+                while (d > 180.0) d -= 360.0;
+                while (d < -180.0) d += 360.0;
+                if (d < 0) d = -d;
+                if (d > diagYawMaxDelta) diagYawMaxDelta = d;
+            }
+        }
+    }
+
+    string DNum(int v) { return v < 0 ? "x" : Num(v); }
+
+    string DiagMarker()
+    {
+        string name = "RGI029_" + sessionKey + "_" + Num(roundNo);
+        name += "_" + DNum(diagKeys) + "_" + DNum(diagCtx) + "_" + DNum(diagInst) + "_" + DNum(diagHasInst) + "_" + DNum(diagTrig0);
+        name += "_" + Num(diagTrigMask) + "_" + Num(diagValAny) + "_" + Num(diagInjAny) + "_" + Num(diagMontageAny) + "_" + Num(diagTicks);
+        name += "_" + Num(diagAnimAny) + "_" + (diagYawSeen ? Num((int)diagYaw0) : "x") + "_" + (diagCtrlSeen ? Num((int)diagCtrlYaw0) : "x");
+        name += "_" + (diagYawSeen ? Num((int)diagYawMaxDelta) : "x");
+        name += "_" + Num(diagPcValAny) + "_" + DNum(diagHeroEic) + "_" + DNum(diagPcEic) + "_" + DNum(diagHeroInput) + "_" + DNum(diagPcInput);
+        name += "_" + DNum(diagActType) + "_" + DNum(diagMappings) + "_" + DNum(diagCtxData);
+        return name + ".png";
+    }
+
+    void StrikeTick(double now)
+    {
+        if (!teardownIssued && bossKillConfirmed && state == Observing)
+        {
+            if (hitMin < 0f || 0f < hitMin) hitMin = 0f;
+            actionResult = "killed";
+            FinishObservation("boss-killed");
+            return;
+        }
+        if (sent)
+        {
+            if (lastEnemyHealth > 0f && lastEnemyHealth < beforeStrike - 0.05f)
+            {
+                lowerFrames++;
+                if (hitMin < 0f || lastEnemyHealth < hitMin) hitMin = lastEnemyHealth;
+                actionResult = "lower";
+                if (lowerFrames >= 2) FinishObservation("boss-drop");
+            }
+            return;
+        }
+        if (activationAttempted) return;
+        if (now - spawnedAt < 0.25 || now - spawnedAt > 1.0 || state != Observing) return;
+        if (targetText != "YES" || hostileText != "YES" || !(lastEnemyHealth >= 950f && lastHeroHealth >= 75f)) return;
+        if (bCount < 2 || bLow < bFirst - 0.05f || !UKismetSystemLibrary.IsValid(melee) || !UKismetSystemLibrary.IsValid(input)) return;
+        var a = subject.K2_GetActorLocation();
+        var b = enemy.K2_GetActorLocation();
+        var f = subject.GetActorForwardVector();
+        double dx = b.X - a.X;
+        double dy = b.Y - a.Y;
+        if (dx*dx + dy*dy > 250.0*250.0 || dx*f.X+dy*f.Y < 30.0 || b.Z-a.Z > 110.0 || a.Z-b.Z > 110.0) return;
+        activationAttempted = true;
+        beforeStrike = lastEnemyHealth;
+        DiagPre();
+
+        if (meleeAbilityName == "" || meleeScore <= 0)
+        {
+            actionResult = "activate-no-candidate";
+            WriteFile("RGN029_" + sessionKey + "_" + Num(roundNo) + "_0_none.png");
+            return;
+        }
+        var asc = subject.AbilitySystemComponent;
+        if (asc == null)
+        {
+            actionResult = "activate-no-asc";
+            WriteFile("RGN029_" + sessionKey + "_" + Num(roundNo) + "_0_noasc.png");
+            return;
+        }
+        bool activated = asc.TryActivateAbility(meleeHandle, false);
+        WriteFile("RGN029_" + sessionKey + "_" + Num(roundNo) + "_" + (activated ? "1" : "0") + "_" + Tok(meleeAbilityName, 30) + ".png");
+        if (!activated)
+        {
+            actionResult = "activate-failed";
+            return;
+        }
+        sent = true;
+        actionResult = "activated";
+    }
+
+    void BeginRequest(double now)
+    {
+        var spawn = USubsystemBlueprintLibrary.GetWorldSubsystem(this, Unreal.ClassOf<UActorSpawnSubsystem>()) as UActorSpawnSubsystem;
+        if (spawn == null)
+        {
+            FailRound("spawn-subsystem-null");
+            return;
+        }
+        var player = World.Player(this);
+        if (player == null || player != subject)
+        {
+            FailRound("player-changed");
+            return;
+        }
+        ticket = UGameplayStatics.SpawnObject(Unreal.ClassOf<RiftBossTicket>(), this) as RiftBossTicket;
+        if (ticket == null)
+        {
+            FailRound("ticket-null");
+            return;
+        }
+        FGameplayTag tag = GameUI.Tag(selectedTag);
+        ticket.Bind(this, tag);
+        var origin = player.K2_GetActorLocation();
+        var forward = player.GetActorForwardVector();
+        var right = new FVector { X = -forward.Y, Y = forward.X, Z = 0f };
+        var at = new FVector
+        {
+            X = origin.X + forward.X * 165f + right.X * 0f,
+            Y = origin.Y + forward.Y * 165f + right.Y * 0f,
+            Z = origin.Z,
+        };
+        var transform = UKismetMathLibrary.MakeTransform(at, new FRotator(), new FVector { X = 1f, Y = 1f, Z = 1f });
+        state = SpawnRequest;
+        stateText = "SPAWNING - waiting for callbacks";
+        observeDeadline = now + SpawnTimeoutSeconds;
+        Say("requesting native tag " + selectedTag, 8f);
+        UpdateHud();
+        spawn.RequestSpawnActorBP(tag, transform, EActorSpawnPriority.EPriority_Normal, this, null,
+            ESpawnActorCollisionHandlingMethod.AlwaysSpawn, ticket, null);
+    }
+
+    public void HandleConstructed(RiftBossTicket sender, AActor actor)
+    {
+        if (stopped || sender == null || sender != ticket || actor == null || sender.ConstructSeen) return;
+        sender.ConstructSeen = true;
+        sender.ConstructedActor = actor;
+        if (state == SpawnRequest) Say("post-construct " + UKismetSystemLibrary.GetObjectName(actor), 8f);
+        USWGameplayUtil.DeprecatedActorSetup(actor, sender.SpawnTag);
+        sender.SetupComplete = true;
+        if (state == SpawnRequest) Say("native setup returned", 8f);
+    }
+
+    public void HandleSpawned(RiftBossTicket sender, AActor actor)
+    {
+        if (stopped || sender == null || sender != ticket || actor == null || sender.Ready) return;
+        sender.ResolvedActor = actor;
+        sender.Ready = true;
+        if (state != SpawnRequest)
+        {
+            // A late callback after timeout/halt: keep the ticket bound and tear this exact actor down.
+            int late = DestroyTracked(actor);
+            issuedCount += late;
+            saved += "\nLate spawn cleanup attempted=" + Num(late);
+            Say("late spawn cleanup attempted=" + Num(late), 10f);
+            UpdateHud();
+            return;
+        }
+        enemy = actor;
+        state = Observing;
+        stateText = "OBSERVING - do not attack; waiting for real behavior";
+        spawnedAt = World.RealTime(this);
+        observeDeadline = spawnedAt + ObserveForSeconds;
+        enemyText = UKismetSystemLibrary.GetObjectName(actor);
+        nextPoll = spawnedAt + PollSeconds;
+        resultText = "no damage inference";
+        if (pendingStop != "")
+        {
+            FinishObservation(pendingStop);
+            return;
+        }
+        if (GateIssue() != "" || World.Player(this) != subject)
+        {
+            FinishObservation("context-change");
+            return;
+        }
+        Sample(0.0);
+        Say("B=" + HpText(lastEnemyHealth) + " H=" + HpText(lastHeroHealth) + " T=" + targetText + " hostile=" + hostileText, 8f);
+        Say("spawned " + enemyText + " - one guarded melee action", 9f);
+        UpdateHud();
+    }
+
+    public void HandleFailed(RiftBossTicket sender)
+    {
+        if (stopped || sender == null || sender != ticket) return;
+        sender.Failed = true;
+        if (state == SpawnRequest) FailRound("native-spawn-failed");
+    }
+
+    void RequestStop()
+    {
+        if (state == Completed || state == Halted)
+        {
+            Say("session already stopped", 4f);
+            return;
+        }
+        manualStopRequested = true;
+        if (state == Detecting)
+        {
+            FinishSession("manual-stop", false);
+            return;
+        }
+        if (state == PreflightState)
+        {
+            FailRound("manual-stop");
+            return;
+        }
+        if (state == SpawnRequest)
+        {
+            pendingStop = "manual-stop";
+            Say("manual stop queued until spawn callback", 8f);
+            return;
+        }
+        if (state == Observing)
+        {
+            FinishObservation("manual-stop");
+            return;
+        }
+        if (state == Auditing)
+        {
+            autoEnabled = false;
+            Say("manual stop queued for target audit", 8f);
+            return;
+        }
+        if (state == Quarantine) FinishSession("manual-stop", false);
+    }
+
+    void RequestRestart()
+    {
+        if (state != Completed && state != Halted)
+        {
+            Say("auto test is still running", 4f);
+            return;
+        }
+        if (auditPending || ticket != null || lastAudit == "valid" || UKismetSystemLibrary.IsValid(enemy) || UKismetSystemLibrary.IsValid(tracked))
+        {
+            Say("refused: prior cleanup is not confirmed", 8f);
+            UpdateHud();
+            return;
+        }
+        string issue = GateIssue();
+        if (issue != "")
+        {
+            Say("refused: " + issue, 8f);
+            UpdateHud();
+            return;
+        }
+        sessionKey = NewKey();
+        roundNo = 0;
+        completedRounds = 0;
+        sessionInitialHp = -1f;
+        autoEnabled = true;
+        manualStopRequested = false;
+        detectSince = -1;
+        detectNextPoll = 0;
+        detectGood = 0;
+        selectedTag = "";
+        selectedLabel = "";
+        lastAudit = "NA";
+        endReason = "none";
+        subject = null;
+        enemy = null;
+        tracked = null;
+        ResetStats();
+        ResetRoundFields();
+        state = Detecting;
+        stateText = "SCANNING - restart requested";
+        Say("AUTO restart armed for this level instance", 7f);
+        UpdateHud();
+    }
+
+    public void OnButtonPressed(string id)
+    {
+        if (stopped) return;
+        if (id == "BossStop") { RequestStop(); return; }
+        if (id == "BossRestart") { RequestRestart(); return; }
+        Say("unknown button ignored: " + id, 5f);
+    }
+
+    public void OnDisabled()
+    {
+        if (state == Observing) FinishObservation("disabled");
+        else if (state == Detecting || state == PreflightState || state == SpawnRequest || state == Auditing || state == Quarantine)
+        {
+            autoEnabled = false;
+            state = Halted;
+            endReason = "disabled";
+            ExportMarker("halt");
+        }
+        StopDeathListener();
+        if (ticket != null)
+        {
+            if (ticket.ResolvedActor != null) DestroyTracked(ticket.ResolvedActor);
+            else if (ticket.ConstructedActor != null) DestroyTracked(ticket.ConstructedActor);
+            ticket.Unbind();
+            ticket = null;
+        }
+        CleanupTrackedTarget();
+        enemy = null;
+        tracked = null;
+        pendingStop = "";
+        stopped = true;
+        HideHud();
+    }
+
+    public override void ReceiveTick(float deltaSeconds)
+    {
+        if (stopped) return;
+        double now = World.RealTime(this);
+        SampleAuditGap(now);
+        TickAudit(now);
+        if (state == Detecting)
+        {
+            TickDetecting(now);
+            return;
+        }
+        if (state == PreflightState)
+        {
+            Preflight(now);
+            return;
+        }
+        if (state == SpawnRequest)
+        {
+            if (pendingStop == "" && (GateIssue() != "" || World.Player(this) != subject)) pendingStop = "context-change";
+            if (ticket != null && ticket.Failed)
+            {
+                FailRound("native-spawn-failed");
+                return;
+            }
+            if (ticket != null && ticket.Ready) return;
+            if (now >= observeDeadline) FailRound("spawn-timeout-8s");
+            return;
+        }
+        if (state == Observing)
+        {
+            if (sawHeroDamage)
+            {
+                FinishObservation("hero-drop");
+                return;
+            }
+            if (sent) DiagTick();
+            if (now < nextPoll) return;
+            nextPoll = now + 0.10;
+            if (!UKismetSystemLibrary.IsValid(enemy))
+            {
+                FinishObservation(sawHealthy ? "enemy-actor-invalid-after-health" : "enemy-actor-invalid-before-health");
+                return;
+            }
+            if (GateIssue() != "" || World.Player(this) != subject)
+            {
+                FinishObservation("context-change");
+                return;
+            }
+            Sample(now - spawnedAt);
+            if (sawHeroDamage) FinishObservation("hero-drop");
+            else if (lastHeroHealth <= 0f || (frames >= 4 && !sawHealthy)) FinishObservation("bad-reading");
+            else if (now >= observeDeadline) FinishObservation("timeout");
+            else StrikeTick(now);
+            return;
+        }
+        if (state == Quarantine)
+        {
+            TickQuarantine(now);
+            return;
+        }
+    }
+
+    protected override void ReceiveEndPlay(EEndPlayReason EndPlayReason)
+    {
+        stopped = true;
+        StopDeathListener();
+        if (ticket != null)
+        {
+            if (ticket.ResolvedActor != null) DestroyTracked(ticket.ResolvedActor);
+            else if (ticket.ConstructedActor != null) DestroyTracked(ticket.ConstructedActor);
+            ticket.Unbind();
+            ticket = null;
+        }
+        CleanupTrackedTarget();
+        enemy = null;
+        tracked = null;
+        pendingStop = "";
+        HideHud();
+    }
+}
+
+
+
+
+
+

@@ -1,0 +1,13 @@
+<Project Sdk="NeoRuneExtended.Sdk/1.2.0">
+  <PropertyGroup>
+    <NeoRuneInstall>false</NeoRuneInstall>
+    <NeoRuneLiveTuning>false</NeoRuneLiveTuning>
+    <NeoRuneModName>RiftBossProbe</NeoRuneModName>
+    <NeoRuneModTitle>Rift Boss Probe</NeoRuneModTitle>
+    <Version>0.1.3</Version>
+    <NeoRuneModDescription>Offline test hero only. Spawn one native boss candidate at a time, observe targetability, hostility and real attack; stop and clean the tracked target. No reward claims.</NeoRuneModDescription>
+    <NuGetAudit>false</NuGetAudit>
+  </PropertyGroup>
+</Project>
+
+

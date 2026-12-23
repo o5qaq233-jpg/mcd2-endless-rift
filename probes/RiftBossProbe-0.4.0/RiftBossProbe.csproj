@@ -1,0 +1,11 @@
+<Project Sdk="NeoRuneExtended.Sdk/1.2.0">
+  <PropertyGroup>
+    <NeoRuneInstall>false</NeoRuneInstall>
+    <NeoRuneLiveTuning>false</NeoRuneLiveTuning>
+    <NeoRuneModName>RiftBossProbe</NeoRuneModName>
+    <NeoRuneModTitle>Endless Rift 0.4.0</NeoRuneModTitle>
+    <Version>0.4.0</Version>
+    <NeoRuneModDescription>Endless Rift 0.4.0: Dimension-isolated transitions with native CameraFade, interactive in-game Loadout/Reward ModMenus, safe-center mob waves (R1-3/R5-7) and Boss rooms (R4/R8), and physical RiftCage containment.</NeoRuneModDescription>
+    <NuGetAudit>false</NuGetAudit>
+  </PropertyGroup>
+</Project>

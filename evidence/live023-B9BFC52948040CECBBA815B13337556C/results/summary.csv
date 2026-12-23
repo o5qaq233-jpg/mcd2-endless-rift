@@ -1,0 +1,2 @@
+﻿"Session","Round","Verdict","Ready","Ended","Outcome","Audit","CleanAudit","NextRoundStarted","Issued","Pre","Samples","Boss","Hero","Target","Hostile","Ms","Duplicates","Finding"
+"b9bfc52948040cecbba815b13337556c","1","CLEAN-AUDIT","True","True","timeout","invalid","True","False","1","100.0","49","1000.0/1000.0/1000.0","100.0/100.0/100.0","YES","YES","5044","0","清理复查目标无效"

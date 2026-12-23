@@ -1,0 +1,413 @@
+{
+  "schema": 1,
+  "ruleVersion": "1.0.0",
+  "environment": "design-fixture-only",
+  "modes": {
+    "expedition": [
+      "vanguard",
+      "ranger",
+      "storm",
+      "keeper",
+      null
+    ],
+    "hero": [
+      "snapshot"
+    ]
+  },
+  "start": {
+    "vanguard": [
+      "guard_blade",
+      "heavy_armor",
+      "guard_pulse"
+    ],
+    "ranger": [
+      "swift_bow",
+      "light_armor",
+      "piercing_shot"
+    ],
+    "storm": [
+      "spark_wand",
+      "focus_robe",
+      "chain_spark"
+    ],
+    "keeper": [
+      "short_axe",
+      "trail_coat",
+      "companion_charm"
+    ],
+    "snapshot": [
+      "read_only_copy"
+    ]
+  },
+  "totem": {
+    "initial": 1,
+    "cap": 1,
+    "restoreHpPct": 50,
+    "graceMs": 3000,
+    "refill": "boss_camp_only",
+    "alternativePowerPct": 5
+  },
+  "slots": [
+    [
+      "short",
+      "short"
+    ],
+    [
+      "short",
+      "medium"
+    ],
+    [
+      "medium",
+      "long"
+    ],
+    [
+      "short",
+      "medium"
+    ],
+    [
+      "boss",
+      "boss"
+    ]
+  ],
+  "route": {
+    "historyScene": 3,
+    "historyTheme": 1,
+    "historyObjective": 1,
+    "maxLongPerSector": 1,
+    "firstLongSector": 2,
+    "offerBy": {
+      "below": 4,
+      "sift": 9
+    },
+    "lateBands": [
+      [
+        20,
+        20,
+        35,
+        25
+      ],
+      [
+        10,
+        20,
+        30,
+        40
+      ],
+      [
+        15,
+        25,
+        25,
+        35
+      ]
+    ],
+    "siftEarliest": 6
+  },
+  "goals": {
+    "short": [
+      "hunt",
+      "breach",
+      "relay"
+    ],
+    "medium": [
+      "rescue",
+      "relay",
+      "pursuit"
+    ],
+    "long": [
+      "expedition",
+      "escort"
+    ],
+    "boss": [
+      "boss"
+    ]
+  },
+  "modifiers": {
+    "mist": [
+      "hunt",
+      "breach",
+      "pursuit",
+      "expedition"
+    ],
+    "volatile": [
+      "relay",
+      "rescue",
+      "expedition",
+      "hunt"
+    ],
+    "shields": [
+      "breach",
+      "pursuit",
+      "escort",
+      "relay"
+    ],
+    "reinforcements": [
+      "rescue",
+      "hunt",
+      "breach",
+      "expedition",
+      "escort",
+      "pursuit",
+      "relay"
+    ]
+  },
+  "conflicts": [
+    [
+      "mist",
+      "volatile"
+    ]
+  ],
+  "scale": {
+    "hpPerSector": 0.1,
+    "damagePerSector": 0.04,
+    "damageBonusCap": 1.5,
+    "modifierStart": [
+      3,
+      6,
+      11
+    ],
+    "maxExtraElite": 3,
+    "eliteEvery": 2
+  },
+  "rewards": {
+    "cards": 3,
+    "normalPoints": 1,
+    "riskBonus": 1,
+    "longBonus": 1,
+    "bossPoints": 2,
+    "rerollCost": 3,
+    "powerStepPct": 5
+  },
+  "persistence": {
+    "snapshotOn": [
+      "start",
+      "loot",
+      "doors",
+      "enter",
+      "totem",
+      "clear",
+      "reward",
+      "camp",
+      "bank",
+      "end",
+      "trade",
+      "claim"
+    ],
+    "maxActivePerHero": 1
+  },
+  "productionDefaults": {
+    "enableEndlessRift": false,
+    "enablePermanentRewards": false,
+    "enableCoop": false
+  },
+  "choices": [
+    {
+      "id": "vanguard",
+      "name": "破阵者",
+      "loop": "挡住重击，反击破甲"
+    },
+    {
+      "id": "ranger",
+      "name": "巡林客",
+      "loop": "移动蓄势，远射穿透"
+    },
+    {
+      "id": "storm",
+      "name": "引雷师",
+      "loop": "标记敌群，连锁放电"
+    },
+    {
+      "id": "keeper",
+      "name": "兽群守望者",
+      "loop": "伙伴牵制，侧击追猎"
+    }
+  ],
+  "directAction": {
+    "label": "直接进入",
+    "presetId": null,
+    "items": [],
+    "optionalWorldLoot": true
+  },
+  "loot": {
+    "weapons": [
+      "blade",
+      "axe",
+      "bow",
+      "crossbow"
+    ],
+    "weights": {
+      "common": 65,
+      "fine": 30,
+      "rare": 5
+    }
+  },
+  "regions": {
+    "surface": [
+      "草甸",
+      "丛林",
+      "河谷",
+      "林间村落"
+    ],
+    "edge": [
+      "峡谷栈道",
+      "古矿入口",
+      "石林边境",
+      "断桥遗址"
+    ],
+    "below": [
+      "晶洞",
+      "深层矿井",
+      "地下河",
+      "玄武岩窟"
+    ],
+    "sift": [
+      "筛界浮岛",
+      "筛界菌林",
+      "筛界回廊",
+      "筛界巢穴"
+    ]
+  },
+  "bands": [
+    [
+      100,
+      0,
+      0,
+      0
+    ],
+    [
+      60,
+      40,
+      0,
+      0
+    ],
+    [
+      35,
+      40,
+      25,
+      0
+    ],
+    [
+      20,
+      40,
+      40,
+      0
+    ],
+    [
+      15,
+      25,
+      60,
+      0
+    ],
+    [
+      20,
+      30,
+      35,
+      15
+    ],
+    [
+      15,
+      25,
+      35,
+      25
+    ],
+    [
+      10,
+      25,
+      35,
+      30
+    ],
+    [
+      10,
+      20,
+      35,
+      35
+    ],
+    [
+      10,
+      20,
+      30,
+      40
+    ]
+  ],
+  "trade": {
+    "reroll": 3,
+    "heal": 3,
+    "retune": 2,
+    "improve": 3,
+    "healPct": 30,
+    "bonusPoints": 10,
+    "bandage": 1
+  },
+  "payout": {
+    "cycle": 3,
+    "marks": [
+      5,
+      10,
+      15
+    ],
+    "powerOffsets": [
+      -1,
+      0,
+      1
+    ],
+    "targetCost": 60,
+    "slots": [
+      "近战",
+      "远程",
+      "头盔",
+      "胸甲",
+      "护腿",
+      "靴子",
+      "护符"
+    ],
+    "demoTable": {
+      "levels": [
+        98,
+        99,
+        100,
+        101
+      ],
+      "standard": 100
+    }
+  },
+  "lengthSeconds": {
+    "short": [
+      45,
+      90
+    ],
+    "medium": [
+      120,
+      180
+    ],
+    "long": [
+      240,
+      360
+    ],
+    "boss": [
+      90,
+      180
+    ]
+  },
+  "timing": {
+    "perFloorOverheadSec": 35,
+    "sectors": [
+      {
+        "short": 65,
+        "medium": 140,
+        "long": 270,
+        "boss": 120
+      },
+      {
+        "short": 70,
+        "medium": 150,
+        "long": 285,
+        "boss": 145
+      },
+      {
+        "short": 80,
+        "medium": 165,
+        "long": 315,
+        "boss": 165
+      }
+    ],
+    "bossExtraSec": 15
+  }
+}

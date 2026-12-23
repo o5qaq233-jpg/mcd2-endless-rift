@@ -1,0 +1,4 @@
+[2026.12.20-07.55.37:042][  0]LogPython: RIFT_WHITEBOX_COLLISION_OK 17 nav=(<Struct 'Vector' (0x0000017477D2AA90) {x: 0.000000, y: 0.000000, z: 80.000000}>, <Struct 'Vector' (0x0000017477D295A0) {x: 1900.000000, y: 1500.000000, z: 400.000000}>)
+[2026.12.20-07.55.37:042][  0]LogPython: RIFT_WHITEBOX_NAV <Object '/Game/Mods/RiftLab/Maps/EmberSluice.EmberSluice:NavigationSystemV1_0' (0x000001744FA89000) Class 'NavigationSystemV1'>
+[2026.12.20-07.55.37:052][  0]LogPython: Error: AttributeError: 'NavigationSystemV1' object has no attribute 'build'
+[2026.12.20-07.55.37:056][  0]LogInit: Display: LogPython: Error: AttributeError: 'NavigationSystemV1' object has no attribute 'build'

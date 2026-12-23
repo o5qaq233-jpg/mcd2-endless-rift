@@ -1,0 +1,4 @@
+"Run","Phase","Reason","PreHP","Samples","BossFirst","BossMin","BossLast","BossCount","HeroFirst","HeroMin","HeroLast","HeroCount","Targetable","Hostile","Issued","HeroLookup","BossLookup","DurationMs"
+"e387d7a54730860a395298abec79740d","ready","none","100.0","0","x","x","x","0","x","x","x","0","NA","NA","0","ok","NA","0"
+"e387d7a54730860a395298abec79740d","end","hero-drop","100.0","7","1000.0","1000.0","1000.0","7","100.0","90.124664","90.124664","7","YES","YES","1","ok","ok","1512"
+"e387d7a54730860a395298abec79740d","invalid","hero-drop","100.0","7","1000.0","1000.0","1000.0","7","100.0","90.124664","90.124664","7","YES","YES","1","ok","ok","1512"

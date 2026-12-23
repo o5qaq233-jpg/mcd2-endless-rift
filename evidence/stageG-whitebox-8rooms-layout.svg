@@ -1,0 +1,171 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="420" viewBox="0 0 1800 420">
+<rect width="100%" height="100%" fill="#10151c"/>
+<text x="40" y="30" fill="#e6edf3" font-family="Segoe UI, sans-serif" font-size="16" font-weight="bold">Endless Rift Stage G · 6 Normal + 2 Boss Whitebox Circuit (Offline Schematic, Non-UE Render)</text>
+<rect x="225.5" y="195.6" width="43.2" height="28.8" fill="#2b3646" stroke="#58a6ff" stroke-width="1"/>
+<rect x="423.6" y="195.6" width="43.2" height="28.8" fill="#2b3646" stroke="#58a6ff" stroke-width="1"/>
+<rect x="621.7" y="195.6" width="43.2" height="28.8" fill="#2b3646" stroke="#58a6ff" stroke-width="1"/>
+<rect x="864.9" y="195.6" width="43.2" height="28.8" fill="#2b3646" stroke="#58a6ff" stroke-width="1"/>
+<rect x="1063.0" y="195.6" width="43.2" height="28.8" fill="#2b3646" stroke="#58a6ff" stroke-width="1"/>
+<rect x="1261.1" y="195.6" width="43.2" height="28.8" fill="#2b3646" stroke="#58a6ff" stroke-width="1"/>
+<rect x="1459.2" y="195.6" width="43.2" height="28.8" fill="#2b3646" stroke="#58a6ff" stroke-width="1"/>
+<rect x="67.0" y="147.0" width="162.1" height="126.1" fill="#1b2838" stroke="#3fb950" stroke-width="2" rx="4"/>
+<rect x="67.0" y="147.0" width="162.1" height="3.6" fill="#6e7681" opacity="0.65"/>
+<rect x="67.0" y="150.6" width="3.6" height="45.0" fill="#6e7681" opacity="0.65"/>
+<rect x="67.0" y="224.4" width="3.6" height="45.0" fill="#6e7681" opacity="0.65"/>
+<rect x="105.7" y="150.6" width="8.1" height="35.6" fill="#6e7681" opacity="0.65"/>
+<rect x="193.1" y="150.6" width="7.2" height="34.2" fill="#6e7681" opacity="0.65"/>
+<rect x="134.6" y="181.2" width="17.1" height="9.5" fill="#6e7681" opacity="0.65"/>
+<rect x="105.1" y="177.4" width="9.5" height="9.5" fill="#6e7681" opacity="0.65"/>
+<rect x="105.7" y="178.0" width="8.1" height="8.1" fill="#6e7681" opacity="0.65"/>
+<rect x="106.4" y="178.7" width="6.8" height="6.8" fill="#6e7681" opacity="0.65"/>
+<rect x="67.0" y="269.4" width="162.1" height="3.6" fill="#6e7681" opacity="0.65"/>
+<rect x="225.5" y="150.6" width="3.6" height="45.0" fill="#6e7681" opacity="0.65"/>
+<rect x="225.5" y="224.4" width="3.6" height="45.0" fill="#6e7681" opacity="0.65"/>
+<rect x="105.7" y="233.9" width="8.1" height="35.6" fill="#6e7681" opacity="0.65"/>
+<rect x="193.1" y="235.2" width="7.2" height="34.2" fill="#6e7681" opacity="0.65"/>
+<rect x="144.5" y="229.4" width="17.1" height="9.5" fill="#6e7681" opacity="0.65"/>
+<rect x="105.1" y="233.2" width="9.5" height="9.5" fill="#6e7681" opacity="0.65"/>
+<rect x="105.7" y="233.9" width="8.1" height="8.1" fill="#6e7681" opacity="0.65"/>
+<rect x="106.4" y="234.5" width="6.8" height="6.8" fill="#6e7681" opacity="0.65"/>
+<text x="148.1" y="137.0" text-anchor="middle" fill="#3fb950" font-family="Segoe UI, sans-serif" font-size="11" font-weight="bold">R1-EmberGate (NORMAL)</text>
+<rect x="265.1" y="147.0" width="162.1" height="126.1" fill="#1b2838" stroke="#3fb950" stroke-width="2" rx="4"/>
+<rect x="265.1" y="147.0" width="162.1" height="3.6" fill="#6e7681" opacity="0.65"/>
+<rect x="265.1" y="150.6" width="3.6" height="45.0" fill="#6e7681" opacity="0.65"/>
+<rect x="265.1" y="224.4" width="3.6" height="45.0" fill="#6e7681" opacity="0.65"/>
+<rect x="303.9" y="150.6" width="8.1" height="35.6" fill="#6e7681" opacity="0.65"/>
+<rect x="391.2" y="150.6" width="7.2" height="34.2" fill="#6e7681" opacity="0.65"/>
+<rect x="332.7" y="181.2" width="17.1" height="9.5" fill="#6e7681" opacity="0.65"/>
+<rect x="303.2" y="177.4" width="9.5" height="9.5" fill="#6e7681" opacity="0.65"/>
+<rect x="303.9" y="178.0" width="8.1" height="8.1" fill="#6e7681" opacity="0.65"/>
+<rect x="304.5" y="178.7" width="6.8" height="6.8" fill="#6e7681" opacity="0.65"/>
+<rect x="265.1" y="269.4" width="162.1" height="3.6" fill="#6e7681" opacity="0.65"/>
+<rect x="423.6" y="150.6" width="3.6" height="45.0" fill="#6e7681" opacity="0.65"/>
+<rect x="423.6" y="224.4" width="3.6" height="45.0" fill="#6e7681" opacity="0.65"/>
+<rect x="303.9" y="233.9" width="8.1" height="35.6" fill="#6e7681" opacity="0.65"/>
+<rect x="391.2" y="235.2" width="7.2" height="34.2" fill="#6e7681" opacity="0.65"/>
+<rect x="342.6" y="229.4" width="17.1" height="9.5" fill="#6e7681" opacity="0.65"/>
+<rect x="303.2" y="233.2" width="9.5" height="9.5" fill="#6e7681" opacity="0.65"/>
+<rect x="303.9" y="233.9" width="8.1" height="8.1" fill="#6e7681" opacity="0.65"/>
+<rect x="304.5" y="234.5" width="6.8" height="6.8" fill="#6e7681" opacity="0.65"/>
+<text x="346.2" y="137.0" text-anchor="middle" fill="#3fb950" font-family="Segoe UI, sans-serif" font-size="11" font-weight="bold">R2-AshChannel (NORMAL)</text>
+<rect x="463.2" y="147.0" width="162.1" height="126.1" fill="#1b2838" stroke="#3fb950" stroke-width="2" rx="4"/>
+<rect x="463.2" y="147.0" width="162.1" height="3.6" fill="#6e7681" opacity="0.65"/>
+<rect x="463.2" y="150.6" width="3.6" height="45.0" fill="#6e7681" opacity="0.65"/>
+<rect x="463.2" y="224.4" width="3.6" height="45.0" fill="#6e7681" opacity="0.65"/>
+<rect x="502.0" y="150.6" width="8.1" height="35.6" fill="#6e7681" opacity="0.65"/>
+<rect x="589.3" y="150.6" width="7.2" height="34.2" fill="#6e7681" opacity="0.65"/>
+<rect x="530.8" y="181.2" width="17.1" height="9.5" fill="#6e7681" opacity="0.65"/>
+<rect x="501.3" y="177.4" width="9.5" height="9.5" fill="#6e7681" opacity="0.65"/>
+<rect x="502.0" y="178.0" width="8.1" height="8.1" fill="#6e7681" opacity="0.65"/>
+<rect x="502.6" y="178.7" width="6.8" height="6.8" fill="#6e7681" opacity="0.65"/>
+<rect x="463.2" y="269.4" width="162.1" height="3.6" fill="#6e7681" opacity="0.65"/>
+<rect x="621.7" y="150.6" width="3.6" height="45.0" fill="#6e7681" opacity="0.65"/>
+<rect x="621.7" y="224.4" width="3.6" height="45.0" fill="#6e7681" opacity="0.65"/>
+<rect x="502.0" y="233.9" width="8.1" height="35.6" fill="#6e7681" opacity="0.65"/>
+<rect x="589.3" y="235.2" width="7.2" height="34.2" fill="#6e7681" opacity="0.65"/>
+<rect x="540.7" y="229.4" width="17.1" height="9.5" fill="#6e7681" opacity="0.65"/>
+<rect x="501.3" y="233.2" width="9.5" height="9.5" fill="#6e7681" opacity="0.65"/>
+<rect x="502.0" y="233.9" width="8.1" height="8.1" fill="#6e7681" opacity="0.65"/>
+<rect x="502.6" y="234.5" width="6.8" height="6.8" fill="#6e7681" opacity="0.65"/>
+<text x="544.3" y="137.0" text-anchor="middle" fill="#3fb950" font-family="Segoe UI, sans-serif" font-size="11" font-weight="bold">R3-CinderVault (NORMAL)</text>
+<rect x="661.4" y="129.0" width="207.1" height="162.1" fill="#3b1d2a" stroke="#f85149" stroke-width="2" rx="4"/>
+<rect x="661.4" y="129.0" width="207.1" height="4.6" fill="#6e7681" opacity="0.65"/>
+<rect x="661.9" y="133.6" width="3.6" height="62.0" fill="#6e7681" opacity="0.65"/>
+<rect x="661.9" y="224.4" width="3.6" height="62.0" fill="#6e7681" opacity="0.65"/>
+<rect x="710.8" y="133.6" width="10.4" height="45.7" fill="#6e7681" opacity="0.65"/>
+<rect x="822.5" y="133.6" width="9.2" height="44.0" fill="#6e7681" opacity="0.65"/>
+<rect x="747.7" y="172.9" width="21.9" height="12.2" fill="#6e7681" opacity="0.65"/>
+<rect x="710.0" y="168.0" width="12.1" height="12.2" fill="#6e7681" opacity="0.65"/>
+<rect x="710.8" y="168.9" width="10.4" height="10.4" fill="#6e7681" opacity="0.65"/>
+<rect x="711.7" y="169.8" width="8.6" height="8.7" fill="#6e7681" opacity="0.65"/>
+<rect x="661.4" y="286.4" width="207.1" height="4.6" fill="#6e7681" opacity="0.65"/>
+<rect x="864.4" y="133.6" width="3.6" height="62.0" fill="#6e7681" opacity="0.65"/>
+<rect x="864.4" y="224.4" width="3.6" height="62.0" fill="#6e7681" opacity="0.65"/>
+<rect x="710.8" y="240.7" width="10.4" height="45.7" fill="#6e7681" opacity="0.65"/>
+<rect x="822.5" y="242.4" width="9.2" height="44.0" fill="#6e7681" opacity="0.65"/>
+<rect x="760.3" y="234.9" width="21.9" height="12.2" fill="#6e7681" opacity="0.65"/>
+<rect x="710.0" y="239.8" width="12.1" height="12.2" fill="#6e7681" opacity="0.65"/>
+<rect x="710.8" y="240.7" width="10.4" height="10.4" fill="#6e7681" opacity="0.65"/>
+<rect x="711.7" y="241.5" width="8.6" height="8.7" fill="#6e7681" opacity="0.65"/>
+<text x="764.9" y="119.0" text-anchor="middle" fill="#f85149" font-family="Segoe UI, sans-serif" font-size="11" font-weight="bold">R4-MidBossSluice (BOSS)</text>
+<rect x="904.5" y="147.0" width="162.1" height="126.1" fill="#1b2838" stroke="#3fb950" stroke-width="2" rx="4"/>
+<rect x="904.5" y="147.0" width="162.1" height="3.6" fill="#6e7681" opacity="0.65"/>
+<rect x="904.5" y="150.6" width="3.6" height="45.0" fill="#6e7681" opacity="0.65"/>
+<rect x="904.5" y="224.4" width="3.6" height="45.0" fill="#6e7681" opacity="0.65"/>
+<rect x="943.2" y="150.6" width="8.1" height="35.6" fill="#6e7681" opacity="0.65"/>
+<rect x="1030.6" y="150.6" width="7.2" height="34.2" fill="#6e7681" opacity="0.65"/>
+<rect x="972.0" y="181.2" width="17.1" height="9.5" fill="#6e7681" opacity="0.65"/>
+<rect x="942.5" y="177.4" width="9.5" height="9.5" fill="#6e7681" opacity="0.65"/>
+<rect x="943.2" y="178.0" width="8.1" height="8.1" fill="#6e7681" opacity="0.65"/>
+<rect x="943.9" y="178.7" width="6.8" height="6.8" fill="#6e7681" opacity="0.65"/>
+<rect x="904.5" y="269.4" width="162.1" height="3.6" fill="#6e7681" opacity="0.65"/>
+<rect x="1063.0" y="150.6" width="3.6" height="45.0" fill="#6e7681" opacity="0.65"/>
+<rect x="1063.0" y="224.4" width="3.6" height="45.0" fill="#6e7681" opacity="0.65"/>
+<rect x="943.2" y="233.9" width="8.1" height="35.6" fill="#6e7681" opacity="0.65"/>
+<rect x="1030.6" y="235.2" width="7.2" height="34.2" fill="#6e7681" opacity="0.65"/>
+<rect x="981.9" y="229.4" width="17.1" height="9.5" fill="#6e7681" opacity="0.65"/>
+<rect x="942.5" y="233.2" width="9.5" height="9.5" fill="#6e7681" opacity="0.65"/>
+<rect x="943.2" y="233.9" width="8.1" height="8.1" fill="#6e7681" opacity="0.65"/>
+<rect x="943.9" y="234.5" width="6.8" height="6.8" fill="#6e7681" opacity="0.65"/>
+<text x="985.5" y="137.0" text-anchor="middle" fill="#3fb950" font-family="Segoe UI, sans-serif" font-size="11" font-weight="bold">R5-ScorchedBridge (NORMAL)</text>
+<rect x="1102.6" y="147.0" width="162.1" height="126.1" fill="#1b2838" stroke="#3fb950" stroke-width="2" rx="4"/>
+<rect x="1102.6" y="147.0" width="162.1" height="3.6" fill="#6e7681" opacity="0.65"/>
+<rect x="1102.6" y="150.6" width="3.6" height="45.0" fill="#6e7681" opacity="0.65"/>
+<rect x="1102.6" y="224.4" width="3.6" height="45.0" fill="#6e7681" opacity="0.65"/>
+<rect x="1141.3" y="150.6" width="8.1" height="35.6" fill="#6e7681" opacity="0.65"/>
+<rect x="1228.7" y="150.6" width="7.2" height="34.2" fill="#6e7681" opacity="0.65"/>
+<rect x="1170.2" y="181.2" width="17.1" height="9.5" fill="#6e7681" opacity="0.65"/>
+<rect x="1140.7" y="177.4" width="9.5" height="9.5" fill="#6e7681" opacity="0.65"/>
+<rect x="1141.3" y="178.0" width="8.1" height="8.1" fill="#6e7681" opacity="0.65"/>
+<rect x="1142.0" y="178.7" width="6.8" height="6.8" fill="#6e7681" opacity="0.65"/>
+<rect x="1102.6" y="269.4" width="162.1" height="3.6" fill="#6e7681" opacity="0.65"/>
+<rect x="1261.1" y="150.6" width="3.6" height="45.0" fill="#6e7681" opacity="0.65"/>
+<rect x="1261.1" y="224.4" width="3.6" height="45.0" fill="#6e7681" opacity="0.65"/>
+<rect x="1141.3" y="233.9" width="8.1" height="35.6" fill="#6e7681" opacity="0.65"/>
+<rect x="1228.7" y="235.2" width="7.2" height="34.2" fill="#6e7681" opacity="0.65"/>
+<rect x="1180.1" y="229.4" width="17.1" height="9.5" fill="#6e7681" opacity="0.65"/>
+<rect x="1140.7" y="233.2" width="9.5" height="9.5" fill="#6e7681" opacity="0.65"/>
+<rect x="1141.3" y="233.9" width="8.1" height="8.1" fill="#6e7681" opacity="0.65"/>
+<rect x="1142.0" y="234.5" width="6.8" height="6.8" fill="#6e7681" opacity="0.65"/>
+<text x="1183.7" y="137.0" text-anchor="middle" fill="#3fb950" font-family="Segoe UI, sans-serif" font-size="11" font-weight="bold">R6-SlagBasin (NORMAL)</text>
+<rect x="1300.7" y="147.0" width="162.1" height="126.1" fill="#1b2838" stroke="#3fb950" stroke-width="2" rx="4"/>
+<rect x="1300.7" y="147.0" width="162.1" height="3.6" fill="#6e7681" opacity="0.65"/>
+<rect x="1300.7" y="150.6" width="3.6" height="45.0" fill="#6e7681" opacity="0.65"/>
+<rect x="1300.7" y="224.4" width="3.6" height="45.0" fill="#6e7681" opacity="0.65"/>
+<rect x="1339.5" y="150.6" width="8.1" height="35.6" fill="#6e7681" opacity="0.65"/>
+<rect x="1426.8" y="150.6" width="7.2" height="34.2" fill="#6e7681" opacity="0.65"/>
+<rect x="1368.3" y="181.2" width="17.1" height="9.5" fill="#6e7681" opacity="0.65"/>
+<rect x="1338.8" y="177.4" width="9.5" height="9.5" fill="#6e7681" opacity="0.65"/>
+<rect x="1339.5" y="178.0" width="8.1" height="8.1" fill="#6e7681" opacity="0.65"/>
+<rect x="1340.1" y="178.7" width="6.8" height="6.8" fill="#6e7681" opacity="0.65"/>
+<rect x="1300.7" y="269.4" width="162.1" height="3.6" fill="#6e7681" opacity="0.65"/>
+<rect x="1459.2" y="150.6" width="3.6" height="45.0" fill="#6e7681" opacity="0.65"/>
+<rect x="1459.2" y="224.4" width="3.6" height="45.0" fill="#6e7681" opacity="0.65"/>
+<rect x="1339.5" y="233.9" width="8.1" height="35.6" fill="#6e7681" opacity="0.65"/>
+<rect x="1426.8" y="235.2" width="7.2" height="34.2" fill="#6e7681" opacity="0.65"/>
+<rect x="1378.2" y="229.4" width="17.1" height="9.5" fill="#6e7681" opacity="0.65"/>
+<rect x="1338.8" y="233.2" width="9.5" height="9.5" fill="#6e7681" opacity="0.65"/>
+<rect x="1339.5" y="233.9" width="8.1" height="8.1" fill="#6e7681" opacity="0.65"/>
+<rect x="1340.1" y="234.5" width="6.8" height="6.8" fill="#6e7681" opacity="0.65"/>
+<text x="1381.8" y="137.0" text-anchor="middle" fill="#3fb950" font-family="Segoe UI, sans-serif" font-size="11" font-weight="bold">R7-ObsidianWeir (NORMAL)</text>
+<rect x="1498.8" y="119.9" width="234.1" height="180.1" fill="#3b1d2a" stroke="#f85149" stroke-width="2" rx="4"/>
+<rect x="1498.8" y="119.9" width="234.1" height="5.1" fill="#6e7681" opacity="0.65"/>
+<rect x="1499.6" y="125.1" width="3.6" height="70.5" fill="#6e7681" opacity="0.65"/>
+<rect x="1499.6" y="224.4" width="3.6" height="70.5" fill="#6e7681" opacity="0.65"/>
+<rect x="1554.8" y="125.1" width="11.7" height="50.8" fill="#6e7681" opacity="0.65"/>
+<rect x="1681.0" y="125.1" width="10.4" height="48.9" fill="#6e7681" opacity="0.65"/>
+<rect x="1596.4" y="168.8" width="24.7" height="13.5" fill="#6e7681" opacity="0.65"/>
+<rect x="1553.8" y="163.4" width="13.7" height="13.5" fill="#6e7681" opacity="0.65"/>
+<rect x="1554.8" y="164.3" width="11.7" height="11.6" fill="#6e7681" opacity="0.65"/>
+<rect x="1555.8" y="165.3" width="9.8" height="9.6" fill="#6e7681" opacity="0.65"/>
+<rect x="1498.8" y="294.9" width="234.1" height="5.1" fill="#6e7681" opacity="0.65"/>
+<rect x="1728.6" y="125.1" width="3.6" height="70.5" fill="#6e7681" opacity="0.65"/>
+<rect x="1728.6" y="224.4" width="3.6" height="70.5" fill="#6e7681" opacity="0.65"/>
+<rect x="1554.8" y="244.1" width="11.7" height="50.8" fill="#6e7681" opacity="0.65"/>
+<rect x="1681.0" y="246.0" width="10.4" height="48.9" fill="#6e7681" opacity="0.65"/>
+<rect x="1610.7" y="237.7" width="24.7" height="13.5" fill="#6e7681" opacity="0.65"/>
+<rect x="1553.8" y="243.1" width="13.7" height="13.5" fill="#6e7681" opacity="0.65"/>
+<rect x="1554.8" y="244.1" width="11.7" height="11.6" fill="#6e7681" opacity="0.65"/>
+<rect x="1555.8" y="245.1" width="9.8" height="9.6" fill="#6e7681" opacity="0.65"/>
+<text x="1615.9" y="109.9" text-anchor="middle" fill="#f85149" font-family="Segoe UI, sans-serif" font-size="11" font-weight="bold">R8-FinalBossCore (BOSS)</text>
+</svg>

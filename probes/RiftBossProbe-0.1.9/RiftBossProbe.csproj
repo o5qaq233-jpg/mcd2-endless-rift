@@ -1,0 +1,16 @@
+<Project Sdk="NeoRuneExtended.Sdk/1.2.0">
+  <PropertyGroup>
+    <NeoRuneInstall>false</NeoRuneInstall>
+    <NeoRuneLiveTuning>false</NeoRuneLiveTuning>
+    <NeoRuneModName>RiftBossProbe</NeoRuneModName>
+    <NeoRuneModTitle>Rift Boss Probe</NeoRuneModTitle>
+    <Version>0.1.9</Version>
+    <NeoRuneModDescription>One offline melee input test, new experiment marker, split action-guard reasons. No scripted damage.</NeoRuneModDescription>
+    <NuGetAudit>false</NuGetAudit>
+  </PropertyGroup>
+</Project>
+
+
+
+
+

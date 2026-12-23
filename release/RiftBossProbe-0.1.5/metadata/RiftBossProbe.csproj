@@ -1,0 +1,13 @@
+<Project Sdk="NeoRuneExtended.Sdk/1.2.0">
+  <PropertyGroup>
+    <NeoRuneInstall>false</NeoRuneInstall>
+    <NeoRuneLiveTuning>false</NeoRuneLiveTuning>
+    <NeoRuneModName>RiftBossProbe</NeoRuneModName>
+    <NeoRuneModTitle>Rift Boss Probe</NeoRuneModTitle>
+    <Version>0.1.5</Version>
+    <NeoRuneModDescription>Offline test hero only. Automatically detects a stable local in-game world, then runs up to three serialized native Soul Witch probes with sampling, tracked cleanup, post-cleanup audit, quarantine and exported markers. No input injection, scripted damage, rewards or progress writes.</NeoRuneModDescription>
+    <NuGetAudit>false</NuGetAudit>
+  </PropertyGroup>
+</Project>
+
+

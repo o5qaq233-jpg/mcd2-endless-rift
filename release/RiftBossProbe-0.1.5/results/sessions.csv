@@ -1,0 +1,2 @@
+﻿"Session","Verdict","Terminal","Reason","RoundsStarted","RoundsEnded","RoundsCleanAudit","ValidAudit","MissingAudit","GateViolations","Completed","LastModifiedUtc","Finding"
+"a1c97b9843376c2ed3f393bf378c9dab","HALTED","halt","post-audit-drop","2","2","2","0","0","0","False","2026-12-20T07:33:54.8093398Z","自动会话停止：post-audit-drop"

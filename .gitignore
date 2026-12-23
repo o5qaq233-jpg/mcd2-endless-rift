@@ -1,0 +1,38 @@
+# ---- .NET / SDK / Build Outputs ----
+.dotnet/
+**/bin/
+**/obj/
+*.dll
+*.pdb
+*.nupkg
+
+# ---- Unreal Engine Build & Cook Caches ----
+stageG017/Whitebox/Intermediate/
+stageG017/Whitebox/Saved/
+stageG017/Whitebox/DerivedDataCache/
+stageG017/Whitebox/Build/
+**/Intermediate/
+**/Saved/
+**/DerivedDataCache/
+*.ushaderbytecode
+
+# ---- Mod Binary Payloads & Archives (Upload to GitHub Releases instead) ----
+*.pak
+*.ucas
+*.utoc
+*.zip
+*.7z
+*.rar
+
+# ---- Ephemeral Test Sandboxes & Local Logs ----
+tests/mock*/
+evidence/*.png
+*.log
+*.tmp
+
+# ---- OS / IDE Junk ----
+.DS_Store
+Thumbs.db
+.vs/
+.vscode/
+*.user

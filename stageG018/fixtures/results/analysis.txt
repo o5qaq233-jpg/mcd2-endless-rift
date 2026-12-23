@@ -1,0 +1,49 @@
+RIFT BOSS PROBE 0.1.8 - 后台只读分析
+说明：仅读取 RGP018_*.png 的文件名和元数据；不读图、不连接游戏、不发送输入。
+判据：CLEAN 需有 end、Issued>0、同轮 invalid、无重复记录；下一轮只能出现在此之后。
+
+会话 095b05ef540d44c4a0a96b4088ce674e | NEEDS-REVIEW | 终止=end/context-change | 开始=1 结束=1 清理确认=0
+  已发出清理但缺少复查记录
+  R1 NEEDS-REVIEW | 结束=context-change | 清理=1 审计=missing | Boss=1000/1000/1000 Hero=100/100/100 | 下一轮=False | 缺少清理复查
+
+会话 253989b7e6b6400faa30389947a87dff | BLOCKED | 终止=fail/action-guard | 开始=1 结束=0 清理确认=0
+  预检/生成受阻：action-guard
+  R1 BLOCKED | 结束=pre-spawn: action-guard | 清理=0 审计=missing | Boss=x/x/x Hero=x/x/x | 下一轮=False | 流程受阻 action-guard；受阻原因 action-guard
+
+会话 3378c4230d864f968f05b4781a75bd79 | INCOMPLETE | 终止=incomplete/none | 开始=1 结束=0 清理确认=0
+  等待更多记录或会话尚未结束
+  R1 INCOMPLETE | 结束=incomplete | 清理=0 审计=missing | Boss=x/x/x Hero=x/x/x | 下一轮=False | 仅有预检或尚未结束
+
+会话 7a1435f6531c45c7a8fb2c0b00ca7133 | INCOMPLETE | 终止=incomplete/none | 开始=1 结束=0 清理确认=0
+  等待更多记录或会话尚未结束
+  R1 INCOMPLETE | 结束=incomplete | 清理=0 审计=missing | Boss=x/x/x Hero=x/x/x | 下一轮=False | 仅有预检或尚未结束
+
+会话 829aeb74d51b41328d064d16bde30271 | INCOMPLETE | 终止=incomplete/none | 开始=1 结束=0 清理确认=0
+  等待更多记录或会话尚未结束
+  R1 INCOMPLETE | 结束=incomplete | 清理=0 审计=missing | Boss=x/x/x Hero=x/x/x | 下一轮=False | 仅有预检或尚未结束
+
+会话 8a3e8d3343454d25aa9971ff3f28e9e9 | INCOMPLETE | 终止=incomplete/none | 开始=1 结束=0 清理确认=0
+  等待更多记录或会话尚未结束
+  R1 INCOMPLETE | 结束=incomplete | 清理=0 审计=missing | Boss=x/x/x Hero=x/x/x | 下一轮=False | 仅有预检或尚未结束
+
+会话 be5aa5a4c55545799f8d7203315991fd | BLOCKED | 终止=fail/action-guard | 开始=1 结束=0 清理确认=0
+  预检/生成受阻：action-guard
+  R1 BLOCKED | 结束=pre-spawn: action-guard | 清理=0 审计=missing | Boss=x/x/x Hero=x/x/x | 下一轮=False | 流程受阻 action-guard；受阻原因 action-guard
+
+会话 c5c16de38fa446f68bb910ee971c57c4 | COMPLETED | 终止=done/rounds-complete | 开始=1 结束=1 清理确认=1
+  自动会话完成；所有轮次均经无效目标审计
+  R1 CLEAN-AUDIT | 结束=boss-drop | 清理=1 审计=invalid | Boss=1000/970/970 Hero=100/100/100 | 下一轮=False | 清理复查目标无效
+
+会话 ecc0b0c272fe4192b2126cb12b4b9847 | INCOMPLETE | 终止=incomplete/none | 开始=1 结束=0 清理确认=0
+  等待更多记录或会话尚未结束
+  R1 INCOMPLETE | 结束=incomplete | 清理=0 审计=missing | Boss=x/x/x Hero=x/x/x | 下一轮=False | 仅有预检或尚未结束
+
+会话 ef98b081eaa34a36881b3a0275c0befb | INCOMPLETE | 终止=incomplete/none | 开始=1 结束=0 清理确认=0
+  等待更多记录或会话尚未结束
+  R1 INCOMPLETE | 结束=incomplete | 清理=0 审计=missing | Boss=x/x/x Hero=x/x/x | 下一轮=False | 仅有预检或尚未结束
+
+会话 f13b29179d9f49589ada04d83a8bf3b4 | NEEDS-REVIEW | 终止=end/hero-drop | 开始=1 结束=1 清理确认=0
+  已发出清理但缺少复查记录
+  R1 NEEDS-REVIEW | 结束=hero-drop | 清理=1 审计=missing | Boss=1000/1000/1000 Hero=100/90/90 | 下一轮=False | 缺少清理复查；英雄掉血，来源未证明
+
+清理后的首次下降时间为首次测得时刻，无法判定伤害来源。

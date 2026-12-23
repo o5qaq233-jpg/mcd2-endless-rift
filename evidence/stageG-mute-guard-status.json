@@ -1,0 +1,22 @@
+{
+    "phase":  "active",
+    "pid":  22836,
+    "startedUtc":  "2026-12-20T07:56:32.3512670Z",
+    "updatedUtc":  "2026-12-20T07:57:40.3399419Z",
+    "targetPids":  [
+                       66300,
+                       62200
+                   ],
+    "targetProcesses":  [
+                            "Dungeons",
+                            "Dungeons-WinGDK-Shipping"
+                        ],
+    "mutedSessions":  1,
+    "matchedSessions":  1,
+    "sessionsSeen":  8,
+    "changedSessions":  0,
+    "failed":  0,
+    "lastChangeUtc":  "2026-12-20T07:56:56.1423011Z",
+    "gameRoot":  "C:\\Game\\Minecraft underground 2\\dixiacheng2\\Minecraft Dungeons II v1.2.2.0",
+    "intervalMs":  250
+}

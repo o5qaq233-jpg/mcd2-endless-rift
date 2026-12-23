@@ -1,0 +1,9 @@
+RIFT BOSS PROBE 0.1.8 - 后台只读分析
+说明：仅读取 RGP018_*.png 的文件名和元数据；不读图、不连接游戏、不发送输入。
+判据：CLEAN 需有 end、Issued>0、同轮 invalid、无重复记录；下一轮只能出现在此之后。
+
+会话 77766d124e4fb643b65e3ea8690d0822 | COMPLETED | 终止=done/rounds-complete | 开始=1 结束=1 清理确认=1
+  自动会话完成；所有轮次均经无效目标审计
+  R1 CLEAN-AUDIT | 结束=timeout | 清理=1 审计=invalid | Boss=1000.0/1000.0/1000.0 Hero=100.0/100.0/100.0 | 下一轮=False | 清理复查目标无效
+
+清理后的首次下降时间为首次测得时刻，无法判定伤害来源。

@@ -1,0 +1,3 @@
+﻿"Session","Round","Phase","Total","Complete","BaselineComparable","Classes","NewClasses","PersistentAtDrop","ComparableAtDrop"
+"b9bfc52948040cecbba815b13337556c","1","pre","9","True","True","classes GE_ItemPowerFactor|SWGameplayEffect|SWGameplayEffect|GE_ThreatLevelCurrent|GE_XPForNextLevel|SWGameplayEffect|SWGameplayEffect|SWGameplayEffect|GE_TeleportingLocalPlayers","new ","overlap ","False"
+"b9bfc52948040cecbba815b13337556c","1","end","9","True","True","classes GE_ItemPowerFactor|SWGameplayEffect|SWGameplayEffect|GE_ThreatLevelCurrent|GE_XPForNextLevel|SWGameplayEffect|SWGameplayEffect|SWGameplayEffect|GE_TeleportingLocalPlayers","new ","overlap ","False"

@@ -1,0 +1,4 @@
+"Session","Round","Verdict","Ready","Ended","Outcome","Audit","CleanAudit","NextRoundStarted","Issued","Pre","Samples","Boss","Hero","Target","Hostile","Ms","Duplicates","Finding"
+"b915000443780790ff4e7a9182d128eb","1","CLEAN-AUDIT","True","True","timeout","invalid","True","True","1","100.0","21","1000.0/1000.0/1000.0","100.0/100.0/100.0","YES","YES","5097","0","清理复查目标无效"
+"b915000443780790ff4e7a9182d128eb","2","CLEAN-AUDIT","True","True","hero-drop","invalid","True","True","1","100.0","7","1000.0/1000.0/1000.0","100.0/90.124664/90.124664","YES","YES","1512","0","清理复查目标无效；英雄掉血，来源未证明"
+"b915000443780790ff4e7a9182d128eb","3","CLEAN-AUDIT","True","True","hero-drop","invalid","True","False","1","90.124664","7","1000.0/1000.0/1000.0","90.124664/80.249329/80.249329","YES","YES","1515","0","清理复查目标无效；英雄掉血，来源未证明"

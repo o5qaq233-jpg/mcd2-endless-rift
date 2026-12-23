@@ -1,0 +1,7 @@
+[2026.12.20-07.58.06:812][  0]LogPython: RIFT_WHITEBOX_COLLISION_OK 17 nav=(<Struct 'Vector' (0x0000021902D5AB80) {x: 0.000000, y: 0.000000, z: 80.000000}>, <Struct 'Vector' (0x0000021902D59640) {x: 1900.000000, y: 1500.000000, z: 400.000000}>)
+[2026.12.20-07.58.06:812][  0]LogPython: RIFT_WHITEBOX_NAV <Object '/Game/Mods/RiftLab/Maps/EmberSluice.EmberSluice:NavigationSystemV1_0' (0x00000219020E9000) Class 'NavigationSystemV1'>
+[2026.12.20-07.58.06:812][  0]LogPython: RIFT_WHITEBOX_API ['find_path_to_actor_synchronously', 'find_path_to_location_synchronously', 'get_path_cost', 'get_path_length', 'get_path_name']
+[2026.12.20-07.58.06:814][  0]LogPython: RIFT_WHITEBOX_PATH Wave True
+[2026.12.20-07.58.06:814][  0]LogPython: RIFT_WHITEBOX_PATH Exit True
+[2026.12.20-07.58.06:814][  0]LogPython: RIFT_WHITEBOX_PATH SideRoute True
+[2026.12.20-07.58.06:815][  0]LogInit: Display: Success - 0 error(s), 0 warning(s)

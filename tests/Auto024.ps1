@@ -1,0 +1,466 @@
+﻿$ErrorActionPreference = 'Stop'
+$src = Get-Content -LiteralPath "$PSScriptRoot/../probes/RiftBossProbe-0.2.4/ModActor.cs" -Raw -Encoding UTF8
+$src = $src -replace '(?m)^using .*\r?\n', ''
+$src = $src -replace '(?m)^namespace RiftBossProbe;\r?\n', ''
+$src = $src -replace '(?m)^\[ModSetting\..*\]\r?\n', ''
+$stubs = @'
+using System;
+using System.IO;
+using System.Linq;
+using System.Collections.Generic;
+
+public class FGameplayAttribute { public string name; }
+public class UEnhancedInputLocalPlayerSubsystem {}
+public class UInputAction { public string Name = "IA_Test"; public EInputActionValueType ValueType = EInputActionValueType.Boolean; }
+public class UInputModifier {}
+public class UInputTrigger {}
+public class UInputMappingContext {}
+public class FKey {}
+public class FInputActionValue {}
+public enum ETriggerEvent { None=0, Triggered=1, Started=2, Ongoing=4, Canceled=8, Completed=16 }
+public struct FInputActionInstance { public UInputAction SourceAction; public ETriggerEvent TriggerEvent; }
+public class UEnhancedPlayerInput
+{
+    public Dictionary<UInputMappingContext,int> AppliedInputContexts = new Dictionary<UInputMappingContext,int>();
+    public Dictionary<UInputMappingContext,int> AppliedInputContextData = new Dictionary<UInputMappingContext,int>();
+    public Dictionary<string,int> EnhancedActionMappings = new Dictionary<string,int>();
+    public Dictionary<UInputAction,FInputActionInstance> ActionInstanceData = new Dictionary<UInputAction,FInputActionInstance>();
+    public HashSet<UInputAction> LastInjectedActions = new HashSet<UInputAction>();
+}
+public enum EInputActionValueType{Boolean=0, Axis1D=1, Axis2D=2, Axis3D=3}
+public class UActorComponent {}
+public class UEnhancedInputComponent : UActorComponent {}
+public static class UEnhancedInputLibrary{
+ public static double MakeInputActionValueOfType(double x,double y,double z,EInputActionValueType t){return x;}
+ public static FInputActionValue GetBoundActionValue(object actor, UInputAction action){ AutoWorld.LastBoundActor = actor; return new FInputActionValue(); }
+ public static bool Conv_InputActionValueToBool(FInputActionValue v){ return ReferenceEquals(AutoWorld.LastBoundActor, AutoWorld.PlayerControllerStub) ? AutoWorld.BoundPcTrue : AutoWorld.BoundTrue; }
+}
+public static class UEnhancedInputLocalPlayerSubsystemScriptMixinLibrary {
+ public static int calls;
+ public static void InjectInputForAction(object o,object a,double v,List<UInputModifier> m,List<UInputTrigger> t){
+   if(v==1){ calls++; AutoWorld.PlayerInput.ActionInstanceData[(UInputAction)a]=new FInputActionInstance{SourceAction=(UInputAction)a,TriggerEvent=ETriggerEvent.Triggered}; AutoWorld.PlayerInput.LastInjectedActions.Add((UInputAction)a); AutoWorld.BoundTrue=true; if(AutoWorld.Hero!=null && AutoWorld.Hero.AnimInst!=null) AutoWorld.Hero.AnimInst.Playing=true; }
+ }
+ public static UEnhancedPlayerInput GetPlayerInput(object s){ return AutoWorld.PlayerInput; }
+ public static List<FKey> QueryKeysMappedToAction(object s, object a){ return AutoWorld.MappedKeys; }
+}
+public class USWAttributeSet {}
+public interface IModSettings {}
+public class FGameplayTag { public string Value = ""; }
+public class TSoftClassPtr<T> {}
+public enum EWorldState { InGame = 0, InCutscene = 1, Invalid = 2 }
+public enum ESlateColorStylingMode { UseColor_Specified = 0 }
+public enum ETextureRenderTargetFormat { RTF_RGBA8 = 0 }
+public enum EActorSpawnPriority { EPriority_Normal = 0 }
+public enum ESpawnActorCollisionHandlingMethod { AlwaysSpawn = 0 }
+public enum EEndPlayReason { Destroyed = 0 }
+public class FVector { public float X, Y, Z; }
+public class FRotator { public double Pitch, Yaw, Roll; }
+public class UAnimInstance { public bool Playing; public bool IsAnyMontagePlaying(){ return Playing; } }
+public class APlayerController : AActor { public FRotator ControlRotation = new FRotator(); public FRotator GetControlRotation(){ return ControlRotation; } }
+public class FVector2D { public float X, Y; }
+public class FTransform {}
+public class FLinearColor { public float R, G, B, A; }
+public class FSlateColor { public FLinearColor SpecifiedColor = new FLinearColor(); public ESlateColorStylingMode ColorUseRule; }
+public struct FSlateFontInfo { public int Size; }
+public struct FMargin { public float Left, Top, Right, Bottom; }
+
+public class UObject {}
+public class AActor : UObject
+{
+    public string Name = "";
+    public bool Alive = true;
+    public bool Sticky = false;
+    public FVector Location = new FVector();
+    public FVector Forward = new FVector { X = 1 };
+    public object CurrentMontage = null;
+    public object GetCurrentMontage() { return CurrentMontage; }
+    public FRotator Rotation = new FRotator();
+    public FRotator K2_GetActorRotation() { return Rotation; }
+    public UAnimInstance AnimInst = null;
+    public UAnimInstance GetAnimInstance() { return AnimInst; }
+    public FVector K2_GetActorLocation() { return Location; }
+    public FVector GetActorForwardVector() { return Forward; }
+    public object InputComponent;
+    public object GetComponentByClass(Type cls) { return ReferenceEquals(this, AutoWorld.Hero) ? (AutoWorld.HeroEic ? new UEnhancedInputComponent() : null) : (AutoWorld.PcEic ? new UEnhancedInputComponent() : null); }
+    public void K2_DestroyActor() { if (!Sticky) Alive = false; }
+    protected virtual void ReceiveBeginPlay() {}
+    public virtual void ReceiveTick(float deltaSeconds) {}
+    protected virtual void ReceiveEndPlay(EEndPlayReason EndPlayReason) {}
+}
+public class FGameplayEffectQuery {}
+public class DummyEffect {}
+public static class UAbilitySystemBlueprintLibrary {
+ public static object GetGameplayEffectFromActiveEffectHandle(int id){return new DummyEffect();}
+}
+public class AbilitySystemComponentStub
+{
+    public List<int> GetActiveEffects(FGameplayEffectQuery query){return hp<99f ? new List<int>{1} : new List<int>();}
+    public bool lookup = true;
+    public bool ok = true;
+    public bool lookupMelee = true;
+    public bool okMelee = true;
+    public bool Alive = true;
+    public float mul=1f; public float hp = 100f;
+    public float Legacy = 0f;
+    public float GetGameplayAttributeValue(FGameplayAttribute attr, out bool found) { found = attr.name=="MeleeDamageMultiplier"?okMelee:ok; return attr.name=="MeleeDamageMultiplier"?mul:hp; }
+    public float GetGameplayAttributeCurrentValue(Type cls, string name) { return Legacy; }
+}
+public class ABaseCharacter : AActor
+{
+    public AbilitySystemComponentStub AbilitySystemComponent = new AbilitySystemComponentStub();
+    public bool Targetable = true;
+    public bool Hostile = true;
+    public bool IsTargetable() { return Targetable; }
+    public bool IsHostileTowards(ABaseCharacter hero) { return Hostile; }
+}
+public class UWorldSubsystem {}
+public class UActorSpawnSubsystem : UWorldSubsystem
+{
+    public void RequestSpawnActorBP(FGameplayTag tag, FTransform at, EActorSpawnPriority priority, UObject owner, object instigator,
+        ESpawnActorCollisionHandlingMethod collision, RiftBossTicket ticket, object extra)
+    {
+        AutoWorld.Requests++;
+        AutoWorld.LastTicket = ticket;
+        AutoWorld.LastTicketFired = false;
+        AutoWorld.LastSpawnTag = tag.Value;
+    }
+}
+public class UWorldStateSubsystem : UWorldSubsystem
+{
+    public EWorldState GetCurrentState() { return AutoWorld.State; }
+}
+public class UAsyncAction_ListenForGameplayMessage
+{
+    public delegate void AsyncGameplayMessageDelegate(UAsyncAction_ListenForGameplayMessage message, FGameplayTag channel);
+    public AsyncGameplayMessageDelegate OnMessageReceived;
+}
+public class ActorSpawnFuncCall
+{
+    private readonly List<Action<AActor>> calls = new List<Action<AActor>>();
+    public static ActorSpawnFuncCall operator +(ActorSpawnFuncCall a, Action<AActor> b) { a.calls.Add(b); return a; }
+    public static ActorSpawnFuncCall operator -(ActorSpawnFuncCall a, Action<AActor> b) { a.calls.Remove(b); return a; }
+    public void Invoke(AActor actor) { foreach (var c in calls.ToArray()) c(actor); }
+}
+public class ActorSoftClassFuncCall
+{
+    private readonly List<Action<TSoftClassPtr<AActor>, AActor>> calls = new List<Action<TSoftClassPtr<AActor>, AActor>>();
+    public static ActorSoftClassFuncCall operator +(ActorSoftClassFuncCall a, Action<TSoftClassPtr<AActor>, AActor> b) { a.calls.Add(b); return a; }
+    public static ActorSoftClassFuncCall operator -(ActorSoftClassFuncCall a, Action<TSoftClassPtr<AActor>, AActor> b) { a.calls.Remove(b); return a; }
+    public void Invoke(TSoftClassPtr<AActor> cls, AActor actor) { foreach (var c in calls.ToArray()) c(cls, actor); }
+}
+public class UActorSpawnResponseObjectDelegates
+{
+    public ActorSpawnFuncCall OnPostConstruct = new ActorSpawnFuncCall();
+    public ActorSpawnFuncCall OnPostSpawn = new ActorSpawnFuncCall();
+    public ActorSoftClassFuncCall OnFailedSpawn = new ActorSoftClassFuncCall();
+}
+public static class AutoWorld
+{
+    public static double Now;
+    public static bool Offline = true, Split = false, HasController = true, CanExport = true;
+    public static bool NoInput = false, NoAction = false, FailSingleWrite = false;
+    public static string Level = "Adventure";
+    public static EWorldState State = EWorldState.InGame;
+    public static ABaseCharacter Hero;
+    public static UActorSpawnSubsystem Spawn;
+    public static UWorldStateSubsystem WorldState;
+    public static RiftBossTicket LastTicket;
+    public static bool LastTicketFired;
+    public static string LastSpawnTag = "";
+    public static int Requests, Cleanups, Setups;
+    public static List<string> Toasts = new List<string>();
+    public static List<string> Exports = new List<string>();
+    public static List<string> AllExports = new List<string>();
+    public static UAsyncAction_ListenForGameplayMessage DeathAction;
+    public static UEnhancedPlayerInput PlayerInput;
+    public static APlayerController PlayerControllerStub;
+    public static List<FKey> MappedKeys;
+    public static bool BoundTrue, BoundPcTrue;
+    public static object LastBoundActor;
+    public static bool HeroEic, PcEic;
+
+    public static void Reset()
+    {
+        Now = 0; Offline = true; Split = false; HasController = true; CanExport = true; NoInput = false; NoAction = false; FailSingleWrite = false; Level = "Adventure"; State = EWorldState.InGame;
+        Hero = new ABaseCharacter { Name = "MockHero" }; Hero.AbilitySystemComponent.hp = 100f; Hero.InputComponent = new object();
+        Spawn = new UActorSpawnSubsystem(); WorldState = new UWorldStateSubsystem();
+        LastTicket = null; LastTicketFired = false; LastSpawnTag = ""; Requests = 0; Cleanups = 0; Setups = 0;
+        Toasts.Clear(); Exports.Clear(); DeathAction = new UAsyncAction_ListenForGameplayMessage();
+        PlayerControllerStub = new APlayerController(); PlayerInput = new UEnhancedPlayerInput(); PlayerInput.AppliedInputContexts[new UInputMappingContext()] = 0; PlayerInput.ActionInstanceData[new UInputAction{Name="IA_KBM_PrimaryAction"}] = new FInputActionInstance(); MappedKeys = new List<FKey>{ new FKey() }; BoundTrue = false; BoundPcTrue = false; LastBoundActor = null; HeroEic = false; PcEic = true; PlayerControllerStub.InputComponent = new object(); PlayerInput.EnhancedActionMappings["IA_KBM_PrimaryAction"] = 1;
+    }
+    public static ABaseCharacter NewBoss(float hp = 1000f)
+    {
+        var b = new ABaseCharacter { Name = "MockBoss" }; b.AbilitySystemComponent.hp = hp; return b;
+    }
+    public static void FireSpawn(ABaseCharacter boss)
+    {
+        if (LastTicket == null || LastTicketFired) throw new Exception("no unfired request ticket");
+        LastTicketFired = true;
+        LastTicket.OnPostConstruct.Invoke(boss);
+        LastTicket.OnPostSpawn.Invoke(boss);
+    }
+    public static void FireSpawnFailure()
+    {
+        if (LastTicket == null || LastTicketFired) throw new Exception("no unfired request ticket");
+        LastTicketFired = true;
+        LastTicket.OnFailedSpawn.Invoke(new TSoftClassPtr<AActor>(), null);
+    }
+    public static void FireDeath() { if (DeathAction.OnMessageReceived != null) DeathAction.OnMessageReceived(null, new FGameplayTag()); }
+}
+public static class World
+{
+    public static ABaseCharacter Player(object context) { return AutoWorld.Hero; }
+    public static APlayerController PlayerController(object context) { return AutoWorld.HasController ? AutoWorld.PlayerControllerStub : null; }
+    public static string LevelName(object context) { return AutoWorld.Level; }
+    public static double RealTime(object context) { return AutoWorld.Now; }
+}
+public static class Unreal {public static T ObjectAt<T>(string path) where T:new(){return AutoWorld.NoAction ? default(T) : new T();} public static Type ClassOf<T>() { return typeof(T); } }
+public static class UKismetSystemLibrary
+{
+    public static bool IsStandalone(object context) { return AutoWorld.Offline; }
+    public static bool IsSplitScreen(object context) { return AutoWorld.Split; }
+    public static bool IsValid(object value)
+    {
+        if (value == null) return false;
+        var actor = value as AActor;
+        if (actor != null) return actor.Alive;
+        var asc = value as AbilitySystemComponentStub;
+        if (asc != null) return asc.Alive;
+        return true;
+    }
+    public static string GetClassDisplayName(object value) { return object.Equals(value,typeof(DummyEffect))?"GE_Dot":"MockASC"; }
+    public static string GetObjectName(object o) { var a = o as AActor; if (a != null) return a.Name; var u = o as UInputAction; return u != null ? u.Name : ""; }
+    public static string GetProjectSavedDirectory() { return Environment.GetEnvironmentVariable("RGP024_TEST_SAVED") ?? (Path.GetTempPath() + "RGP024\\"); }
+}
+public static class UKismetStringLibrary
+{
+    public static int Len(string s){return s.Length;}
+    public static int GetCharacterAsNumber(string s,int i){return s[i];}
+    public static string GetSubstring(string s,int i,int n){return s.Substring(i,n);}
+    public static string Conv_IntToString(int value) { return value.ToString(System.Globalization.CultureInfo.InvariantCulture); }
+    public static string Conv_DoubleToString(double value) { return value.ToString(System.Globalization.CultureInfo.InvariantCulture); }
+}
+public static class UKismetGuidLibrary
+{
+    public static Guid NewGuid() { return Guid.NewGuid(); }
+    public static string Conv_GuidToString(Guid value) { return value.ToString("N"); }
+}
+public static class USWCoreGASUtil
+{
+    public static bool TryGetAttributeSlow(AbilitySystemComponentStub asc, string name, out FGameplayAttribute attr)
+    {
+        attr = new FGameplayAttribute {name=name}; return asc != null && asc.lookup && (name != "MeleeDamageMultiplier" || asc.lookupMelee);
+    }
+}
+public static class USWGameplayUtil
+{
+    public static void DeprecatedActorSetup(AActor actor, FGameplayTag tag) { AutoWorld.Setups++; }
+    public static void DeprecatedActorTeardown(AActor actor) { AutoWorld.Cleanups++; }
+}
+public static class UGameplayStatics
+{
+    public static object SpawnObject(Type cls, UObject owner) { return Activator.CreateInstance(cls); }
+    public static object GetObjectClass(object value) { return value == null ? null : value.GetType(); }
+}
+public static class USubsystemBlueprintLibrary
+{
+    public static object GetLocalPlayerSubSystemFromPlayerController(object controller,Type type){return AutoWorld.NoInput ? null : new UEnhancedInputLocalPlayerSubsystem();}
+    public static object GetWorldSubsystem(object context, Type cls)
+    {
+        if (cls == typeof(UActorSpawnSubsystem)) return AutoWorld.Spawn;
+        if (cls == typeof(UWorldStateSubsystem)) return AutoWorld.WorldState;
+        return null;
+    }
+}
+public static class GameChannels { public const string UIPlayerDied = "death"; }
+public static class GameEvents
+{
+    public static UAsyncAction_ListenForGameplayMessage Listen(object owner, string channel, object payload, bool once) { return AutoWorld.DeathAction; }
+    public static void Stop(UAsyncAction_ListenForGameplayMessage action) {}
+}
+public static class GameUI
+{
+    public static FGameplayTag Tag(string value) { return new FGameplayTag { Value = value }; }
+    public static void Toast(object owner, string message, float seconds) { AutoWorld.Toasts.Add(message); }
+}
+public class UWidgetTree : UObject
+{
+    public object RootWidget;
+}
+public class UTextBlock
+{
+    public string Text = "";
+    public FSlateFontInfo Font;
+    public void SetFont(FSlateFontInfo font) { Font = font; }
+    public void SetColorAndOpacity(FSlateColor color) {}
+    public void SetText(string text) { Text = text; }
+}
+public class UBorder
+{
+    public void SetBrushColor(FLinearColor color) {}
+    public void SetPadding(FMargin margin) {}
+    public void AddChild(UTextBlock block) {}
+}
+public class UWidgetBlueprintLibrary
+{
+    public static object Create(UObject context, Type cls, object controller) { return Activator.CreateInstance(cls); }
+}
+public class ScreenWidget : UObject
+{
+    public UWidgetTree WidgetTree;
+    public const int UnderGameUI = 0;
+    public void ShowAt(FVector2D position, FVector2D anchor, int layer) {}
+    public void Hide() {}
+}
+public static class UKismetMathLibrary
+{
+    public static FTransform MakeTransform(FVector at, FRotator rotation, FVector scale) { return new FTransform(); }
+}
+public static class UBlueprintPathsLibrary
+{
+    public static bool DirectoryExists(string path) { return AutoWorld.CanExport && Directory.Exists(path); }
+    public static bool FileExists(string path) { return path.EndsWith("RG024_single_used.png") ? AutoWorld.Exports.Contains("RG024_single_used.png") : File.Exists(path); }
+}
+public static class UKismetRenderingLibrary
+{
+    public static object CreateRenderTarget2D(object context, int width, int height, ETextureRenderTargetFormat format, FLinearColor color, bool a, bool b) { return new object(); }
+    public static void ExportRenderTarget(object context, object target, string path, string file)
+    {
+        if (file == "RG024_single_used.png" && AutoWorld.FailSingleWrite) return;
+        File.WriteAllText(Path.Combine(path, file), "mock");
+        AutoWorld.Exports.Add(file);
+        if (!AutoWorld.AllExports.Contains(file)) AutoWorld.AllExports.Add(file);
+    }
+    public static void ReleaseRenderTarget2D(object target) {}
+}
+'@
+$tail = @'
+public class TestActor : ModActor
+{
+    public void Boot() { ReceiveBeginPlay(); }
+    public void TickAt(double now) { AutoWorld.Now = now; ReceiveTick(0.25f); }
+    public void Shutdown() { ReceiveEndPlay(EEndPlayReason.Destroyed); }
+}
+
+public class AutoCheck
+{
+    static void Check(bool ok, string name) { if (!ok) throw new Exception("FAIL " + name); Console.WriteLine("PASS " + name); }
+    static T Field<T>(TestActor a, string name)
+    {
+        var f = typeof(ModActor).GetField(name, System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+        if (f == null) throw new Exception("missing field " + name);
+        return (T)f.GetValue(a);
+    }
+    static TestActor Fresh() { AutoWorld.Reset(); var a = new TestActor(); a.Boot(); return a; }
+    static int Markers(string phase, int round = -1)
+    {
+        return AutoWorld.Exports.Count(n => { var p = n.Split('_'); return p[0] == "RGP024" && p[3] == phase && (round < 0 || int.Parse(p[2]) == round); });
+    }
+    static TestActor ReachRequest()
+    {
+        var a = Fresh(); double t = 0;
+        while (AutoWorld.Requests == 0 && t < 12) { t += 0.25; a.TickAt(t); }
+        if (AutoWorld.Requests != 1) throw new Exception("no automatic request");
+        return a;
+    }
+    public static string Run()
+    {
+        AutoWorld.AllExports.Clear();
+        // 1. No click: dwell + preflight reaches exactly one request and exports ready.
+        var a = Fresh(); double t = 0;
+        while (AutoWorld.Requests == 0 && t < 10) { t += 0.25; a.TickAt(t); }
+        Check(AutoWorld.Requests == 1 && Field<int>(a, "state") == 2 && Markers("ready") == 1, "auto request after stable world without Mods click");
+        Check(AutoWorld.LastSpawnTag == "SW.Mob.Witch.Type3" && Markers("ready", 1) == 1, "only Soul Witch tag requested and ready marker exported");
+
+        // 2. Environment gates keep the state machine in detection and never request.
+        string[] gates = { "offline", "split", "cutscene", "menu", "controller", "hero", "hp" };
+        foreach (var gate in gates)
+        {
+            a = Fresh();
+            if (gate == "offline") AutoWorld.Offline = false;
+            if (gate == "split") AutoWorld.Split = true;
+            if (gate == "cutscene") AutoWorld.State = EWorldState.InCutscene;
+            if (gate == "menu") AutoWorld.Level = "Menu_Spicewood";
+            if (gate == "controller") AutoWorld.HasController = false;
+            if (gate == "hero") AutoWorld.Hero = null;
+            if (gate == "hp") AutoWorld.Hero.AbilitySystemComponent.hp = -1f;
+            for (double tt = 0; tt <= 6; tt += 0.25) a.TickAt(tt);
+            Check(AutoWorld.Requests == 0 && Field<int>(a, "state") == 0, "gate blocks " + gate);
+        }
+
+        // 3. Export capability is a hard gate before any request.
+        a = Fresh(); AutoWorld.CanExport = false;
+        for (double tt = 0; tt <= 6; tt += 0.25) a.TickAt(tt);
+        Check(AutoWorld.Requests == 0 && Field<int>(a, "state") == 7 && Field<string>(a, "endReason") == "no-export" && Markers("fail") == 0, "missing export blocks before spawn and cannot emit success marker");
+
+        // 3b. Split guard reasons: each precondition fails with its own token, never a request, never a used marker.
+        a=Fresh(); AutoWorld.Hero.AbilitySystemComponent.mul=10f;
+        for(t=0;t<8;t+=0.25)a.TickAt(t);
+        Check(AutoWorld.Requests==0 && Field<string>(a,"endReason")=="guard-attr-range","high multiplier rejected with guard-attr-range");
+        foreach(string g in new[]{"attr-missing","attr-notfound","no-input","no-action","marker-used","marker-write"}){
+            a=Fresh();
+            if(g=="attr-missing") AutoWorld.Hero.AbilitySystemComponent.lookupMelee=false;
+            if(g=="attr-notfound") AutoWorld.Hero.AbilitySystemComponent.okMelee=false;
+            if(g=="no-input") AutoWorld.NoInput=true;
+            if(g=="no-action") AutoWorld.PlayerInput.ActionInstanceData.Clear();
+            if(g=="marker-used") AutoWorld.Exports.Add("RG024_single_used.png");
+            if(g=="marker-write") AutoWorld.FailSingleWrite=true;
+            for(t=0;t<8;t+=0.25)a.TickAt(t);
+            Check(AutoWorld.Requests==0 && Field<string>(a,"endReason")==("guard-"+g) && Markers("fail")==1,"guard reason "+g);
+        }
+        // zero multiplier is outside (0,1.05]
+        a=Fresh(); AutoWorld.Hero.AbilitySystemComponent.mul=0f;
+        for(t=0;t<8;t+=0.25)a.TickAt(t);
+        Check(AutoWorld.Requests==0 && Field<string>(a,"endReason")=="guard-attr-range","zero multiplier rejected");
+        a=Fresh();AutoWorld.Exports.Add("RG024_single_used.png");
+        for(t=0;t<8;t+=0.25)a.TickAt(t);
+        Check(AutoWorld.Requests==0 && Field<string>(a,"endReason")=="guard-marker-used","used ticket blocks second world");
+        foreach(string test in new[]{"far","behind","friendly","untargetable","low","changed","damage","ok"}){
+            a=ReachRequest(); t=AutoWorld.Now;
+            var boss=AutoWorld.NewBoss(test=="low"?600f:1000f);
+            boss.Location.X=test=="behind"?-160:test=="far"?400:160;
+            boss.Hostile=test!="friendly";boss.Targetable=test!="untargetable";
+            UEnhancedInputLocalPlayerSubsystemScriptMixinLibrary.calls=0;
+            if(test=="ok"){ for(int ai=1;ai<4;ai++) AutoWorld.PlayerInput.ActionInstanceData[new UInputAction{Name="IA_Test_"+ai}] = new FInputActionInstance(); AutoWorld.Hero.Rotation.Yaw=30; AutoWorld.PlayerControllerStub.ControlRotation=new FRotator{Yaw=45}; AutoWorld.Hero.AnimInst=new UAnimInstance(); AutoWorld.HeroEic=true; AutoWorld.PcEic=true; AutoWorld.BoundPcTrue=true; }
+            AutoWorld.FireSpawn(boss);
+            if(test=="changed") AutoWorld.Offline=false;
+            if(test=="damage") AutoWorld.Hero.AbilitySystemComponent.hp=90;
+            a.TickAt(t+0.25); a.TickAt(t+0.5);
+            Check(UEnhancedInputLocalPlayerSubsystemScriptMixinLibrary.calls==(test=="ok"?1:0),"action eligibility "+test);
+            if(test=="ok"){
+                boss.AbilitySystemComponent.hp=970;a.TickAt(t+0.75);a.TickAt(t+1.0);
+                Check(AutoWorld.Cleanups==1 && Field<int>(a,"lowerFrames")==2 && Field<string>(a,"endReason")=="boss-drop","two lower observations and cleanup");
+                for(double tt=t+1.25;tt<t+12;tt+=0.25)a.TickAt(tt);
+                Check(AutoWorld.Requests==1 && Markers("done")==1 && Markers("invalid")==1,"single round no respawn");
+                var dm=AutoWorld.AllExports.LastOrDefault(n=>n.StartsWith("RGI024_"));
+                if(dm==null) throw new Exception("missing RGI024 diag marker");
+                var dp=dm.Split('_');
+                Check(dp.Length==25 && dp[3]=="1" && dp[4]=="1" && dp[5]=="4" && dp[6]=="1" && dp[7]=="0","diag pre: 4 instances incl. KBM primary action, trigger None before injection");
+                Check(dp[8]=="1" && dp[9]=="1" && dp[10]=="1" && dp[11]=="0" && int.Parse(dp[12])>=1,"diag post: trigger, injected, bound value seen; no current montage");
+                Check(dp[13]=="1" && dp[14]=="30" && dp[15]=="45" && dp[16]=="0","diag anim/aim: any-montage seen, hero yaw 30, control yaw 45, no turn");
+                Check(dp[17]=="1" && dp[18]=="1" && dp[19]=="1" && dp[20]=="1" && dp[21]=="1","diag binding chain: PC bound value and both input components present");
+                Console.WriteLine("DIAG " + string.Join(",", dp));
+                Check(dp[22]=="0" && dp[23]=="1" && dp[24]=="0.png","diag action type boolean, one mapping, no applied context data");
+                var lists=AutoWorld.AllExports.Where(n=>n.StartsWith("RGL024_")).ToList();
+                Check(lists.Count==2 && lists.Any(n=>n.Contains("_n4_p0_") && n.Contains("IA~KBM~PrimaryAction+1") && n.Contains("IA~Test~1+1") && n.Contains("IA~Test~2+1")) && lists.Any(n=>n.Contains("_n4_p1_") && n.Contains("IA~Test~3+1")),"action list split into parts; KBM primary action present");
+            }
+        }
+        Console.WriteLine("AUTO024 PASS");
+        foreach (var marker in AutoWorld.AllExports) Console.WriteLine("MARKER " + marker);
+        return "ok";
+    }
+}
+'@
+$code = $stubs + "`n" + $src + "`n" + $tail
+Add-Type -TypeDefinition $code
+$saved = Join-Path $env:TEMP ("rgp024-auto-" + [guid]::NewGuid().ToString('N'))
+$logs = Join-Path $saved 'Logs'
+[IO.Directory]::CreateDirectory($logs) | Out-Null
+$env:RGP024_TEST_SAVED = $saved + '\'
+try { [AutoCheck]::Run() }
+finally { Remove-Item -LiteralPath $saved -Recurse -Force -ErrorAction SilentlyContinue }
+
+
+
+
+

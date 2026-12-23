@@ -1,0 +1,17 @@
+[
+  {
+    "Session": "77766d124e4fb643b65e3ea8690d0822",
+    "Verdict": "COMPLETED",
+    "Terminal": "done",
+    "Reason": "rounds-complete",
+    "RoundsStarted": 1,
+    "RoundsEnded": 1,
+    "RoundsCleanAudit": 1,
+    "ValidAudit": 0,
+    "MissingAudit": 0,
+    "GateViolations": 0,
+    "Completed": true,
+    "LastModifiedUtc": "2026-12-20T08:40:02.5142584Z",
+    "Finding": "自动会话完成；所有轮次均经无效目标审计"
+  }
+]

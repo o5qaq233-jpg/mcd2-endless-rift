@@ -1,0 +1,177 @@
+{
+  "outcome": "PASS",
+  "scope": "offline synthetic rules only",
+  "timingSec": [
+    {
+      "min": 645,
+      "p10": 645,
+      "median": 720,
+      "p90": 795,
+      "max": 795,
+      "mean": 720
+    },
+    {
+      "min": 695,
+      "p10": 695,
+      "median": 855,
+      "p90": 990,
+      "max": 990,
+      "mean": 842.5215
+    },
+    {
+      "min": 760,
+      "p10": 760,
+      "median": 930,
+      "p90": 1080,
+      "max": 1080,
+      "mean": 920.107
+    },
+    {
+      "min": 2100,
+      "p10": 2310,
+      "median": 2485,
+      "p90": 2655,
+      "max": 2865,
+      "mean": 2482.6285
+    }
+  ],
+  "firstOfferOutOf10000": {
+    "below": {
+      "3": 5013,
+      "4": 4987
+    },
+    "sift": {
+      "6": 3086,
+      "7": 3284,
+      "8": 2001,
+      "9": 1629
+    }
+  },
+  "seeds": 100,
+  "floorsPerSeed": 1000,
+  "floors": 100000,
+  "bosses": 20000,
+  "selectedSizes": {
+    "short": 40000,
+    "medium": 30050,
+    "boss": 20000,
+    "long": 9950
+  },
+  "optionalLoot": {
+    "rare": 471,
+    "common": 6468,
+    "fine": 3061
+  },
+  "sample": [
+    {
+      "floor": 1,
+      "zone": "surface",
+      "theme": "丛林",
+      "scene": "丛林/short",
+      "goal": "hunt",
+      "size": "short",
+      "affixes": [],
+      "risk": false,
+      "boss": null
+    },
+    {
+      "floor": 2,
+      "zone": "surface",
+      "theme": "林间村落",
+      "scene": "林间村落/short",
+      "goal": "breach",
+      "size": "short",
+      "affixes": [],
+      "risk": false,
+      "boss": null
+    },
+    {
+      "floor": 3,
+      "zone": "surface",
+      "theme": "草甸",
+      "scene": "草甸/medium",
+      "goal": "rescue",
+      "size": "medium",
+      "affixes": [],
+      "risk": false,
+      "boss": null
+    },
+    {
+      "floor": 4,
+      "zone": "edge",
+      "theme": "古矿入口",
+      "scene": "古矿入口/short",
+      "goal": "breach",
+      "size": "short",
+      "affixes": [],
+      "risk": false,
+      "boss": null
+    },
+    {
+      "floor": 5,
+      "zone": "surface",
+      "theme": "丛林",
+      "scene": "丛林/boss",
+      "goal": "boss",
+      "size": "boss",
+      "affixes": [],
+      "risk": false,
+      "boss": "丛林_boss"
+    },
+    {
+      "floor": 6,
+      "zone": "edge",
+      "theme": "断桥遗址",
+      "scene": "断桥遗址/short",
+      "goal": "breach",
+      "size": "short",
+      "affixes": [],
+      "risk": false,
+      "boss": null
+    },
+    {
+      "floor": 7,
+      "zone": "sift",
+      "theme": "筛界巢穴",
+      "scene": "筛界巢穴/medium",
+      "goal": "rescue",
+      "size": "medium",
+      "affixes": [],
+      "risk": true,
+      "boss": null
+    },
+    {
+      "floor": 8,
+      "zone": "below",
+      "theme": "深层矿井",
+      "scene": "深层矿井/medium",
+      "goal": "pursuit",
+      "size": "medium",
+      "affixes": [],
+      "risk": false,
+      "boss": null
+    },
+    {
+      "floor": 9,
+      "zone": "sift",
+      "theme": "筛界菌林",
+      "scene": "筛界菌林/medium",
+      "goal": "rescue",
+      "size": "medium",
+      "affixes": [],
+      "risk": true,
+      "boss": null
+    },
+    {
+      "floor": 10,
+      "zone": "sift",
+      "theme": "筛界浮岛",
+      "scene": "筛界浮岛/boss",
+      "goal": "boss",
+      "size": "boss",
+      "affixes": [],
+      "risk": false,
+      "boss": "筛界浮岛_boss"
+    }
+  ]
+}

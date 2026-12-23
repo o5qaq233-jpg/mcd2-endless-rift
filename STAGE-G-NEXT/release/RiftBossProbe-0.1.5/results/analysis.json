@@ -1,0 +1,17 @@
+﻿[
+    {
+        "Session":  "a1c97b9843376c2ed3f393bf378c9dab",
+        "Verdict":  "HALTED",
+        "Terminal":  "halt",
+        "Reason":  "post-audit-drop",
+        "RoundsStarted":  2,
+        "RoundsEnded":  2,
+        "RoundsCleanAudit":  2,
+        "ValidAudit":  0,
+        "MissingAudit":  0,
+        "GateViolations":  0,
+        "Completed":  false,
+        "LastModifiedUtc":  "2026-12-20T07:33:54.8093398Z",
+        "Finding":  "自动会话停止：post-audit-drop"
+    }
+]

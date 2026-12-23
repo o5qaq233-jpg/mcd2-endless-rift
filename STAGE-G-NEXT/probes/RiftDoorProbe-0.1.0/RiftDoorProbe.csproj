@@ -1,0 +1,11 @@
+<Project Sdk="NeoRuneExtended.Sdk/1.2.0">
+<PropertyGroup>
+<NeoRuneInstall>false</NeoRuneInstall>
+<NeoRuneLiveTuning>false</NeoRuneLiveTuning>
+<NeoRuneModName>RiftDoorProbe</NeoRuneModName>
+<NeoRuneModTitle>Rift Door Observer</NeoRuneModTitle>
+<Version>0.1.0</Version>
+<NeoRuneModDescription>Offline only. Reads loaded doors and quest counts. No travel, interaction, or quest writes.</NeoRuneModDescription>
+<NuGetAudit>false</NuGetAudit>
+</PropertyGroup>
+</Project>

@@ -1,0 +1,12 @@
+
+Id        : 34664
+StartTime : 2026/12/20 14:01:18
+
+Id        : 41524
+StartTime : 2026/12/20 14:01:18
+
+BlueprintLoader
+EndlessRift
+EndlessRiftStageF
+Stage-A candidate verified: all three SHA256 values and receipt match.
+Endless Rift StageF 0.7.0 verified: three payload SHA256 values and receipt match.

@@ -1,0 +1,2 @@
+"Session","Verdict","Terminal","Reason","RoundsStarted","RoundsEnded","RoundsCleanAudit","ValidAudit","MissingAudit","GateViolations","Completed","LastModifiedUtc","Finding"
+"77766d124e4fb643b65e3ea8690d0822","COMPLETED","done","rounds-complete","1","1","1","0","0","0","True","2026-12-20T08:40:02.5142584Z","自动会话完成；所有轮次均经无效目标审计"

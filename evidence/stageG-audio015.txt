@@ -1,0 +1,14 @@
+RiftBossProbe 0.1.5 live test - per-process audio session (Windows Core Audio)
+Game PID 12136, session volume remained 1.
+Commands used: tools/GameAudio.ps1 -Action Status|Mute|Unmute
+Observed:
+  initial corrected Status: PID=12136 MUTE_BEFORE=True MUTE_AFTER=True VOLUME=1 (state left from an earlier probe; see below)
+  Unmute: PID=12136 MUTE_BEFORE=True MUTE_AFTER=False VOLUME=1
+  Status: PID=12136 MUTE_BEFORE=False MUTE_AFTER=False VOLUME=1
+  Mute:   PID=12136 MUTE_BEFORE=False MUTE_AFTER=True VOLUME=1
+  Status: PID=12136 MUTE_BEFORE=True MUTE_AFTER=True VOLUME=1
+  after live validation, before closing game:
+  Unmute: PID=12136 MUTE_BEFORE=True MUTE_AFTER=False VOLUME=1
+  Status: PID=12136 MUTE_BEFORE=False MUTE_AFTER=False VOLUME=1
+Only the Dungeons process audio session was changed; system master volume was not touched.
+After normal window close, no Dungeons or Dungeons-WinGDK-Shipping process remained.

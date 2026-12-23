@@ -1,0 +1,11 @@
+<Project Sdk="NeoRuneExtended.Sdk/1.2.0">
+  <PropertyGroup>
+    <NeoRuneInstall>false</NeoRuneInstall>
+    <NeoRuneLiveTuning>false</NeoRuneLiveTuning>
+    <NeoRuneModName>EndlessRiftStageF</NeoRuneModName>
+    <NeoRuneModTitle>无限裂隙 · 两章远征原型</NeoRuneModTitle>
+    <Version>0.7.0</Version>
+    <NeoRuneModDescription>仅限离线测试英雄。同一场景两章原创远征：8只后首领赐福、选择继续或撤离；继续再打18只（含两波楼）通关。收据/印记仅本局内存，不写存档/背包/货币；首领仍是压力占位。</NeoRuneModDescription>
+    <NuGetAudit>false</NuGetAudit>
+  </PropertyGroup>
+</Project>
