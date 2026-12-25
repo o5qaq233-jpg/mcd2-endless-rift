@@ -6,7 +6,7 @@
 
 ## 给新接手的 AI
 
-1. 先看[版本和资料可用性](.scratch/endless-rift-roadmap/KNOWLEDGE.md)。本次规划依据为本机 0.4.4。规划首次同步时，远程已提交的模组基线为 0.4.0（099cef8）。开展实现前核对当前工作副本。
+1. 先看[版本和资料可用性](.scratch/endless-rift-roadmap/KNOWLEDGE.md)。已归档 [0.4.4 源码](probes/RiftBossProbe-0.4.4/) 和 [复现指引](ARCHIVE-044.md)。开发前请核对工作副本与实际安装版本。
 2. 从看板选择可认领的工单，打开原文核对依赖、模型、验收和[开发约束](.scratch/endless-rift-roadmap/ROADMAP.md#开发约束)。优先保护测试角色和主世界。
 3. 更新工单原文并刷新看板。继续使用当前 Git 仓库，避免复制多份互相矛盾的任务表。
 

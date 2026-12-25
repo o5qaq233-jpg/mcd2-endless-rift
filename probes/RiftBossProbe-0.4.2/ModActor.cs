@@ -1,0 +1,3523 @@
+﻿using NeoRune;
+using System.Collections.Generic;
+using UE.AIModule;
+using UE.AkAudio;
+using UE.EnhancedInput;
+using UE.AngelscriptEnhancedInput;
+using UE.CoreUObject;
+using UE.Engine;
+using UE.GameplayAbilities;
+using UE.GameplayMessageRuntime;
+using UE.GameplayTags;
+using UE.InventorySystem;
+using UE.MSAudioRuntime;
+using UE.NavigationSystem;
+using UE.Niagara;
+using UE.SWCoreGAS;
+using UE.SWCoreGameplay;
+using UE.Dungeons;
+using UE.SlateCore;
+using UE.UMG;
+using UE.SWCoreTypes;
+using UE.WorldStateSystem;
+using UE.CommonUI;
+
+namespace RiftBossProbe;
+
+public struct RiftProfileSave
+{
+    public int Sigils;
+    public int TotalBossKills;
+    public int TotalNormalKills;
+    public int BestRoom;
+    public int ExchangedItems;
+    public string LastOpening;
+}
+
+/// <summary>Per-request response object; callbacks are bound to this ticket, never looked up by scene scan.</summary>
+public class RiftBossTicket : UActorSpawnResponseObjectDelegates
+{
+    public ModActor Owner;
+    public FGameplayTag SpawnTag;
+    public string TagString;
+    public int SlotIndex;
+    public AActor ResolvedActor;
+    public AActor ConstructedActor;
+    public bool Ready;
+    public bool Failed;
+    public bool ConstructSeen;
+    public bool SetupComplete;
+
+    public void Bind(ModActor owner, FGameplayTag tag, string tagStr, int slotIndex)
+    {
+        Owner = owner;
+        SpawnTag = tag;
+        TagString = tagStr;
+        SlotIndex = slotIndex;
+        OnPostConstruct += OnOwnConstructed;
+        OnPostSpawn += OnOwnSpawned;
+        OnFailedSpawn += OnOwnFailed;
+    }
+
+    void OnOwnConstructed(AActor actor)
+    {
+        if (Owner != null) Owner.HandleConstructed(this, actor);
+    }
+
+    void OnOwnSpawned(AActor actor)
+    {
+        if (Owner != null) Owner.HandleSpawned(this, actor);
+    }
+
+    void OnOwnFailed(TSoftClassPtr<AActor> actorClass, AActor constructedActor)
+    {
+        if (Owner != null) Owner.HandleFailed(this);
+    }
+
+    public void Unbind()
+    {
+        OnPostConstruct -= OnOwnConstructed;
+        OnPostSpawn -= OnOwnSpawned;
+        OnFailedSpawn -= OnOwnFailed;
+        Owner = null;
+    }
+}
+
+public class RiftBossProbeHud : ScreenWidget
+{
+    UTextBlock body;
+    UBorder frame;
+
+    public static RiftBossProbeHud Open(UObject context)
+    {
+        var widget = UWidgetBlueprintLibrary.Create(context, Unreal.ClassOf<RiftBossProbeHud>(), World.PlayerController(context)) as RiftBossProbeHud;
+        if (widget == null || !widget.Build()) return null;
+        widget.ShowAt(new FVector2D { X = 0, Y = 96 }, new FVector2D { X = 0.5f, Y = 0 }, ScreenWidget.UnderGameUI);
+        return widget;
+    }
+
+    bool Build()
+    {
+        var tree = WidgetTree;
+        if (tree == null)
+        {
+            tree = UGameplayStatics.SpawnObject(Unreal.ClassOf<UWidgetTree>(), this) as UWidgetTree;
+            WidgetTree = tree;
+        }
+        frame = UGameplayStatics.SpawnObject(Unreal.ClassOf<UBorder>(), tree) as UBorder;
+        body = UGameplayStatics.SpawnObject(Unreal.ClassOf<UTextBlock>(), tree) as UTextBlock;
+        if (tree == null || frame == null || body == null) return false;
+        var font = body.Font;
+        font.Size = 13;
+        body.SetFont(font);
+        SetAccent(1f, 0.78f, 0.5f);
+        frame.SetBrushColor(new FLinearColor { R = 0.05f, G = 0.07f, B = 0.11f, A = 0.86f });
+        frame.SetPadding(new FMargin { Left = 16, Top = 10, Right = 16, Bottom = 10 });
+        frame.AddChild(body);
+        tree.RootWidget = frame;
+        return true;
+    }
+
+    public void SetAccent(float r, float g, float b)
+    {
+        if (body == null) return;
+        body.SetColorAndOpacity(new FSlateColor
+        {
+            SpecifiedColor = new FLinearColor { R = r, G = g, B = b, A = 1f },
+            ColorUseRule = ESlateColorStylingMode.UseColor_Specified,
+        });
+    }
+
+    public void SetStatus(string text)
+    {
+        if (body != null) body.SetText(text);
+    }
+}
+
+/// <summary>0.4.2: RiftCircuit8 8-room whitebox battlefield + NavMesh/AI chase + Independent RiftArmory (w/ Pet Talismans) + Native MCD2 Spawn VFX/SFX.</summary>
+
+[ModSetting.Heading("Endless Rift 0.4.2 - 《无尽裂隙》8房白模主战场 + AI寻路追击 + 独立装备库(含宠物护符) + 多波次原生刷怪特效")]
+[ModSetting.Text("主战场切换为 8 房平坦白模 RiftCircuit8；新增完全隔离的独立肉鸽装备库（支持复制外部自带装备或穿戴4套含宠物护符的实体制式套，退图/崩溃自动无损还原原装与绿宝石）；修复怪物站桩不走路、选卡连点与切关误停机。")]
+[ModSetting.EventButton("EnterRift", "英雄远征：打开独立装备库选装界面并进入无限裂隙", ButtonText = "英雄远征(打开选装UI)")]
+[ModSetting.EventButton("DirectEnterRift", "带入自带装备：复制主世界装备与宠物护符进裂隙直接开打", ButtonText = "复制自带装备直入")]
+[ModSetting.EventButton("OpenRewardMenu", "手动打开当前过关三选一/双门界面（清关后自动弹出）", ButtonText = "打开选卡/选门UI")]
+[ModSetting.EventButton("ToggleEndlessMode", "切换无尽模式（打通8关后继续进入第2+区段）", ButtonText = "切换无尽模式")]
+[ModSetting.EventButton("ExchangeSigils60", "营地兑换：60印记定向部位（写入独立模组存档）", ButtonText = "60印记兑换")]
+[ModSetting.EventButton("ExitRift", "退出无限裂隙、恢复原属性并经维度传送门安全回主世界", ButtonText = "退出并回主世界")]
+[ModSetting.EventButton("BossStop", "立即停止当前裂隙并清理全部敌人", ButtonText = "停止并清理")]
+
+public class ModActor : AActor, IModSettings
+{
+    const int Detecting = 0;
+    const int PreflightState = 1;
+    const int SpawnRequest = 2;
+    const int Observing = 3;
+    const int Auditing = 4;
+    const int Quarantine = 5;
+    const int Completed = 6;
+    const int Halted = 7;
+    const int LoadoutWait = 8;
+    const int RewardWait = 9;
+
+    const int MaxRounds = 8;
+    const int RoomsPerSector = 8;
+    const int EndlessMaxRounds = 32;
+    const double DetectDwellSeconds = 1.0;
+    const double SpawnTimeoutSeconds = 8.0;
+    const double ObserveForSeconds = 5.0;
+    const double RiftCombatSeconds = 120.0;
+
+    // 0.4.2: RiftCircuit8 8-room whitebox placed directly above Overworld XY origin at Z=+18000 (inside World Partition XY nav bounds & strictly above KillZ=-6400).
+    const float RiftDimX = 0f;
+    const float RiftDimY = 0f;
+    const float RiftDimZ = 18000f;
+    const float HeroFloorOffsetZ = 96f;
+    const float KillVolumeDepthOffsetZ = 480f;
+    const float KillzoneFallOffsetZ = 420f;
+    const float CatastrophicVoidOffsetZ = 2600f;
+    const float ArenaEnemyHardRadius = 1750f;
+    const double MinRiftKillDwellSeconds = 0.5;
+    const double AiChasePollSeconds = 0.55;
+
+    const double PollSeconds = 0.25;
+    const double AuditSeconds = 1.0;
+    const double QuarantineSeconds = 2.0;
+    const float MinHeroFraction = 0.5f;
+
+    // Multi-mob wave tracking (backward-compatible with single primary `enemy` & `ticket`)
+    RiftBossTicket ticket;
+    AActor enemy;
+    List<RiftBossTicket> activeTickets = new List<RiftBossTicket>();
+    List<AActor> activeEnemies = new List<AActor>();
+    List<AActor> deadEnemies = new List<AActor>();
+    List<AActor> healthySeenEnemies = new List<AActor>();
+    int expectedWaveSpawnCount;
+    int waveSpawnedCount;
+    int waveFailedCount;
+    int waveKilledCount;
+    bool bossFallbackUsed;
+
+    RiftBossProbeHud hud;
+    UCommonActivatableWidget activeMenu;
+    UAsyncAction_ListenForGameplayMessage deathListener;
+    string selectedTag = "";
+    string selectedLabel = "";
+    string stateText = "SCANNING - local in-game world with valid hero";
+    string resultText = "";
+    string enemyText = "-";
+    string targetText = "?";
+    string hostileText = "?";
+    int state = Detecting;
+    double observeDeadline;
+    double spawnedAt;
+    double nextPoll;
+    double detectSince = -1;
+    double detectNextPoll;
+    double auditAt;
+    double quarantineDeadline;
+    double quarantineNextPoll;
+    string bossRead = "-";
+    string heroRead = "-";
+    string elapsed = "-";
+    float lastEnemyHealth = -1f;
+    float lastHeroHealth = -1f;
+    float previousHeroHealth = -1f;
+    bool heroSampleSeen;
+    bool sawHealthy;
+    bool sawHeroDamage;
+    bool stopped;
+
+    string saved = "";
+    int frames;
+    int bCount;
+    int hCount;
+    float bFirst;
+    float hFirst;
+    float bLast;
+    float hLast;
+    float bLow;
+    float hLow;
+    string targetEver = "?";
+    string hostileEver = "?";
+    string firstDrop = "-";
+
+    string pendingStop = "";
+    int durationMs;
+    int checks;
+    float baseline = -1f;
+    string exportStatus = "-";
+    int issuedCount;
+    string endReason = "none";
+    string heroLookup = "NA";
+    string bossLookup = "NA";
+    bool auditPending;
+    AActor tracked;
+
+    string sessionKey = "";
+    int roundNo;
+    int completedRounds;
+    int runNumber = 1;
+    int normalKills;
+    int bossKills;
+    int clearedRooms;
+    int virtualScore;
+    bool roomKillConfirmed;
+    bool allowMultiRun;
+
+    // 0.4.2: RiftCircuit8 8-room primary battlefield + NavMesh/AI chase + Independent RiftArmory + Native ContemplateTeleport & Spawn VFX/SFX.
+    RiftArmory armory;
+    bool armoryRecoveryChecked;
+    ULevelStreamingDynamic riftLevel;
+    AKillBlockVolume roomKillVolume;
+    bool nativeRiftCueActive;
+    AActor nativeRiftCueTarget;
+    double nativeRiftCueUntil = -1.0;
+    int nativeRiftCueCount;
+    bool cameraLagRestorePending;
+    double cameraLagRestoreAt = -1.0;
+    bool savedCameraLag;
+    bool savedCameraRotLag;
+    int cameraSnapCount;
+    float observedWorldKillZ = -6400f;
+    bool worldKillZSampled;
+    bool navMeshReady;
+    int navBoundsRefreshCount;
+    double nextAiChasePoll;
+    int aiChaseOrdersIssued;
+    int nativeMobSpawnFxCount;
+    int waveSeedCounter;
+    double returnHoldUntil = -1.0;
+    bool returnAnchorPending;
+    bool riftMapRequested;
+    bool riftMapReady;
+    bool heroInRiftMap;
+    string activeMapSource = "overworld";
+    bool hasReturnAnchor;
+    FVector heroReturnLocation;
+    FRotator heroReturnRotation;
+    FVector roomSafeFloorLocation;
+    double lastKillzoneEventAt = -10.0;
+    double lastRescueAt = -10.0;
+    int fallRescues;
+    int nativeKillzoneEvents;
+    int safePositionsSeedCount;
+    int enemyContainmentRescues;
+    int lastSafeSpawnFloorHits;
+    bool abnormalEarlyVanish;
+    string lastClaimedCardBanner = "";
+    Dictionary<AActor, string> enemyTagMap = new Dictionary<AActor, string>();
+    List<int> activeWaveSlotIndices = new List<int>();
+
+    string startMode = "hero";
+    string selectedPreset = "snapshot";
+    string previousOpening = "";
+    string currentOpening = "";
+    int totemCount = 1;
+    double totemGraceUntil = -1;
+    int shards;
+    int weaponImproveStacks;
+    int powerBonusPct;
+    bool rerollUsedThisRoom;
+    int sealedBossCount;
+    int sealedGroups;
+    int sigils;
+    int merchantUses;
+    int exchangedItems;
+
+    string doorLeftBiome = "surface";
+    string doorRightBiome = "edge";
+    string doorLeftTile = "/Game/Spicewood/Maps/Procedural/meadow_anchor_002/MW_FIGHT_003";
+    string doorRightTile = "/Game/Spicewood/Maps/Procedural/meadow_anchor_001/OS_MW_ANC_001";
+    string doorLeftMod = "none";
+    string doorRightMod = "none";
+    bool doorRightRisk;
+    int chosenDoor;
+    string activeBiome = "surface";
+    string activeMod = "none";
+    bool belowOffered;
+    bool siftOffered;
+
+    bool cardOfferOpen;
+    bool cardClaimedThisRoom;
+    bool cardIsBossOffer;
+    string cardChoice0 = "";
+    string cardChoice1 = "";
+    string cardChoice2 = "";
+    int cardsPickedTotal;
+    int waveIndex = 1;
+    int wavesInRoom = 1;
+    int waveKillsTotal;
+    string checkpointStage = "start";
+    bool loadoutMenuPending;
+    bool rewardMenuOpen;
+
+    bool endlessMode;
+    int sectorIndex = 1;
+    int sectorHpScalePct = 100;
+    int sectorDmgScalePct = 100;
+    bool heroBuffApplied;
+    float savedBaseMeleeMul = 1f;
+    float currentAppliedMul = 1f;
+    int bestRoomEver;
+    int totalBossKillsEver;
+    int totalNormalKillsEver;
+    float sessionInitialHp = -1f;
+    float quarantineRefHp = -1f;
+    string lastAudit = "NA";
+    int detectGood;
+    bool autoEnabled = true;
+    bool manualStopRequested;
+    ABaseCharacter subject;
+
+    protected override void ReceiveBeginPlay()
+    {
+        stopped = false;
+        sessionKey = NewKey();
+        roundNo = 0;
+        completedRounds = 0;
+        runNumber = 1;
+        normalKills = 0;
+        bossKills = 0;
+        clearedRooms = 0;
+        virtualScore = 0;
+        roomKillConfirmed = false;
+        allowMultiRun = false;
+        heroBuffApplied = false;
+        savedBaseMeleeMul = 1f;
+        currentAppliedMul = 1f;
+        sessionInitialHp = -1f;
+        loadoutMenuPending = false;
+        rewardMenuOpen = false;
+        LoadRiftProfile();
+        autoEnabled = true;
+        manualStopRequested = false;
+        detectSince = -1;
+        detectNextPoll = 0;
+        detectGood = 0;
+        ticket = null;
+        enemy = null;
+        tracked = null;
+        activeTickets.Clear();
+        activeEnemies.Clear();
+        deadEnemies.Clear();
+        healthySeenEnemies.Clear();
+        ResetStats();
+        ResetRoundFields();
+        state = Detecting;
+        stateText = "SCANNING - local in-game world with valid hero";
+        EnsureArmory();
+        EnsureDeathListener();
+        UpdateHud();
+    }
+
+    RiftArmory EnsureArmory()
+    {
+        if (armory == null || !UKismetSystemLibrary.IsValid(armory))
+        {
+            armory = UGameplayStatics.SpawnObject(Unreal.ClassOf<RiftArmory>(), this) as RiftArmory;
+            if (armory != null) armory.EnsureLists();
+        }
+        return armory;
+    }
+
+    string NewKey()
+    {
+        return UKismetGuidLibrary.Conv_GuidToString(UKismetGuidLibrary.NewGuid());
+    }
+
+    // ---- Interactive ModMenu Helpers (called by RiftLoadoutMenu & RiftRewardMenu) ----
+
+    public string GetLoadoutSummaryText()
+    {
+        return "历史最高层数：R" + Num(bestRoomEver) + "  |  印记：" + Num(sigils) + "  |  主战场：RiftCircuit8 8房白模（独立装备库含宠物护符槽，主世界零污染）";
+    }
+
+    public bool IsCardClaimedThisRoom()
+    {
+        return cardClaimedThisRoom;
+    }
+
+    public string GetArmorySummaryText()
+    {
+        return armory != null ? armory.GetSummaryText() : "";
+    }
+
+    public string GetClaimedCardBannerText()
+    {
+        if (!string.IsNullOrEmpty(lastClaimedCardBanner)) return lastClaimedCardBanner;
+        return "【本关强化已锁定】本关强化卡已处理，可直接选择下一关传送门";
+    }
+
+    public string GetRewardTitleText()
+    {
+        return "第 " + Num(roundNo) + " 关【" + RoomName(roundNo) + "】肃清！";
+    }
+
+    public string GetRewardSummaryText()
+    {
+        string cardSt = cardClaimedThisRoom ? "已锁定(1/1)" : "待选强化卡(0/1)";
+        return "碎片：" + Num(shards) + "  |  印记：" + Num(sigils) + "  |  图腾：" + Num(totemCount) + "/1  |  当前倍率：" + HpText(currentAppliedMul) + "x  |  选卡：" + cardSt;
+    }
+
+    public string GetCardLabel(int index)
+    {
+        string cid = index == 1 ? cardChoice0 : (index == 2 ? cardChoice1 : cardChoice2);
+        if (cid == "SplitArrow35") return "分裂齐射（首领卡：全伤 +10%）";
+        if (cid == "MoveRootStrike") return "疾行缚根（首领卡：全伤 +10%）";
+        if (cid == "BossAttack10") return "弑神锋芒（首领卡：全伤 +10%）";
+        if (cid == "ChainSparkB") return "连锁电弧（重抽首领卡：全伤 +10%）";
+        if (cid == "CounterBreakB") return "破防反击（重抽首领卡：全伤 +10%）";
+        if (cid == "BossAttack10B") return "裂隙霸权（重抽首领卡：全伤 +10%）";
+        if (cid == "GearSwap") return "战备强化（普通卡：攻击 +5%）";
+        if (cid == "SynergyPulse") return "共鸣脉冲（普通卡：攻击 +5%）";
+        if (cid == "AttackBoost5") return "锐利增幅（普通卡：攻击 +5%）";
+        if (cid == "GearSwapB") return "精炼锻造（重抽普通卡：攻击 +5%）";
+        if (cid == "SynergyGuardB") return "律动护壁（重抽普通卡：攻击 +5%）";
+        if (cid == "AttackBoost5B") return "狂战印记（重抽普通卡：攻击 +5%）";
+        return cid != "" ? cid : "裂隙强化";
+    }
+
+    public string GetDoorLabel(int side)
+    {
+        PrepareDoorsForRoom(roundNo + 1);
+        bool nextBoss = IsBossRoom(roundNo + 1);
+        if (nextBoss) return BiomeLabel(side == 0 ? doorLeftBiome : doorRightBiome) + " · 词缀:" + (side == 0 ? doorLeftMod : doorRightMod) + "（首领战）";
+        if (side == 0) return BiomeLabel(doorLeftBiome) + " · 词缀:" + doorLeftMod + "（2波次常规）";
+        return BiomeLabel(doorRightBiome) + " · 词缀:" + doorRightMod + (doorRightRisk ? "（3波次风险 +1碎片）" : "（2波次常规）");
+    }
+
+    string BiomeLabel(string biome)
+    {
+        if (biome == "boss") return "首领裂隙";
+        if (biome == "sift") return "筛界深域";
+        if (biome == "below") return "地下洞窟";
+        if (biome == "edge") return "边境裂谷";
+        return "地表前哨";
+    }
+
+    void CloseActiveMenu()
+    {
+        if (activeMenu != null)
+        {
+            GameUI.Close(activeMenu);
+            activeMenu = null;
+        }
+        rewardMenuOpen = false;
+    }
+
+    void OpenLoadoutMenuUi()
+    {
+        CloseActiveMenu();
+        loadoutMenuPending = false;
+        state = LoadoutWait;
+        stateText = "LOADOUT UI - choose preset or Direct Enter";
+        activeMenu = GameUI.Open(this, GameLayers.InGameMenu, Unreal.ClassOf<RiftLoadoutMenu>());
+        UpdateHud();
+    }
+
+    void OpenRewardMenuUi()
+    {
+        CloseActiveMenu();
+        PrepareDoorsForRoom(roundNo + 1);
+        state = RewardWait;
+        rewardMenuOpen = true;
+        stateText = "REWARD UI - pick 3-card upgrade & next Rift door";
+        activeMenu = GameUI.Open(this, GameLayers.InGameMenu, Unreal.ClassOf<RiftRewardMenu>());
+        UpdateHud();
+    }
+
+    public void ReopenRewardMenuFromUi()
+    {
+        activeMenu = null;
+        if (state == RewardWait)
+        {
+            activeMenu = GameUI.Open(this, GameLayers.InGameMenu, Unreal.ClassOf<RiftRewardMenu>());
+        }
+    }
+
+    public void ConfirmLoadoutFromUi(string mode, string preset)
+    {
+        activeMenu = null;
+        loadoutMenuPending = false;
+        startMode = mode;
+        selectedPreset = preset;
+        RequestRestart(false);
+        Say("已选定武装【" + preset + "】，正在开启裂隙维度传送门！", 6f);
+    }
+
+    public void CancelLoadoutUi()
+    {
+        activeMenu = null;
+        loadoutMenuPending = false;
+        if (state == LoadoutWait)
+        {
+            state = Halted;
+            stateText = "HALTED - loadout canceled";
+            autoEnabled = false;
+        }
+        UpdateHud();
+    }
+
+    public void ProceedFromRewardMenu(int doorChoice)
+    {
+        activeMenu = null;
+        rewardMenuOpen = false;
+        chosenDoor = doorChoice == 1 ? 1 : 0;
+        if (state == RewardWait)
+        {
+            ArmRound(World.RealTime(this));
+        }
+    }
+
+    // ---- ModSave Persistence (test character isolated slot) ----
+
+    void LoadRiftProfile()
+    {
+        RiftProfileSave profile;
+        if (ModSave.Load("RiftProfile", out profile))
+        {
+            sigils = profile.Sigils;
+            exchangedItems = profile.ExchangedItems;
+            bestRoomEver = profile.BestRoom;
+            totalBossKillsEver = profile.TotalBossKills;
+            totalNormalKillsEver = profile.TotalNormalKills;
+            if (!string.IsNullOrEmpty(profile.LastOpening)) previousOpening = profile.LastOpening;
+        }
+    }
+
+    void SaveRiftProfile()
+    {
+        var profile = new RiftProfileSave
+        {
+            Sigils = sigils,
+            TotalBossKills = totalBossKillsEver,
+            TotalNormalKills = totalNormalKillsEver,
+            BestRoom = bestRoomEver,
+            ExchangedItems = exchangedItems,
+            LastOpening = currentOpening != "" ? currentOpening : previousOpening,
+        };
+        ModSave.Save("RiftProfile", profile);
+    }
+
+    float ComputePresetBaseMultiplier()
+    {
+        if (selectedPreset == "vanguard") return 2.2f;
+        if (selectedPreset == "ranger") return 1.8f;
+        if (selectedPreset == "storm") return 2.0f;
+        if (selectedPreset == "keeper") return 2.0f;
+        if (selectedPreset == "copy" || selectedPreset == "none") return 1.0f;
+        return 1.5f;
+    }
+
+    void ApplyRiftCombatBuffs()
+    {
+        if (!heroInRiftMap) return;
+        var hero = World.Player(this) as ABaseCharacter;
+        if (hero == null || !UKismetSystemLibrary.IsValid(hero)) return;
+        var asc = hero.AbilitySystemComponent;
+        if (asc == null || !UKismetSystemLibrary.IsValid(asc)) return;
+        FGameplayAttribute meleeAttr;
+        if (USWCoreGASUtil.TryGetAttributeSlow(asc, "MeleeDamageMultiplier", out meleeAttr))
+        {
+            bool found = false;
+            float cur = asc.GetGameplayAttributeValue(meleeAttr, out found);
+            if (!heroBuffApplied && found && cur > 0f)
+            {
+                savedBaseMeleeMul = cur;
+                heroBuffApplied = true;
+            }
+            float targetMul = savedBaseMeleeMul * (ComputePresetBaseMultiplier() + (powerBonusPct / 100f));
+            currentAppliedMul = targetMul;
+            USWCoreGASUtil.SetNumericAttributeBase(asc, meleeAttr, targetMul);
+        }
+        FGameplayAttribute rangedAttr;
+        if (USWCoreGASUtil.TryGetAttributeSlow(asc, "RangedDamageMultiplier", out rangedAttr))
+        {
+            float rangedBase = selectedPreset == "ranger" ? 3.5f : ComputePresetBaseMultiplier();
+            USWCoreGASUtil.SetNumericAttributeBase(asc, rangedAttr, rangedBase + (powerBonusPct / 100f));
+        }
+    }
+
+    void RestoreHeroBaseAttributes()
+    {
+        if (!heroBuffApplied) return;
+        var hero = World.Player(this) as ABaseCharacter;
+        if (hero != null && UKismetSystemLibrary.IsValid(hero))
+        {
+            var asc = hero.AbilitySystemComponent;
+            if (asc != null && UKismetSystemLibrary.IsValid(asc))
+            {
+                FGameplayAttribute meleeAttr;
+                if (USWCoreGASUtil.TryGetAttributeSlow(asc, "MeleeDamageMultiplier", out meleeAttr))
+                    USWCoreGASUtil.SetNumericAttributeBase(asc, meleeAttr, savedBaseMeleeMul);
+                FGameplayAttribute rangedAttr;
+                if (USWCoreGASUtil.TryGetAttributeSlow(asc, "RangedDamageMultiplier", out rangedAttr))
+                    USWCoreGASUtil.SetNumericAttributeBase(asc, rangedAttr, 1f);
+            }
+        }
+        heroBuffApplied = false;
+        currentAppliedMul = 1f;
+    }
+
+    void HealHeroPct(float pct, bool setAbsoluteHalf = false)
+    {
+        var hero = World.Player(this) as ABaseCharacter;
+        if (hero == null || !UKismetSystemLibrary.IsValid(hero)) return;
+        var asc = hero.AbilitySystemComponent;
+        if (asc == null || !UKismetSystemLibrary.IsValid(asc)) return;
+        FGameplayAttribute hpAttr;
+        if (!USWCoreGASUtil.TryGetAttributeSlow(asc, "Health", out hpAttr)) return;
+        bool found = false;
+        float cur = asc.GetGameplayAttributeValue(hpAttr, out found);
+        if (!found) return;
+        float maxHp = sessionInitialHp > 0f ? sessionInitialHp : (cur > 0f ? cur : 100f);
+        float nextHp = setAbsoluteHalf ? (maxHp * 0.5f) : (cur + maxHp * pct);
+        if (nextHp > maxHp) nextHp = maxHp;
+        if (nextHp > cur)
+        {
+            USWCoreGASUtil.SetNumericAttributeBase(asc, hpAttr, nextHp);
+            lastHeroHealth = nextHp;
+        }
+    }
+
+    void EnsureDeathListener()
+    {
+        if (deathListener != null || stopped) return;
+        deathListener = GameEvents.Listen(this, GameChannels.UIPlayerDied, null, false);
+        if (deathListener != null) deathListener.OnMessageReceived += OnPlayerDied;
+    }
+
+    void OnPlayerDied(UAsyncAction_ListenForGameplayMessage message, FGameplayTag channel)
+    {
+        if (stopped) return;
+        if (state == Detecting || state == LoadoutWait || state == RewardWait) return;
+        if (state == PreflightState) { FailRound("pre-death"); return; }
+        if (state == SpawnRequest) { pendingStop = "pending-death"; return; }
+        if (state == Observing)
+        {
+            double now = World.RealTime(this);
+            if (totemGraceUntil > now) return;
+            if (heroInRiftMap && totemCount > 0)
+            {
+                totemCount = 0;
+                totemGraceUntil = now + 3.0;
+                HealHeroPct(0.5f, true);
+                Say("图腾保命触发！已为你回复 50% 生命并开启 3 秒保护！", 8f);
+                WriteLedgerMarker();
+                UpdateHud();
+                return;
+            }
+            resultText = "hero-death";
+            Say("REAL HERO DEATH MESSAGE after candidate spawn; stopping and cleaning target", 10f);
+            UpdateHud();
+            FinishObservation("hero-death");
+            return;
+        }
+        if (state == Auditing || state == Quarantine)
+        {
+            FinishSession("hero-death-after-cleanup", false);
+        }
+    }
+
+    void StopDeathListener()
+    {
+        if (deathListener == null) return;
+        deathListener.OnMessageReceived -= OnPlayerDied;
+        GameEvents.Stop(deathListener);
+        deathListener = null;
+    }
+
+    void Say(string message, float seconds)
+    {
+        GameUI.Toast(this, "EndlessRift: " + message, seconds);
+    }
+
+    string EnvironmentShort()
+    {
+        string issue = GateIssue();
+        if (issue == "") return "OK";
+        if (issue == "not-ingame") return "WAIT-CUTSCENE";
+        return issue;
+    }
+
+    void UpdateHud()
+    {
+        if (stopped) return;
+        if (hud == null) hud = RiftBossProbeHud.Open(this);
+        if (hud == null) return;
+        if ((state == Completed || state == Halted) && saved != "")
+        {
+            hud.SetStatus(saved);
+            return;
+        }
+        ApplyHudBiomeAccent();
+        string kindText = IsBossRoom(roundNo) ? "BOSS" : "MOBS";
+        string s = "ENDLESS RIFT 0.4.2  RUN#" + Num(runNumber) + " [SEC " + Num(sectorIndex) + (endlessMode ? "/ENDLESS" : "/STD") + "]  " + RoomName(roundNo) + " (" + activeBiome + "/" + activeMod + ")  R" + Num(roundNo) + "/" + Num(ActiveRoomLimit()) + " W" + Num(waveIndex) + "/" + Num(wavesInRoom) + " [" + kindText + "]\n";
+        s += "DIM: " + activeMapSource + " (0,0,+" + Num((int)RiftDimZ) + " KillZ=" + Num((int)observedWorldKillZ) + " Nav=" + (navMeshReady ? "Y" : "DRV") + ") | FOES: " + Num(activeEnemies.Count) + "/" + Num(expectedWaveSpawnCount) + " | FX=" + Num(nativeMobSpawnFxCount) + " KZ=" + Num(nativeKillzoneEvents) + "\n";
+        var arm = EnsureArmory();
+        s += "ARMORY=" + (arm != null && arm.SessionActive ? arm.ActiveMode : "overworld") + " (" + Num(arm != null ? arm.RiftOwnedUids.Count : 0) + " items, Pets=" + Num(arm != null ? arm.EquippedPetTalismans : 0) + ") ATK=" + HpText(currentAppliedMul) + "x | TOTEM=" + Num(totemCount) + "/1 SHARDS=" + Num(shards) + " SIGILS=" + Num(sigils) + "\n";
+        s += "KILLS: N=" + Num(normalKills) + "/6  B=" + Num(bossKills) + "/2  CLEARED=" + Num(clearedRooms) + "  SCORE=" + Num(virtualScore) + "\n";
+        s += "STATE: " + stateText + " | GATE: " + EnvironmentShort() + " | AUDIT: " + lastAudit + "\n";
+        s += "TARGET: " + (selectedLabel != "" ? selectedLabel : "-") + "  HP: " + HpText(lastEnemyHealth) + "  HERO HP: " + HpText(lastHeroHealth) + "  t=" + elapsed + "\n";
+        s += "RESULT: " + (resultText != "" ? resultText : "-");
+        hud.SetStatus(s);
+    }
+
+    void HideHud()
+    {
+        if (hud == null) return;
+        hud.Hide();
+        hud = null;
+    }
+
+    float LegacyHealth(ABaseCharacter character)
+    {
+        if (character == null) return -1f;
+        var asc = character.AbilitySystemComponent;
+        if (asc == null) return -1f;
+        return asc.GetGameplayAttributeCurrentValue(Unreal.ClassOf<USWAttributeSet>(), "Health");
+    }
+
+    string HpText(float value)
+    {
+        return value >= 0f ? UKismetStringLibrary.Conv_DoubleToString(value) : "?";
+    }
+
+    float ReadHp(ABaseCharacter unit, bool boss)
+    {
+        float hp = -1f;
+        string lookup = "unit";
+        string info = "no character";
+        if (unit != null)
+        {
+            var asc = unit.AbilitySystemComponent;
+            lookup = "asc";
+            info = "no ASC";
+            if (asc != null && UKismetSystemLibrary.IsValid(asc))
+            {
+                info = UKismetSystemLibrary.GetClassDisplayName(UGameplayStatics.GetObjectClass(asc));
+                lookup = "attr";
+                FGameplayAttribute attr;
+                if (USWCoreGASUtil.TryGetAttributeSlow(asc, "Health", out attr))
+                {
+                    bool found = false;
+                    float value = asc.GetGameplayAttributeValue(attr, out found);
+                    info += found ? " try=Y found=Y" : " try=Y found=N";
+                    lookup = found ? "invalid" : "missing";
+                    if (found && value >= 0f) { hp = value; lookup = "ok"; }
+                }
+                else info += " try=N found=-";
+                info += " old=" + UKismetStringLibrary.Conv_DoubleToString(LegacyHealth(unit));
+            }
+        }
+        if (boss) bossLookup = lookup;
+        else heroLookup = lookup;
+        if (boss) bossRead = info;
+        else heroRead = info;
+        return hp;
+    }
+
+    float ReadActorHpQuiet(AActor actor)
+    {
+        var ch = actor as ABaseCharacter;
+        if (ch == null || !UKismetSystemLibrary.IsValid(ch)) return -1f;
+        var asc = ch.AbilitySystemComponent;
+        if (asc == null || !UKismetSystemLibrary.IsValid(asc)) return -1f;
+        FGameplayAttribute attr;
+        if (!USWCoreGASUtil.TryGetAttributeSlow(asc, "Health", out attr)) return -1f;
+        bool found = false;
+        float val = asc.GetGameplayAttributeValue(attr, out found);
+        return found ? val : -1f;
+    }
+
+    void ResetStats()
+    {
+        frames = 0;
+        bCount = 0;
+        hCount = 0;
+        bFirst = -1f;
+        hFirst = -1f;
+        bLast = -1f;
+        hLast = -1f;
+        bLow = -1f;
+        hLow = -1f;
+        targetEver = "?";
+        hostileEver = "?";
+        firstDrop = "-";
+    }
+
+    void ResetRoundFields()
+    {
+        pendingStop = "";
+        durationMs = 0;
+        checks = 0;
+        baseline = -1f;
+        auditPending = false;
+        tracked = null;
+        issuedCount = 0;
+        endReason = "none";
+        heroLookup = "NA";
+        bossLookup = "NA";
+        quarantineRefHp = -1f;
+        postCount = 0;
+        postLast = -1f;
+        postMin = -1f;
+        postPeak = -1f;
+        dropFrom = -1f;
+        dropTo = -1f;
+        dropMs = -1;
+        postGap = false;
+        previousHeroHealth = -1f;
+        lastHeroHealth = -1f;
+        lastEnemyHealth = -1f;
+        heroSampleSeen = false;
+        sawHealthy = false;
+        sawHeroDamage = false;
+        bossRead = "-";
+        heroRead = "-";
+        elapsed = "-";
+        enemyText = "-";
+        targetText = "?";
+        hostileText = "?";
+        resultText = "";
+        saved = "";
+        manualStopRequested = false;
+        diagKeys = -1; diagCtx = -1; diagInst = -1; diagHasInst = -1; diagTrig0 = -1;
+        diagTrigMask = 0; diagValAny = 0; diagInjAny = 0; diagMontageAny = 0; diagTicks = 0;
+        diagUntil = -1; diagDone = false;
+        diagAnimAny = 0; diagYawSeen = false; diagYaw0 = 0; diagCtrlYaw0 = -999.0; diagCtrlSeen = false; diagYawMaxDelta = 0;
+        diagPcValAny = 0; diagHeroEic = -1; diagPcEic = -1; diagHeroInput = -1; diagPcInput = -1;
+        diagActType = -1; diagMappings = -1; diagCtxData = -1;
+        sent = false; activationAttempted = false; lowerFrames = 0; beforeStrike = -1f; hitMin = -1f;
+        actionResult = "not-sent"; meleeAbilityName = ""; meleeScore = -1;
+        bossKillConfirmed = false; bossDeathSource = "none"; teardownIssued = false; bossZeroFrames = 0;
+        abnormalEarlyVanish = false;
+        roomKillConfirmed = false;
+        rerollUsedThisRoom = false;
+        cardOfferOpen = false; cardClaimedThisRoom = false; cardIsBossOffer = false;
+        cardChoice0 = ""; cardChoice1 = ""; cardChoice2 = "";
+        lastClaimedCardBanner = "";
+        waveIndex = 1; wavesInRoom = 1;
+        expectedWaveSpawnCount = 0; waveSpawnedCount = 0; waveFailedCount = 0; waveKilledCount = 0;
+        bossFallbackUsed = false;
+        activeTickets.Clear(); activeEnemies.Clear(); deadEnemies.Clear(); healthySeenEnemies.Clear();
+        enemyTagMap.Clear(); activeWaveSlotIndices.Clear();
+        ownedSummons.Clear(); trackedSummons.Clear();
+        summonOwnedCount = 0; summonCleanedCount = 0; unownedSkippedCount = 0; summonAuditAlive = 0;
+    }
+
+    string Seen(string oldValue, string current)
+    {
+        if (oldValue == "YES" || current == "YES") return "YES";
+        if (oldValue == "NO" || current == "NO") return "NO";
+        return "?";
+    }
+
+    void Record(float b, float h)
+    {
+        frames++;
+        targetEver = Seen(targetEver, targetText);
+        hostileEver = Seen(hostileEver, hostileText);
+        if (b >= 0f)
+        {
+            if (bCount == 0) bFirst = b;
+            if (bCount == 0 || b < bLow) bLow = b;
+            bLast = b;
+            bCount++;
+        }
+        if (h >= 0f)
+        {
+            if (hCount == 0) hFirst = h;
+            if (hCount == 0 || h < hLow) hLow = h;
+            hLast = h;
+            hCount++;
+        }
+    }
+
+    string Summary(string reason, int issued)
+    {
+        string line = "RIFT 0.4.2 SESSION R" + Num(roundNo) + "/" + Num(ActiveRoomLimit()) + "   " + selectedTag + "   samples=" + Num(frames);
+        line += "\nFOE HP first / low / last   " + HpText(bFirst) + " / " + HpText(bLow) + " / " + HpText(bLast) + "   valid=" + Num(bCount);
+        line += "\nHERO HP first / low / last   " + HpText(hFirst) + " / " + HpText(hLow) + " / " + HpText(hLast) + "   valid=" + Num(hCount);
+        line += "\nEVER   TARGETABLE " + targetEver + "   HOSTILE " + hostileEver;
+        line += "\nDROP " + firstDrop + "   END " + reason + "   AUDIT " + lastAudit;
+        line += "\nB " + bossRead + "\nH " + heroRead;
+        line += "\nCleanup issued=" + Num(issued);
+        return line;
+    }
+
+    string SessionSummary(string reason, bool complete)
+    {
+        string head = "RIFT 0.4.2 SESSION   R" + Num(roundNo) + "/" + Num(ActiveRoomLimit()) + " confirmed=" + Num(completedRounds);
+        head += "\nSESSION " + sessionKey;
+        head += "\nRESULT " + (complete ? "COMPLETED" : "HALTED") + "   reason=" + reason + "   lastAudit=" + lastAudit;
+        head += "\n" + Summary(endReason, issuedCount);
+        return head;
+    }
+
+    void UpdateActiveEnemyGroup()
+    {
+        if (activeEnemies.Count == 0) return;
+        var newlyDead = new List<AActor>();
+        foreach (var foe in activeEnemies)
+        {
+            if (foe == null) { newlyDead.Add(foe); continue; }
+            bool valid = UKismetSystemLibrary.IsValid(foe);
+            if (!valid)
+            {
+                if (!teardownIssued && healthySeenEnemies.Contains(foe))
+                {
+                    waveKilledCount++;
+                    newlyDead.Add(foe);
+                }
+                else
+                {
+                    newlyDead.Add(foe);
+                }
+                continue;
+            }
+            float fhp = ReadActorHpQuiet(foe);
+            if (fhp > 0.01f)
+            {
+                if (!healthySeenEnemies.Contains(foe)) healthySeenEnemies.Add(foe);
+            }
+            else if (!teardownIssued && healthySeenEnemies.Contains(foe) && fhp >= 0f && fhp <= 0.01f)
+            {
+                waveKilledCount++;
+                newlyDead.Add(foe);
+            }
+        }
+        foreach (var d in newlyDead)
+        {
+            activeEnemies.Remove(d);
+            if (d != null && !deadEnemies.Contains(d)) deadEnemies.Add(d);
+        }
+        if (activeEnemies.Count > 0)
+        {
+            if (enemy == null || !activeEnemies.Contains(enemy))
+            {
+                enemy = activeEnemies[0];
+                enemyText = UKismetSystemLibrary.GetObjectName(enemy);
+            }
+        }
+    }
+
+    void Sample(double age)
+    {
+        elapsed = UKismetStringLibrary.Conv_IntToString((int)age);
+        stateText = heroInRiftMap
+            ? ("COMBAT R" + Num(roundNo) + " W" + Num(waveIndex) + "/" + Num(wavesInRoom) + " (" + Num(activeEnemies.Count) + " left)")
+            : "AUTO MELEE / ONE PULSE / 5s";
+
+        UpdateActiveEnemyGroup();
+
+        var unit = enemy as ABaseCharacter;
+        var hero = World.Player(this) as ABaseCharacter;
+        if (!UKismetSystemLibrary.IsValid(hero)) hero = null;
+        targetText = (unit == null || !UKismetSystemLibrary.IsValid(unit)) ? "?" : (unit.IsTargetable() ? "YES" : "NO");
+        hostileText = (unit == null || hero == null || !UKismetSystemLibrary.IsValid(unit)) ? "?" : (unit.IsHostileTowards(hero) ? "YES" : "NO");
+
+        float hp = (unit != null && UKismetSystemLibrary.IsValid(unit)) ? ReadHp(unit, true) : (activeEnemies.Count == 0 && waveKilledCount > 0 ? 0f : -1f);
+        float heroHp = ReadHp(hero, false);
+        Record(hp, heroHp);
+        if (hp > 0f) sawHealthy = true;
+
+        // Multi-mob wave clear check: ALL enemies in wave must be validly spawned, survive past instant-death dwell guard, and be killed to 0 HP
+        bool allSpawnedDone = expectedWaveSpawnCount > 0 && waveSpawnedCount > 0 && (waveSpawnedCount + waveFailedCount) >= expectedWaveSpawnCount;
+        bool waveWiped = allSpawnedDone && activeEnemies.Count == 0 && waveKilledCount >= waveSpawnedCount;
+        bool lastFoeZero = allSpawnedDone && bossLookup == "ok" && hp >= 0f && hp <= 0.01f && activeEnemies.Count <= 1 && (waveKilledCount + activeEnemies.Count) >= waveSpawnedCount;
+        if (!teardownIssued && sawHealthy && (waveWiped || lastFoeZero))
+        {
+            if (heroInRiftMap && age < MinRiftKillDwellSeconds)
+            {
+                // Anti-KillZ / anti-instant-vanish guard: enemies dying in <0.5s are abnormal and MUST NOT award room clear or pop RewardMenu!
+                abnormalEarlyVanish = true;
+            }
+            else
+            {
+                bossZeroFrames++;
+                bossKillConfirmed = true;
+                bossDeathSource = "hp-zero";
+            }
+        }
+
+        if (!heroInRiftMap && lastEnemyHealth >= 0f && hp >= 0f && hp != lastEnemyHealth)
+            Say("Boss HP " + HpText(lastEnemyHealth) + " -> " + HpText(hp), 5f);
+
+        CollectOwnedSummons();
+        if (heroSampleSeen && heroHp >= 0f && heroHp < previousHeroHealth - 0.05f && !sawHeroDamage)
+        {
+            sawHeroDamage = true;
+            resultText = "Hero HP " + HpText(previousHeroHealth) + " -> " + HpText(heroHp);
+            firstDrop = resultText;
+            if (!heroInRiftMap) Say(resultText, 6f);
+        }
+
+        if (heroInRiftMap && totemCount > 0 && sessionInitialHp > 0f && heroHp > 0f && heroHp <= sessionInitialHp * 0.15f && World.RealTime(this) > totemGraceUntil)
+        {
+            totemCount = 0;
+            totemGraceUntil = World.RealTime(this) + 3.0;
+            HealHeroPct(0.5f, true);
+            Say("图腾保命触发！生命已回复至 50% 并开启 3 秒保护！", 7f);
+            WriteLedgerMarker();
+        }
+        lastEnemyHealth = hp;
+        lastHeroHealth = heroHp;
+        previousHeroHealth = heroHp;
+        heroSampleSeen = heroHp >= 0f;
+        UpdateHud();
+    }
+
+    int DestroyTracked(AActor actor)
+    {
+        int issued = 0;
+        if (actor != null && actor != this && actor != World.Player(this) && UKismetSystemLibrary.IsValid(actor))
+        {
+            USWGameplayUtil.DeprecatedActorTeardown(actor);
+            if (UKismetSystemLibrary.IsValid(actor)) actor.K2_DestroyActor();
+            issued++;
+        }
+        return issued;
+    }
+
+    List<AActor> ownedSummons = new List<AActor>();
+    List<AActor> trackedSummons = new List<AActor>();
+    int summonOwnedCount;
+    int summonCleanedCount;
+    int unownedSkippedCount;
+    int summonAuditAlive;
+
+    bool IsOwnedByAnyWaveActor(AActor candidate)
+    {
+        if (candidate == null) return false;
+        if (candidate == this || candidate == World.Player(this) || candidate == World.PlayerController(this)) return false;
+        if (activeEnemies.Contains(candidate) || deadEnemies.Contains(candidate) || candidate == enemy) return false;
+        if (!UKismetSystemLibrary.IsValid(candidate)) return false;
+        var owner = candidate.GetOwner();
+        var inst = candidate.GetInstigator();
+        if (owner != null && (owner == enemy || activeEnemies.Contains(owner) || deadEnemies.Contains(owner) || ownedSummons.Contains(owner))) return true;
+        if (inst != null && (inst == enemy || activeEnemies.Contains(inst) || deadEnemies.Contains(inst) || ownedSummons.Contains(inst))) return true;
+        return false;
+    }
+
+    void CollectOwnedSummons()
+    {
+        if (enemy == null && activeEnemies.Count == 0 && deadEnemies.Count == 0) return;
+        List<AActor> allActors;
+        UGameplayStatics.GetAllActorsOfClass(this, Unreal.ClassOf<AActor>(), out allActors);
+        if (allActors == null) return;
+        int skippedThisPass = 0;
+        for (int pass = 0; pass < 2; pass++)
+        {
+            foreach (var actor in allActors)
+            {
+                if (actor == null || actor == this || actor == enemy || activeEnemies.Contains(actor) || deadEnemies.Contains(actor) || actor == World.Player(this) || actor == World.PlayerController(this)) continue;
+                if (!UKismetSystemLibrary.IsValid(actor)) continue;
+                if (ownedSummons.Contains(actor)) continue;
+                if (IsOwnedByAnyWaveActor(actor))
+                {
+                    ownedSummons.Add(actor);
+                    summonOwnedCount = ownedSummons.Count;
+                }
+                else if (pass == 1)
+                {
+                    skippedThisPass++;
+                }
+            }
+        }
+        if (skippedThisPass > unownedSkippedCount) unownedSkippedCount = skippedThisPass;
+    }
+
+    int CleanupTrackedTarget()
+    {
+        teardownIssued = true;
+        CollectOwnedSummons();
+        trackedSummons.Clear();
+        int summonCleaned = 0;
+        foreach (var s in ownedSummons)
+        {
+            if (s != null)
+            {
+                trackedSummons.Add(s);
+                summonCleaned += DestroyTracked(s);
+            }
+        }
+        summonCleanedCount = summonCleaned;
+        ownedSummons.Clear();
+
+        foreach (var t in activeTickets)
+        {
+            if (t != null) t.Unbind();
+        }
+        activeTickets.Clear();
+        if (ticket != null)
+        {
+            ticket.Unbind();
+            ticket = null;
+        }
+
+        int issued = 0;
+        foreach (var foe in activeEnemies)
+        {
+            if (foe != null)
+            {
+                if (tracked == null) tracked = foe;
+                issued += DestroyTracked(foe);
+            }
+        }
+        foreach (var dead in deadEnemies)
+        {
+            if (dead != null && UKismetSystemLibrary.IsValid(dead))
+            {
+                issued += DestroyTracked(dead);
+            }
+        }
+        if (enemy != null && UKismetSystemLibrary.IsValid(enemy))
+        {
+            issued += DestroyTracked(enemy);
+        }
+        // If all wave enemies were legitimately killed and destroyed by game natively, count waveKills as issued for audit continuity
+        if (issued == 0 && waveKilledCount > 0) issued = waveKilledCount;
+        activeEnemies.Clear();
+        deadEnemies.Clear();
+        healthySeenEnemies.Clear();
+        enemy = null;
+        return issued;
+    }
+
+    int ActiveRoomLimit()
+    {
+        return endlessMode ? EndlessMaxRounds : MaxRounds;
+    }
+
+    int RoomSlotInSector(int room)
+    {
+        if (room <= 0) return 0;
+        return ((room - 1) % RoomsPerSector) + 1;
+    }
+
+    void UpdateSectorScaling(int room)
+    {
+        if (room <= 0) { sectorIndex = 1; sectorHpScalePct = 100; sectorDmgScalePct = 100; return; }
+        sectorIndex = ((room - 1) / RoomsPerSector) + 1;
+        sectorHpScalePct = 100 + (sectorIndex - 1) * 10;
+        int rawDmg = 100 + (sectorIndex - 1) * 4;
+        sectorDmgScalePct = rawDmg > 150 ? 150 : rawDmg;
+    }
+
+    void ApplyHudBiomeAccent()
+    {
+        if (hud == null) return;
+        if (activeBiome == "boss") hud.SetAccent(0.97f, 0.32f, 0.29f);
+        else if (activeBiome == "sift") hud.SetAccent(0.66f, 0.33f, 0.97f);
+        else if (activeBiome == "below") hud.SetAccent(0.22f, 0.74f, 0.97f);
+        else if (activeBiome == "edge") hud.SetAccent(0.82f, 0.60f, 0.13f);
+        else hud.SetAccent(0.25f, 0.73f, 0.31f);
+    }
+
+    bool IsBossRoom(int room)
+    {
+        int slot = RoomSlotInSector(room);
+        return slot == 4 || slot == 8;
+    }
+
+    string RoomKind(int room)
+    {
+        return IsBossRoom(room) ? "boss" : "normal";
+    }
+
+    string RoomName(int room)
+    {
+        int slot = RoomSlotInSector(room);
+        if (slot == 1) return "R1-EmberGate";
+        if (slot == 2) return "R2-AshChannel";
+        if (slot == 3) return "R3-CinderVault";
+        if (slot == 4) return "R4-MidBossSluice";
+        if (slot == 5) return "R5-ScorchedBridge";
+        if (slot == 6) return "R6-SlagBasin";
+        if (slot == 7) return "R7-ObsidianWeir";
+        if (slot == 8) return "R8-FinalBossCore";
+        return "R0-Hall";
+    }
+
+    /// <summary>
+    /// Verified 1.2.2.0 native SW.Mob.* wave tables (from local SW_Mob_*.uasset headers).
+    /// Normal rooms R1-3 & R5-7 spawn real mob packs; ONLY R4 & R8 spawn Bosses.
+    /// </summary>
+    List<string> BuildWaveMobTags(int room)
+    {
+        var tags = new List<string>();
+        // Preserve single-round Overworld probe compatibility when not inside Rift
+        if (!heroInRiftMap && !allowMultiRun)
+        {
+            tags.Add("SW.Mob.Witch.Type3");
+            return tags;
+        }
+        int slot = RoomSlotInSector(room);
+        if (slot == 4)
+        {
+            tags.Add("SW.Mob.Witch.Type3");
+            return tags;
+        }
+        if (slot == 8)
+        {
+            tags.Add("SW.Mob.SupremeEvoker");
+            return tags;
+        }
+        if (slot == 1)
+        {
+            tags.Add("SW.Mob.Zombie");
+            tags.Add("SW.Mob.Zombie");
+            tags.Add("SW.Mob.Skeleton");
+        }
+        else if (slot == 2)
+        {
+            tags.Add("SW.Mob.Zombie");
+            tags.Add("SW.Mob.Skeleton");
+            tags.Add("SW.Mob.Spider");
+            tags.Add("SW.Mob.Zombie");
+        }
+        else if (slot == 3)
+        {
+            tags.Add("SW.Mob.Pillager");
+            tags.Add("SW.Mob.Vindicator");
+            tags.Add("SW.Mob.Creeper");
+            tags.Add("SW.Mob.CaveSpider");
+        }
+        else if (slot == 5)
+        {
+            tags.Add("SW.Mob.CaveSpider");
+            tags.Add("SW.Mob.Spider");
+            tags.Add("SW.Mob.Slime");
+            tags.Add("SW.Mob.SkeletonStray");
+        }
+        else if (slot == 6)
+        {
+            tags.Add("SW.Mob.Husk");
+            tags.Add("SW.Mob.Vindicator");
+            tags.Add("SW.Mob.Pillager");
+            tags.Add("SW.Mob.Skeleton");
+            tags.Add("SW.Mob.Creeper");
+        }
+        else
+        {
+            tags.Add("SW.Mob.Husk");
+            tags.Add("SW.Mob.CaveSpider");
+            tags.Add("SW.Mob.Vindicator");
+            tags.Add("SW.Mob.Slime");
+            tags.Add("SW.Mob.Witch");
+        }
+        return tags;
+    }
+
+    void PrepareDoorsForRoom(int room)
+    {
+        int slot = RoomSlotInSector(room);
+        UpdateSectorScaling(room);
+        doorRightRisk = false;
+        if (slot == 1)
+        {
+            doorLeftBiome = "surface"; doorRightBiome = "surface";
+            doorLeftMod = "none"; doorRightMod = "none";
+            if (previousOpening == "R1-MeadowFight")
+            {
+                doorLeftTile = "/Game/Spicewood/Maps/Procedural/meadow_anchor_001/OS_MW_ANC_001";
+                doorRightTile = "/Game/Spicewood/Maps/Procedural/meadow_anchor_002/MW_FIGHT_003";
+            }
+            else
+            {
+                doorLeftTile = "/Game/Spicewood/Maps/Procedural/meadow_anchor_002/MW_FIGHT_003";
+                doorRightTile = "/Game/Spicewood/Maps/Procedural/meadow_anchor_001/OS_MW_ANC_001";
+            }
+        }
+        else if (slot == 2)
+        {
+            doorLeftBiome = "surface"; doorRightBiome = "edge";
+            doorLeftTile = "/Game/Spicewood/Maps/Procedural/meadow_anchor_001/OS_MW_ANC_002";
+            doorRightTile = "/Game/Spicewood/Maps/Procedural/ravines_anchor_001/OS_RA_ANC_005";
+            doorLeftMod = "none"; doorRightMod = "shields"; doorRightRisk = true;
+        }
+        else if (slot == 3)
+        {
+            doorLeftBiome = "edge"; doorRightBiome = "below"; belowOffered = true;
+            doorLeftTile = "/Game/Spicewood/Maps/Procedural/ravines_anchor_001/OS_RA_ANC_006";
+            doorRightTile = "/Game/Spicewood/Maps/Procedural/foresta1_spidercaves/SpiderCaveV2";
+            doorLeftMod = "mist"; doorRightMod = "shields"; doorRightRisk = true;
+        }
+        else if (slot == 4)
+        {
+            doorLeftBiome = "boss"; doorRightBiome = "boss";
+            doorLeftTile = "/Game/Spicewood/Maps/Procedural/meadow_anchor_boss/Meadow_Anchor_Boss";
+            doorRightTile = "/Game/Spicewood/Maps/Procedural/ravines_anchor_boss/BOSS_ANC_RA";
+            doorLeftMod = "shields"; doorRightMod = "reinforcements";
+        }
+        else if (slot == 5)
+        {
+            doorLeftBiome = "below"; doorRightBiome = "edge"; belowOffered = true;
+            doorLeftTile = "/Game/Spicewood/Maps/Procedural/foresta1_spidercaves/SpiderCaveV3";
+            doorRightTile = "/Game/Spicewood/Maps/Procedural/deserta1_icecaves/IceCaveV1";
+            doorLeftMod = "volatile"; doorRightMod = "shields"; doorRightRisk = true;
+        }
+        else if (slot == 6)
+        {
+            doorLeftBiome = bossKills > 0 ? "sift" : "below";
+            if (bossKills > 0) siftOffered = true;
+            doorRightBiome = "edge";
+            doorLeftTile = "/Game/Spicewood/Maps/Procedural/deepdarka1/DDA1_ANC_003";
+            doorRightTile = "/Game/Spicewood/Maps/Procedural/deserta1_icecaves/IceCaveV2";
+            doorLeftMod = "mist"; doorRightMod = "reinforcements"; doorRightRisk = true;
+        }
+        else if (slot == 7)
+        {
+            doorLeftBiome = "below";
+            doorRightBiome = bossKills > 0 ? "sift" : "surface";
+            if (bossKills > 0) siftOffered = true;
+            doorLeftTile = "/Game/Spicewood/Maps/Procedural/deep_dark_anchor_001/DD_ANC_003";
+            doorRightTile = "/Game/Spicewood/Maps/Procedural/DeepDarkA2/DDA2_ANC_002";
+            doorLeftMod = "shields"; doorRightMod = "volatile"; doorRightRisk = true;
+        }
+        else
+        {
+            doorLeftBiome = "boss"; doorRightBiome = "boss";
+            doorLeftTile = "/Game/Spicewood/Maps/Procedural/lush_anchor_boss/Lush_Anchor_Boss";
+            doorRightTile = "/Game/Spicewood/Maps/Procedural/meadow_anchor_boss/Meadow_Anchor_Boss";
+            doorLeftMod = "reinforcements"; doorRightMod = "shields";
+        }
+        activeBiome = chosenDoor == 1 ? doorRightBiome : doorLeftBiome;
+        activeMod = chosenDoor == 1 ? doorRightMod : doorLeftMod;
+    }
+
+    float RoomCenterX(int room)
+    {
+        int slot = RoomSlotInSector(room);
+        if (slot == 1) return 0f;
+        if (slot == 2) return 4400f;
+        if (slot == 3) return 8800f;
+        if (slot == 4) return 13700f;
+        if (slot == 5) return 18600f;
+        if (slot == 6) return 23000f;
+        if (slot == 7) return 27400f;
+        if (slot == 8) return 32600f;
+        return 0f;
+    }
+
+    float RoomEntryX(int room)
+    {
+        int slot = RoomSlotInSector(room);
+        if (slot == 1) return -1480f;
+        if (slot == 2) return 2920f;
+        if (slot == 3) return 7320f;
+        if (slot == 4) return 11720f;
+        if (slot == 5) return 17120f;
+        if (slot == 6) return 21520f;
+        if (slot == 7) return 25920f;
+        if (slot == 8) return 30320f;
+        return -1480f;
+    }
+
+    void EnsureRiftMapLoaded(ABaseCharacter hero)
+    {
+        if (hero != null && !hasReturnAnchor && !heroInRiftMap)
+        {
+            heroReturnLocation = hero.K2_GetActorLocation();
+            heroReturnRotation = hero.K2_GetActorRotation();
+            hasReturnAnchor = true;
+        }
+        if (roundNo == 1 && currentOpening == "") currentOpening = RoomName(1);
+
+        // 0.4.2: Primary battlefield is cooked RiftCircuit8 (8 distinct flat rooms + built-in NavMeshBoundsVolume)
+        // streamed directly above Overworld XY origin at (0, 0, +18000) so it stays inside World Partition nav domain & strictly above KillZ.
+        if (!riftMapRequested)
+        {
+            riftMapRequested = true;
+            bool ok = false;
+            riftLevel = ULevelStreamingDynamic.LoadLevelInstance(
+                this,
+                "/Game/Mods/RiftLab/Maps/RiftCircuit8",
+                new FVector { X = RiftDimX, Y = RiftDimY, Z = RiftDimZ },
+                new FRotator { Pitch = 0, Yaw = 0, Roll = 0 },
+                out ok,
+                "EndlessRiftCircuit8Dim_" + Num(runNumber),
+                null,
+                false
+            );
+            if (ok && riftLevel != null)
+            {
+                riftLevel.SetShouldBeLoaded(true);
+                riftLevel.SetShouldBeVisible(true);
+            }
+        }
+        if (riftLevel != null && UKismetSystemLibrary.IsValid(riftLevel) && (riftLevel.IsLevelLoaded() || riftLevel.IsLevelVisible()))
+            riftMapReady = true;
+    }
+
+    void SampleWorldKillZ()
+    {
+        if (worldKillZSampled) return;
+        var wsList = World.FindAll(this, Unreal.ClassOf<AWorldSettings>());
+        if (wsList != null)
+        {
+            foreach (var a in wsList)
+            {
+                var ws = a as AWorldSettings;
+                if (ws != null && UKismetSystemLibrary.IsValid(ws))
+                {
+                    observedWorldKillZ = ws.KillZ;
+                    worldKillZSampled = true;
+                    break;
+                }
+            }
+        }
+    }
+
+    void BeginNativeRiftCue(AActor target, double holdSeconds)
+    {
+        if (target == null || !UKismetSystemLibrary.IsValid(target)) return;
+        EndNativeRiftCue();
+        var cueTag = GameUI.Tag("GameplayCue.SW.Ability.ContemplateTeleport");
+        var cueParams = new FGameplayCueParameters { OriginalTag = cueTag };
+        UGameplayCueFunctionLibrary.AddGameplayCueOnActor(target, cueTag, cueParams);
+        UGameplayCueFunctionLibrary.ExecuteGameplayCueOnActor(target, cueTag, cueParams);
+        nativeRiftCueActive = true;
+        nativeRiftCueTarget = target;
+        nativeRiftCueUntil = World.RealTime(this) + holdSeconds;
+        nativeRiftCueCount++;
+    }
+
+    void EndNativeRiftCue()
+    {
+        if (!nativeRiftCueActive) return;
+        if (nativeRiftCueTarget != null && UKismetSystemLibrary.IsValid(nativeRiftCueTarget))
+        {
+            var cueTag = GameUI.Tag("GameplayCue.SW.Ability.ContemplateTeleport");
+            var cueParams = new FGameplayCueParameters { OriginalTag = cueTag };
+            UGameplayCueFunctionLibrary.RemoveGameplayCueOnActor(nativeRiftCueTarget, cueTag, cueParams);
+        }
+        nativeRiftCueActive = false;
+        nativeRiftCueTarget = null;
+        nativeRiftCueUntil = -1.0;
+    }
+
+    /// <summary>
+    /// Official 3-step MCD2 camera-snap teleport:
+    /// 1) Disable LovikaSpringArmComponent CameraLag, 2) K2_TeleportTo + OnLocalPlayerTeleported,
+    /// 3) Reinitialize spring arm + SetGameCameraCutThisFrame, restore CameraLag after 0.08s.
+    /// Eliminates the "camera dropping from the sky" lag artifact completely.
+    /// </summary>
+    bool TeleportHeroWithCameraSnap(ABaseCharacter hero, FVector dest, FRotator rot)
+    {
+        if (hero == null || !UKismetSystemLibrary.IsValid(hero)) return false;
+        var playerChar = hero as APlayerCharacter;
+        var arm = playerChar != null ? playerChar.CameraSpringArm : null;
+        if (arm != null && UKismetSystemLibrary.IsValid(arm))
+        {
+            if (!cameraLagRestorePending)
+            {
+                savedCameraLag = arm.bEnableCameraLag;
+                savedCameraRotLag = arm.bEnableCameraRotationLag;
+            }
+            arm.bEnableCameraLag = false;
+            arm.bEnableCameraRotationLag = false;
+            cameraLagRestorePending = true;
+            cameraLagRestoreAt = World.RealTime(this) + 0.08;
+        }
+
+        bool ok = hero.K2_TeleportTo(dest, rot);
+        if (!ok)
+        {
+            FHitResult tpHit;
+            ok = hero.K2_SetActorLocationAndRotation(dest, rot, false, out tpHit, true);
+        }
+        if (playerChar != null && UKismetSystemLibrary.IsValid(playerChar))
+        {
+            playerChar.OnLocalPlayerTeleported();
+        }
+        if (arm != null && UKismetSystemLibrary.IsValid(arm))
+        {
+            arm.Reinitialize();
+            arm.ResetDesiredArmLength();
+        }
+        var cam = UGameplayStatics.GetPlayerCameraManager(this, 0);
+        if (cam != null && UKismetSystemLibrary.IsValid(cam))
+        {
+            cam.SetGameCameraCutThisFrame();
+        }
+        cameraSnapCount++;
+        return ok;
+    }
+
+    /// <summary>
+    /// Seeds APlayerCharacter.KnownSafePositions with the current room's verified safe floor so native
+    /// GA_TeleportToSafePoint respawns the player inside this Rift room instead of back in Overworld.
+    /// </summary>
+    void SeedHeroSafePositions(ABaseCharacter hero, FVector safeSpot)
+    {
+        var playerChar = hero as APlayerCharacter;
+        if (playerChar == null || !UKismetSystemLibrary.IsValid(playerChar)) return;
+        var list = playerChar.KnownSafePositions;
+        if (list != null)
+        {
+            list.Clear();
+            list.Add(new FVector { X = safeSpot.X, Y = safeSpot.Y, Z = safeSpot.Z });
+            safePositionsSeedCount++;
+        }
+    }
+
+    void DestroyRoomKillBlockVolume()
+    {
+        if (roomKillVolume != null && UKismetSystemLibrary.IsValid(roomKillVolume))
+        {
+            roomKillVolume.K2_DestroyActor();
+        }
+        roomKillVolume = null;
+    }
+
+    /// <summary>
+    /// Spawns native MCD2 AKillBlockVolume underneath the Rift tile (NO perimeter RiftCage air walls).
+    /// Falling off any edge hits the native KillVolume and triggers SW.Event.HandleKillzone -> GA_HandleKillzone -> GA_TeleportToSafePoint.
+    /// </summary>
+    void SpawnRoomKillBlockVolume(FVector floorCenter)
+    {
+        DestroyRoomKillBlockVolume();
+        var volLoc = new FVector { X = floorCenter.X, Y = floorCenter.Y, Z = floorCenter.Z - KillVolumeDepthOffsetZ };
+        roomKillVolume = World.Spawn(this, Unreal.ClassOf<AKillBlockVolume>(), volLoc) as AKillBlockVolume;
+        if (roomKillVolume != null && UKismetSystemLibrary.IsValid(roomKillVolume) && roomKillVolume.KillVolume != null && UKismetSystemLibrary.IsValid(roomKillVolume.KillVolume))
+        {
+            roomKillVolume.KillVolume.SetBoxExtent(new FVector { X = 4500f, Y = 4500f, Z = 300f }, true);
+        }
+    }
+
+    void TickTransitionAndReturn(double now)
+    {
+        if (cameraLagRestorePending && now >= cameraLagRestoreAt)
+        {
+            var pc = World.Player(this) as APlayerCharacter;
+            var arm = pc != null && UKismetSystemLibrary.IsValid(pc) ? pc.CameraSpringArm : null;
+            if (arm != null && UKismetSystemLibrary.IsValid(arm))
+            {
+                arm.bEnableCameraLag = savedCameraLag;
+                arm.bEnableCameraRotationLag = savedCameraRotLag;
+            }
+            cameraLagRestorePending = false;
+            cameraLagRestoreAt = -1.0;
+        }
+        if (returnAnchorPending)
+        {
+            var hero = World.Player(this) as ABaseCharacter;
+            if (now >= returnHoldUntil)
+            {
+                if (hero != null && UKismetSystemLibrary.IsValid(hero))
+                {
+                    SeedHeroSafePositions(hero, heroReturnLocation);
+                    TeleportHeroWithCameraSnap(hero, heroReturnLocation, heroReturnRotation);
+                }
+                returnAnchorPending = false;
+                returnHoldUntil = -1.0;
+                hasReturnAnchor = false;
+                EndNativeRiftCue();
+            }
+            return;
+        }
+        if (nativeRiftCueActive && nativeRiftCueUntil > 0 && now >= nativeRiftCueUntil)
+        {
+            EndNativeRiftCue();
+        }
+    }
+
+    bool TraceFloorAt(float x, float y, float baseZ, out FVector hitLoc)
+    {
+        hitLoc = new FVector();
+        var start = new FVector { X = x, Y = y, Z = baseZ + 4000f };
+        var end = new FVector { X = x, Y = y, Z = baseZ - 4000f };
+        FHitResult hit;
+        bool ok = UKismetSystemLibrary.LineTraceSingle(
+            this, start, end, ETraceTypeQuery.TraceTypeQuery1, false, new List<AActor>(),
+            EDrawDebugTrace.None, out hit, true,
+            new FLinearColor { R = 0f, G = 1f, B = 0f, A = 1f },
+            new FLinearColor { R = 1f, G = 0f, B = 0f, A = 1f },
+            0f
+        );
+        if (ok && hit.bBlockingHit)
+        {
+            hitLoc = new FVector { X = (float)hit.Location.X, Y = (float)hit.Location.Y, Z = (float)hit.Location.Z };
+            return true;
+        }
+        return false;
+    }
+
+    /// <summary>
+    /// 8-neighbor strict flat-ground center finder: requires >= 6/8 neighbors within 120cm Z
+    /// so neither hero nor enemies EVER stand near cliff edges or void drop-offs.
+    /// </summary>
+    bool FindSafeFloorInTile(float baseX, float baseY, float baseZ, out FVector landing)
+    {
+        landing = new FVector { X = baseX, Y = baseY, Z = baseZ + HeroFloorOffsetZ };
+        float[] offsets = { 0f, 1000f, -1000f, 2000f, -2000f };
+        float[] nx = { 280f, -280f, 0f, 0f, 200f, -200f, 200f, -200f };
+        float[] ny = { 0f, 0f, 280f, -280f, 200f, 200f, -200f, -200f };
+        int bestFlat = -1;
+        FVector bestCenter = landing;
+        for (int ix = 0; ix < 5; ix++)
+        {
+            for (int iy = 0; iy < 5; iy++)
+            {
+                FVector center;
+                if (!TraceFloorAt(baseX + offsets[ix], baseY + offsets[iy], baseZ, out center)) continue;
+                int flatNeighbors = 0;
+                for (int k = 0; k < 8; k++)
+                {
+                    FVector nb;
+                    if (TraceFloorAt((float)center.X + nx[k], (float)center.Y + ny[k], baseZ, out nb))
+                    {
+                        double dz = nb.Z - center.Z;
+                        if (dz < 0.0) dz = -dz;
+                        if (dz <= 120.0) flatNeighbors++;
+                    }
+                }
+                if (flatNeighbors > bestFlat)
+                {
+                    bestFlat = flatNeighbors;
+                    bestCenter = new FVector { X = (float)center.X, Y = (float)center.Y, Z = (float)center.Z + HeroFloorOffsetZ };
+                }
+                if (flatNeighbors >= 6)
+                {
+                    landing = bestCenter;
+                    return true;
+                }
+            }
+        }
+        if (bestFlat >= 4)
+        {
+            landing = bestCenter;
+            return true;
+        }
+        return false;
+    }
+
+    static bool IsRangedMobTag(string tagStr)
+    {
+        if (string.IsNullOrEmpty(tagStr)) return false;
+        return tagStr.Contains("Skeleton") || tagStr.Contains("Pillager") || tagStr.Contains("Witch") || tagStr.Contains("Evoker");
+    }
+
+    /// <summary>
+    /// Activates runtime NavMesh for the streamed RiftCircuit8 room and probes live navigability.
+    /// Registers hero + ModActor as NavigationInvokers and refreshes ANavMeshBoundsVolume bounds.
+    /// </summary>
+    void ActivateRiftNavigation(ABaseCharacter hero, FVector roomCenter)
+    {
+        var navSys = UNavigationSystemV1.GetNavigationSystem(this);
+        if (navSys != null && UKismetSystemLibrary.IsValid(navSys))
+        {
+            var navVols = World.FindAll(this, Unreal.ClassOf<ANavMeshBoundsVolume>());
+            if (navVols != null)
+            {
+                foreach (var a in navVols)
+                {
+                    var vol = a as ANavMeshBoundsVolume;
+                    if (vol != null && UKismetSystemLibrary.IsValid(vol))
+                    {
+                        navSys.OnNavigationBoundsUpdated(vol);
+                        navBoundsRefreshCount++;
+                    }
+                }
+            }
+            if (hero != null && UKismetSystemLibrary.IsValid(hero))
+            {
+                navSys.RegisterNavigationInvoker(hero, 6000f, 8000f);
+            }
+            navSys.RegisterNavigationInvoker(this, 6000f, 8000f);
+        }
+        FVector projected;
+        navMeshReady = UNavigationSystemV1.K2_ProjectPointToNavigation(
+            this, roomCenter, out projected, null, null,
+            new FVector { X = 600.0, Y = 600.0, Z = 600.0 }
+        );
+    }
+
+    /// <summary>
+    /// Dual-layer AI movement driver: uses native NavMesh pathfinding when Recast tiles are ready,
+    /// and cleanly falls back to flat-arena MoveToActor(bUsePathfinding=false) when dynamic NavMesh
+    /// is unavailable so Zombies chase into melee and Skeletons maneuver to ranged stand-off distance.
+    /// </summary>
+    void TickEnemyAiMovement(double now)
+    {
+        if (!heroInRiftMap || state != Observing || activeEnemies.Count == 0) return;
+        if (now < nextAiChasePoll) return;
+        nextAiChasePoll = now + AiChasePollSeconds;
+
+        var hero = World.Player(this) as ABaseCharacter;
+        if (hero == null || !UKismetSystemLibrary.IsValid(hero)) return;
+        var hPos = hero.K2_GetActorLocation();
+
+        if (!navMeshReady)
+        {
+            FVector proj;
+            navMeshReady = UNavigationSystemV1.K2_ProjectPointToNavigation(
+                this, hPos, out proj, null, null,
+                new FVector { X = 600.0, Y = 600.0, Z = 600.0 }
+            );
+        }
+
+        foreach (var foe in activeEnemies)
+        {
+            if (foe == null || !UKismetSystemLibrary.IsValid(foe)) continue;
+            var ai = UAIBlueprintHelperLibrary.GetAIController(foe);
+            if (ai == null || !UKismetSystemLibrary.IsValid(ai)) continue;
+
+            var fPos = foe.K2_GetActorLocation();
+            double dx = hPos.X - fPos.X;
+            double dy = hPos.Y - fPos.Y;
+            double distSq = dx * dx + dy * dy;
+
+            string fTag = "";
+            enemyTagMap.TryGetValue(foe, out fTag);
+            bool ranged = IsRangedMobTag(fTag);
+            double engageDist = ranged ? 520.0 : 145.0;
+            float acceptRadius = ranged ? 420f : 105f;
+
+            if (distSq > engageDist * engageDist || (!navMeshReady && ai.GetMoveStatus() == EPathFollowingStatus.Idle))
+            {
+                ai.MoveToActor(hero, acceptRadius, true, navMeshReady, true, null, true);
+                aiChaseOrdersIssued++;
+            }
+        }
+    }
+
+    /// <summary>
+    /// Plays authentic MCD2 native mob-spawn visuals & audio:
+    /// 1) GameplayCue.SW.HandleOnSpawnEffects (GCN_Generic_OnSpawn -> NS_Pre_Spawn_Circle ground ring)
+    /// 2) /Game/Spicewood/FX/Mob/NS_GenericMobSpawn Niagara burst
+    /// 3) /Game/Spicewood/Audio/Wwise/Events/SpiceWood/Mobs/Mob_spawn/Spawn/sfx_mob_spawn_medium/large_Play
+    /// </summary>
+    void PlayNativeMobSpawnFx(AActor mob, FVector loc, bool isBoss)
+    {
+        if (mob != null && UKismetSystemLibrary.IsValid(mob))
+        {
+            var cueTag = GameUI.Tag("GameplayCue.SW.HandleOnSpawnEffects");
+            UGameplayCueFunctionLibrary.ExecuteGameplayCueOnActor(mob, cueTag, new FGameplayCueParameters { OriginalTag = cueTag });
+        }
+        var spawnVfx = Unreal.ObjectAt<UNiagaraSystem>("/Game/Spicewood/FX/Mob/NS_GenericMobSpawn.NS_GenericMobSpawn");
+        if (spawnVfx != null)
+        {
+            UNiagaraFunctionLibrary.SpawnSystemAtLocation(
+                this, spawnVfx, loc, new FRotator(),
+                new FVector { X = 1.0, Y = 1.0, Z = 1.0 },
+                true, true, ENCPoolMethod.None, true
+            );
+        }
+        var spawnSfx = isBoss
+            ? Unreal.ObjectAt<UAkAudioEvent>("/Game/Spicewood/Audio/Wwise/Events/SpiceWood/Mobs/Mob_spawn/Spawn/sfx_mob_spawn_large_Play.sfx_mob_spawn_large_Play")
+            : Unreal.ObjectAt<UAkAudioEvent>("/Game/Spicewood/Audio/Wwise/Events/SpiceWood/Mobs/Mob_spawn/Spawn/sfx_mob_spawn_medium_Play.sfx_mob_spawn_medium_Play");
+        if (spawnSfx != null)
+        {
+            UMSAudioStatics.PostEventAtLocation(
+                this, spawnSfx,
+                GameUI.Tag("SW.Audio.Category.Mob.Hostile.Type1.Spawn"),
+                loc, new FRotator()
+            );
+        }
+        nativeMobSpawnFxCount++;
+    }
+
+    /// <summary>
+    /// Roguelike 12-Preset 3-Zone Spawn Allocator per RiftCircuit8 room:
+    /// - Zone A (0..3): Front-Mid engagement arc (closer to room entry for Wave 1 opening)
+    /// - Zone B (4..7): Left/Right arena flanks (melee pincer on Wave 2+)
+    /// - Zone C (8..11): Far backline & corners (ranged Skeleton/Pillager line & Wave 2/3)
+    /// Guarantees zero overlapping slots in a wave and never spawns within 260cm of the player.
+    /// </summary>
+    FVector FindSafeEnemySpawnLocation(int slotIdx, int totalCount, AActor player, string mobTag = "")
+    {
+        if (!heroInRiftMap)
+        {
+            var origin = player.K2_GetActorLocation();
+            var forward = player.GetActorForwardVector();
+            return new FVector { X = origin.X + forward.X * 165f, Y = origin.Y + forward.Y * 165f, Z = origin.Z };
+        }
+
+        float centerX = RiftDimX + RoomCenterX(roundNo);
+        float centerY = RiftDimY;
+        float floorZ = RiftDimZ + HeroFloorOffsetZ;
+
+        // Boss primary anchor on BossAltar
+        if (IsBossRoom(roundNo) && slotIdx == 0)
+        {
+            return new FVector { X = centerX + 350f, Y = centerY, Z = floorZ };
+        }
+
+        // 12 well-spaced preset coordinates around the 3600x2800 RiftCircuit8 room floor
+        float[] px = { -680f, -680f, -340f, -340f,  120f,  120f,  480f,  480f,  960f,  960f, 1160f, 1160f };
+        float[] py = { -320f,  320f, -560f,  560f, -820f,  820f, -440f,  440f, -780f,  780f, -260f,  260f };
+
+        int seed = (roundNo * 31 + waveIndex * 17 + runNumber * 13 + waveSeedCounter * 7 + slotIdx * 5) & 0x7fffffff;
+        int[] pool;
+        if (waveIndex == 1 && !IsBossRoom(roundNo))
+        {
+            // Wave 1: prioritize Front-Mid Zone A (closer to player entry) with Zone B overflow
+            pool = new int[] { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11 };
+        }
+        else if (IsRangedMobTag(mobTag))
+        {
+            // Wave 2+ Ranged mobs: prioritize Far Backline Zone C, then Flanks Zone B, then Zone A
+            pool = new int[] { 8, 9, 10, 11, 6, 7, 4, 5, 2, 3, 0, 1 };
+        }
+        else
+        {
+            // Wave 2+ Melee mobs: prioritize Flanks Zone B, then Backline Zone C, then Zone A
+            pool = new int[] { 4, 5, 6, 7, 8, 9, 2, 3, 10, 11, 0, 1 };
+        }
+
+        var hLoc = player != null ? player.K2_GetActorLocation() : roomSafeFloorLocation;
+        int chosenPreset = -1;
+        // Pick from top-priority sub-band first (4 slots) rotated by deterministic pseudo-random seed
+        int primaryBand = 4;
+        for (int pass = 0; pass < 3 && chosenPreset < 0; pass++)
+        {
+            int start = pass * primaryBand;
+            for (int k = 0; k < primaryBand; k++)
+            {
+                int candidate = pool[start + ((seed + k) % primaryBand)];
+                if (activeWaveSlotIndices.Contains(candidate)) continue;
+                double cx = centerX + px[candidate];
+                double cy = centerY + py[candidate];
+                double dx = cx - hLoc.X;
+                double dy = cy - hLoc.Y;
+                if (dx * dx + dy * dy < 260.0 * 260.0) continue; // Never spawn directly on player's face
+                chosenPreset = candidate;
+                break;
+            }
+        }
+        if (chosenPreset < 0) chosenPreset = pool[slotIdx % pool.Length];
+        activeWaveSlotIndices.Add(chosenPreset);
+        lastSafeSpawnFloorHits++;
+        return new FVector { X = centerX + px[chosenPreset], Y = centerY + py[chosenPreset], Z = floorZ };
+    }
+
+    void TeleportHeroToRoom(ABaseCharacter hero, int room)
+    {
+        SampleWorldKillZ();
+        bool tpOk = false;
+        activeMapSource = "overworld";
+        if (hero != null && UKismetSystemLibrary.IsValid(hero))
+        {
+            var faceRot = new FRotator { Pitch = 0, Yaw = 0, Roll = 0 };
+            if (riftMapReady)
+            {
+                // Activate isolated independent RiftArmory on room 1 entry (copy external gear OR full entity preset incl. Pet Talismans!)
+                var arm = EnsureArmory();
+                if (arm != null && !arm.SessionActive)
+                {
+                    arm.BeginSession(this, hero, selectedPreset);
+                }
+                BeginNativeRiftCue(hero, 1.4);
+                var entrySpot = new FVector { X = RiftDimX + RoomEntryX(room), Y = RiftDimY, Z = RiftDimZ + HeroFloorOffsetZ };
+                var roomCenter = new FVector { X = RiftDimX + RoomCenterX(room), Y = RiftDimY, Z = RiftDimZ + HeroFloorOffsetZ };
+                SpawnRoomKillBlockVolume(roomCenter);
+                roomSafeFloorLocation = roomCenter;
+                SeedHeroSafePositions(hero, entrySpot);
+                tpOk = TeleportHeroWithCameraSnap(hero, entrySpot, faceRot);
+                if (tpOk)
+                {
+                    heroInRiftMap = true;
+                    activeMapSource = "whitebox";
+                    ActivateRiftNavigation(hero, roomCenter);
+                    ApplyRiftCombatBuffs();
+                }
+            }
+        }
+        bool hasKv = roomKillVolume != null && UKismetSystemLibrary.IsValid(roomKillVolume);
+        WriteFile("RGW042_" + sessionKey + "_" + Num(runNumber) + "_r" + Num(room) + "_" + activeMapSource + "_" + (riftMapReady ? "1" : "0") + "_" + (tpOk ? "1" : "0") + ".png");
+        WriteFile("RGDR042_" + sessionKey + "_" + Num(runNumber) + "_r" + Num(room) + "_L" + doorLeftBiome + "-" + doorLeftMod + "_R" + doorRightBiome + "-" + doorRightMod + "_c" + Num(chosenDoor) + ".png");
+        WriteFile("RGE042_" + sessionKey + "_" + Num(runNumber) + "_sec" + Num(sectorIndex) + "_r" + Num(room) + "_hp" + Num(sectorHpScalePct) + "_dmg" + Num(sectorDmgScalePct) + "_e" + (endlessMode ? "1" : "0") + ".png");
+        WriteFile("RGKZ042_" + sessionKey + "_" + Num(runNumber) + "_r" + Num(room) + "_kz" + Num((int)observedWorldKillZ) + "_cue" + Num(nativeRiftCueCount) + "_snap" + Num(cameraSnapCount) + "_kv" + (hasKv ? "1" : "0") + "_sp" + Num(safePositionsSeedCount) + ".png");
+    }
+
+    void WriteLedgerMarker()
+    {
+        if (sessionKey == "") return;
+        WriteFile("RGLD042_" + sessionKey + "_" + Num(runNumber) + "_m" + startMode + "_p" + selectedPreset + "_t" + Num(totemCount) + "_sh" + Num(shards) + "_sg" + Num(sigils) + "_bg" + Num(sealedGroups) + ".png");
+    }
+
+    void OpenCardOffer(bool bossOffer)
+    {
+        cardOfferOpen = true;
+        cardClaimedThisRoom = false;
+        cardIsBossOffer = bossOffer;
+        checkpointStage = "reward";
+        if (bossOffer)
+        {
+            cardChoice0 = "SplitArrow35";
+            cardChoice1 = "MoveRootStrike";
+            cardChoice2 = "BossAttack10";
+        }
+        else
+        {
+            cardChoice0 = "GearSwap";
+            cardChoice1 = "SynergyPulse";
+            cardChoice2 = "AttackBoost5";
+        }
+    }
+
+    void ClaimCard(int pick)
+    {
+        if (!cardOfferOpen || cardClaimedThisRoom) { Say("本关强化卡已锁定，每关仅限领取 1 张", 4f); return; }
+        cardClaimedThisRoom = true;
+        cardOfferOpen = false;
+        float beforeMul = currentAppliedMul;
+        string cardId = "skip";
+        if (pick == 1) { cardId = cardChoice0; cardsPickedTotal++; powerBonusPct += (cardIsBossOffer ? 10 : 5); ApplyRiftCombatBuffs(); }
+        else if (pick == 2) { cardId = cardChoice1; cardsPickedTotal++; powerBonusPct += (cardIsBossOffer ? 10 : 5); ApplyRiftCombatBuffs(); }
+        else if (pick == 3) { cardId = cardChoice2; cardsPickedTotal++; powerBonusPct += (cardIsBossOffer ? 10 : 5); ApplyRiftCombatBuffs(); }
+        lastClaimedCardBanner = pick == 0
+            ? "【本关强化已锁定】已跳过本关三选一（当前倍率：" + HpText(currentAppliedMul) + "x）"
+            : ("【本关强化已锁定】已领取：" + GetCardLabel(pick) + "（倍率 " + HpText(beforeMul) + "x → " + HpText(currentAppliedMul) + "x）");
+        WriteFile("RGC042_" + sessionKey + "_" + Num(runNumber) + "_r" + Num(roundNo) + "_" + (cardIsBossOffer ? "boss" : "normal") + "_p" + Num(pick) + "_" + cardId + "_rr" + (rerollUsedThisRoom ? "1" : "0") + ".png");
+        WriteLedgerMarker();
+        Say(lastClaimedCardBanner, 5f);
+        UpdateHud();
+    }
+
+    void SealBossPayout()
+    {
+        sealedBossCount++;
+        sealedGroups = (sealedBossCount + 2) / 3;
+        int cyclePos = sealedBossCount % 3;
+        if (cyclePos == 1) sigils += 5;
+        else if (cyclePos == 2) sigils += 10;
+        else sigils += 15;
+        SaveRiftProfile();
+    }
+
+    /// <summary>
+    /// Official MCD2 out-of-bounds fall-respawn backup & enemy anti-void guard.
+    /// Zero horizontal radius pull-back for hero: player can freely walk to edges and fall into
+    /// native AKillBlockVolume / SW.Event.HandleKillzone (damage + respawn anim + sound + safe point).
+    /// </summary>
+    void TickArenaContainment(double now)
+    {
+        if (!heroInRiftMap) return;
+        var hero = World.Player(this) as ABaseCharacter;
+        if (hero != null && UKismetSystemLibrary.IsValid(hero))
+        {
+            var pos = hero.K2_GetActorLocation();
+            if (pos.Z < roomSafeFloorLocation.Z - KillzoneFallOffsetZ)
+            {
+                if (now - lastKillzoneEventAt >= 2.2)
+                {
+                    var playerChar = hero as APlayerCharacter;
+                    if (playerChar != null && playerChar.KnownSafePositions != null && playerChar.KnownSafePositions.Count == 0)
+                    {
+                        SeedHeroSafePositions(hero, roomSafeFloorLocation);
+                    }
+                    var swAsc = hero.AbilitySystemComponent as USWAbilitySystemComponent;
+                    if (swAsc == null) swAsc = USWAbilitySystemComponent.GetASC(hero);
+                    if (swAsc != null && UKismetSystemLibrary.IsValid(swAsc))
+                    {
+                        swAsc.SendSimpleGameplayEvent(GameUI.Tag("SW.Event.HandleKillzone"));
+                        nativeKillzoneEvents++;
+                        fallRescues++;
+                        lastKillzoneEventAt = now;
+                    }
+                }
+                else if (pos.Z < roomSafeFloorLocation.Z - CatastrophicVoidOffsetZ && now - lastRescueAt >= 2.5)
+                {
+                    // Catastrophic deep-abyss failsafe only if native HandleKillzone did not recover within 2.5s
+                    lastRescueAt = now;
+                    TeleportHeroWithCameraSnap(hero, roomSafeFloorLocation, hero.K2_GetActorRotation());
+                }
+            }
+        }
+        // Keep active Rift enemies from falling off open ledges and soft-locking wave clear
+        foreach (var foe in activeEnemies)
+        {
+            if (foe == null || !UKismetSystemLibrary.IsValid(foe)) continue;
+            var fp = foe.K2_GetActorLocation();
+            double edx = fp.X - roomSafeFloorLocation.X;
+            double edy = fp.Y - roomSafeFloorLocation.Y;
+            if (fp.Z < roomSafeFloorLocation.Z - 380f || edx * edx + edy * edy > ArenaEnemyHardRadius * ArenaEnemyHardRadius)
+            {
+                FHitResult foeHit;
+                var safeFoe = new FVector { X = roomSafeFloorLocation.X + 160f, Y = roomSafeFloorLocation.Y, Z = roomSafeFloorLocation.Z };
+                foe.K2_SetActorLocationAndRotation(safeFoe, foe.K2_GetActorRotation(), false, out foeHit, true);
+                enemyContainmentRescues++;
+            }
+        }
+    }
+
+    void UnloadRiftMapAndReturn()
+    {
+        CloseActiveMenu();
+        var heroNow = World.Player(this) as ABaseCharacter;
+        if (armory != null && armory.SessionActive)
+        {
+            armory.EndSession(this, heroNow);
+        }
+        RestoreHeroBaseAttributes();
+        SaveRiftProfile();
+        DestroyRoomKillBlockVolume();
+        if (heroInRiftMap && hasReturnAnchor)
+        {
+            if (heroNow != null && UKismetSystemLibrary.IsValid(heroNow))
+            {
+                BeginNativeRiftCue(heroNow, 1.2);
+                SeedHeroSafePositions(heroNow, heroReturnLocation);
+                TeleportHeroWithCameraSnap(heroNow, heroReturnLocation, heroReturnRotation);
+                returnAnchorPending = true;
+                returnHoldUntil = World.RealTime(this) + 0.5;
+            }
+        }
+        heroInRiftMap = false;
+        activeMapSource = "overworld";
+        if (riftLevel != null && UKismetSystemLibrary.IsValid(riftLevel))
+            riftLevel.SetIsRequestingUnloadAndRemoval(true);
+        riftLevel = null;
+        riftMapRequested = false;
+        riftMapReady = false;
+        if (!returnAnchorPending) hasReturnAnchor = false;
+    }
+
+    void FinishObservation(string result)
+    {
+        if (state == Completed || state == Halted || state == Auditing || state == Quarantine) return;
+        if (state == Observing) durationMs = (int)((World.RealTime(this) - spawnedAt) * 1000.0);
+        if (sent && actionResult == "activated" && lowerFrames == 0 && !bossKillConfirmed)
+            actionResult = "activated-no-hit";
+        roomKillConfirmed = (!teardownIssued && bossKillConfirmed);
+        if (roomKillConfirmed)
+        {
+            clearedRooms++;
+            waveKillsTotal++;
+            if (roundNo > bestRoomEver) bestRoomEver = roundNo;
+            powerBonusPct += 5;
+            ApplyRiftCombatBuffs();
+            checkpointStage = "clear";
+            if (IsBossRoom(roundNo))
+            {
+                bossKills++;
+                totalBossKillsEver++;
+                virtualScore += 500;
+                shards += 2;
+                SealBossPayout();
+                OpenCardOffer(true);
+            }
+            else
+            {
+                normalKills++;
+                totalNormalKillsEver++;
+                virtualScore += 100;
+                shards += (chosenDoor == 1 && doorRightRisk) ? 2 : 1;
+                OpenCardOffer(false);
+                SaveRiftProfile();
+            }
+            WriteLedgerMarker();
+        }
+        state = Auditing;
+        stateText = "AUDITING - cleanup issued; target check at +1s";
+        resultText = result;
+        tracked = enemy;
+        int cleaned = CleanupTrackedTarget();
+        issuedCount = cleaned;
+        endReason = result;
+        auditPending = true;
+        cleanupTime = World.RealTime(this);
+        postPeak = lastHeroHealth;
+        checkAt = cleanupTime + PollSeconds;
+        auditAt = cleanupTime + AuditSeconds;
+        lastAudit = "NA";
+        ExportMarker("end");
+        WriteFile("RGA042_" + sessionKey + "_" + actionResult + "_" + Metric(beforeStrike) + "_" + Metric(hitMin) + "_" + Num(lowerFrames) + ".png");
+        WriteFile("RGD042_" + sessionKey + "_" + Num(roundNo) + "_" + (bossKillConfirmed ? "1" : "0") + "_" + bossDeathSource + "_" + Metric(bFirst) + "_" + Metric(bLast) + ".png");
+        WriteFile("RGR042_" + sessionKey + "_" + Num(runNumber) + "_r" + Num(roundNo) + "_" + RoomKind(roundNo) + "_" + (roomKillConfirmed ? "1" : "0") + "_nk" + Num(normalKills) + "_bk" + Num(bossKills) + "_s" + Num(virtualScore) + ".png");
+        WriteFile(DiagMarker());
+        ReadEffects("end");
+        saved = Summary(result, cleaned) + "\nExport " + exportStatus + "  pre HP " + HpText(baseline);
+        Say("本关结束: " + result + " (清理数=" + Num(cleaned) + ")", 8f);
+        UpdateHud();
+    }
+
+    void FailRound(string reason)
+    {
+        if (state == Completed || state == Halted || state == Auditing || state == Quarantine) return;
+        endReason = reason;
+        resultText = reason;
+        autoEnabled = false;
+        state = Halted;
+        stateText = "HALTED - " + reason;
+        ExportMarker("fail");
+        saved = SessionSummary(reason, false);
+        Say("HALTED: " + reason, 11f);
+        UpdateHud();
+    }
+
+    void FinishSession(string reason, bool complete)
+    {
+        if (state == Completed || state == Halted) return;
+        endReason = reason;
+        resultText = reason;
+        autoEnabled = false;
+        state = complete ? Completed : Halted;
+        stateText = complete ? "COMPLETED - automatic rounds finished" : "HALTED - " + reason;
+        ExportMarker(complete ? "done" : "halt");
+        if (reason == "post-audit-drop") ReadEffects("drop");
+        checkpointStage = "end";
+        UnloadRiftMapAndReturn();
+        saved = SessionSummary(reason, complete);
+        Say(complete ? "裂隙远征完成！共通过 " + Num(completedRounds) + " 关" : "裂隙结束: " + reason, 12f);
+        UpdateHud();
+    }
+
+    void ArmRound(double now)
+    {
+        if (activeTickets.Count > 0 || ticket != null || enemy != null || auditPending || lastAudit == "valid")
+        {
+            FinishSession("not-safe-to-arm", false);
+            return;
+        }
+        roundNo++;
+        if (roundNo > ActiveRoomLimit())
+        {
+            FinishSession("round-limit", true);
+            return;
+        }
+        UpdateSectorScaling(roundNo);
+        ResetStats();
+        ResetRoundFields();
+        PrepareDoorsForRoom(roundNo);
+        var previewTags = BuildWaveMobTags(roundNo);
+        selectedTag = previewTags.Count > 0 ? previewTags[0] : "SW.Mob.Zombie";
+        selectedLabel = IsBossRoom(roundNo) ? ("BOSS / " + selectedTag) : ("MOBS x" + Num(previewTags.Count) + " / " + selectedTag);
+        subject = null;
+        nextPoll = now;
+        readyAt = now + 3.0;
+        state = PreflightState;
+        stateText = "PREFLIGHT - loading dimension tile & checking safe floor";
+        EnsureDeathListener();
+        Say("准备进入第 " + Num(roundNo) + "/" + Num(ActiveRoomLimit()) + " 关 (" + RoomName(roundNo) + ")", 6f);
+        UpdateHud();
+    }
+
+    double readyAt;
+    double cleanupTime;
+    double checkAt;
+    int postCount;
+    int dropMs = -1;
+    float postLast = -1f;
+    float postMin = -1f;
+    float postPeak = -1f;
+    float dropFrom = -1f;
+    float dropTo = -1f;
+    bool postGap;
+
+    void RecordPost(double now, float hp)
+    {
+        if (!(hp > 0f)) { postGap = true; return; }
+        postCount++;
+        postLast = hp;
+        if (postMin < 0f || hp < postMin) postMin = hp;
+        if (dropMs < 0 && hp < postPeak - 0.05f)
+        {
+            dropMs = (int)((now - cleanupTime) * 1000.0);
+            dropFrom = postPeak;
+            dropTo = hp;
+        }
+        if (hp > postPeak) postPeak = hp;
+    }
+
+    void SampleAuditGap(double now)
+    {
+        if (state != Auditing || !auditPending || now < checkAt || now >= auditAt) return;
+        checkAt = now + PollSeconds;
+        if (GateIssue() != "" || subject == null || World.Player(this) != subject)
+        {
+            postGap = true;
+            return;
+        }
+        RecordPost(now, ReadHp(subject, false));
+    }
+
+    void TickAudit(double now)
+    {
+        if (!auditPending || now < auditAt) return;
+        auditPending = false;
+        string status = UKismetSystemLibrary.IsValid(tracked) ? "valid" : "invalid";
+        int aliveSummons = 0;
+        foreach (var s in trackedSummons)
+        {
+            if (s != null && UKismetSystemLibrary.IsValid(s)) aliveSummons++;
+        }
+        summonAuditAlive = aliveSummons;
+        if (aliveSummons > 0) status = "valid";
+        lastAudit = status;
+        ExportMarker(status);
+        WriteFile("RGS042_" + sessionKey + "_" + Num(roundNo) + "_o" + Num(summonOwnedCount) + "_c" + Num(summonCleanedCount) + "_u" + Num(unownedSkippedCount) + "_a" + Num(summonAuditAlive) + ".png");
+        saved += "\nTarget at +1s: " + status + "  summonsAlive=" + Num(aliveSummons) + "  export=" + exportStatus;
+        if (status == "valid")
+        {
+            int retried = DestroyTracked(tracked);
+            foreach (var s in trackedSummons)
+            {
+                if (s != null && UKismetSystemLibrary.IsValid(s)) retried += DestroyTracked(s);
+            }
+            issuedCount += retried;
+            tracked = null;
+            trackedSummons.Clear();
+            saved += "\nPost-audit cleanup retry issued=" + Num(retried);
+            // 0.4.2: Inside interactive Rift, leftover projectiles/arrows at +1s MUST NOT halt the entire run!
+            if (!heroInRiftMap && !allowMultiRun)
+            {
+                autoEnabled = false;
+                if (state == Auditing) FinishSession("cleanup-still-valid", false);
+                UpdateHud();
+                return;
+            }
+            lastAudit = "invalid";
+        }
+        tracked = null;
+        trackedSummons.Clear();
+        if (state != Auditing)
+        {
+            UpdateHud();
+            return;
+        }
+        if (issuedCount > 0 && autoEnabled)
+        {
+            completedRounds = roundNo;
+            state = Quarantine;
+            stateText = "QUARANTINE - post-cleanup hero check " + Num((int)QuarantineSeconds) + "s";
+            quarantineDeadline = now + QuarantineSeconds;
+            quarantineNextPoll = now;
+            quarantineRefHp = lastHeroHealth;
+        }
+        else
+        {
+            autoEnabled = false;
+            FinishSession(manualStopRequested ? "manual-stop" : (issuedCount > 0 ? "auto-disabled" : "cleanup-not-issued"), false);
+            return;
+        }
+        UpdateHud();
+    }
+
+    void TickQuarantine(double now)
+    {
+        if (state != Quarantine) return;
+        if (now < quarantineNextPoll) return;
+        quarantineNextPoll = now + PollSeconds;
+        if (!autoEnabled)
+        {
+            FinishSession("manual-stop", false);
+            return;
+        }
+        string issue = GateIssue();
+        if (issue != "" || World.Player(this) != subject)
+        {
+            FinishSession(issue != "" ? "post-audit-" + issue : "context-change", false);
+            return;
+        }
+        var hero = World.Player(this) as ABaseCharacter;
+        float hp = ReadHp(hero, false);
+        RecordPost(now, hp);
+        lastHeroHealth = hp;
+        if (!(hp > 0f))
+        {
+            FinishSession("post-audit-hero-hp-invalid", false);
+            return;
+        }
+        // 0.4.2: Inside interactive Rift, chip/killzone damage between rooms must NOT abort the run!
+        if (!heroInRiftMap && !allowMultiRun)
+        {
+            if (postGap) { FinishSession("audit-sample-gap", false); return; }
+            if (dropMs >= 0 || hp < quarantineRefHp - 0.05f)
+            {
+                sawHeroDamage = true;
+                FinishSession("post-audit-drop", false);
+                return;
+            }
+            if (hp > quarantineRefHp) quarantineRefHp = hp;
+            float floor = sessionInitialHp > 0f ? sessionInitialHp * MinHeroFraction : 1f;
+            if (hp < floor)
+            {
+                FinishSession("hero-hp-low", false);
+                return;
+            }
+        }
+        if (now < quarantineDeadline)
+        {
+            UpdateHud();
+            return;
+        }
+        if (!roomKillConfirmed)
+        {
+            FinishSession("rounds-complete", true);
+            return;
+        }
+        if (completedRounds >= ActiveRoomLimit())
+        {
+            FinishSession("rift-run-complete", true);
+            return;
+        }
+        // Inside interactive Rift: pop up the real in-game 3-Card + Two-Door Reward Menu!
+        if (heroInRiftMap && cardOfferOpen)
+        {
+            OpenRewardMenuUi();
+            return;
+        }
+        ArmRound(now);
+    }
+
+    void TickDetecting(double now)
+    {
+        if (!autoEnabled) return;
+        if (detectSince < 0)
+        {
+            detectSince = now;
+            detectNextPoll = now;
+            detectGood = 0;
+        }
+        if (now < detectNextPoll)
+        {
+            UpdateHud();
+            return;
+        }
+        detectNextPoll = now + PollSeconds;
+        string issue = GateIssue();
+        var hero = World.Player(this) as ABaseCharacter;
+        if (issue != "" || hero == null || !UKismetSystemLibrary.IsValid(hero))
+        {
+            detectGood = 0;
+            detectSince = now;
+            stateText = "WAITING - " + (issue != "" ? issue : "no-hero");
+            UpdateHud();
+            return;
+        }
+        if (!armoryRecoveryChecked)
+        {
+            armoryRecoveryChecked = true;
+            var arm = EnsureArmory();
+            if (arm != null && arm.RecoverIfNeeded(this, hero))
+            {
+                Say("检测到上次裂隙异常退出，已自动无损还原主世界装备与绿宝石！", 8f);
+            }
+        }
+        float hp = ReadHp(hero, false);
+        if (!(hp > 0f))
+        {
+            detectGood = 0;
+            detectSince = now;
+            lastHeroHealth = hp;
+            stateText = "WAITING - hero-hp-invalid";
+            UpdateHud();
+            return;
+        }
+        if (detectGood > 0 && hp < lastHeroHealth - 0.05f)
+        {
+            detectGood = 1;
+            detectSince = now;
+        }
+        else detectGood++;
+        lastHeroHealth = hp;
+        stateText = "WAITING - stable " + Num(detectGood) + " / offline in-game";
+        if (now - detectSince >= DetectDwellSeconds && detectGood >= 4)
+        {
+            if (loadoutMenuPending)
+            {
+                OpenLoadoutMenuUi();
+                return;
+            }
+            ArmRound(now);
+            return;
+        }
+        UpdateHud();
+    }
+
+    string GateIssue()
+    {
+        if (!LocalOnly()) return "not-offline";
+        if (World.PlayerController(this) == null) return "no-controller";
+        var worldState = USubsystemBlueprintLibrary.GetWorldSubsystem(this, Unreal.ClassOf<UWorldStateSubsystem>()) as UWorldStateSubsystem;
+        if (worldState == null) return "no-worldstate";
+        if (worldState.GetCurrentState() != EWorldState.InGame) return "not-ingame";
+        string level = World.LevelName(this);
+        if (string.IsNullOrEmpty(level)) return "no-level";
+        if (level.StartsWith("Menu")) return "menu-level";
+        return "";
+    }
+
+    bool LocalOnly()
+    {
+        return UKismetSystemLibrary.IsStandalone(this) && !UKismetSystemLibrary.IsSplitScreen(this);
+    }
+
+    string Num(int n) { return UKismetStringLibrary.Conv_IntToString(n); }
+
+    string Metric(float value)
+    {
+        if (value < 0f) return "x";
+        return UKismetStringLibrary.Conv_DoubleToString(value);
+    }
+
+    string Marker(string phase)
+    {
+        string name = "RGP042_" + sessionKey + "_" + Num(roundNo) + "_" + phase + "_" + endReason;
+        name += "_" + Metric(baseline) + "_" + Num(frames);
+        name += "_" + Metric(bFirst) + "_" + Metric(bLow) + "_" + Metric(bLast) + "_" + Num(bCount);
+        name += "_" + Metric(hFirst) + "_" + Metric(hLow) + "_" + Metric(hLast) + "_" + Num(hCount);
+        name += "_" + (targetEver == "?" ? "NA" : targetEver) + "_" + (hostileEver == "?" ? "NA" : hostileEver);
+        name += "_" + Num(issuedCount) + "_" + heroLookup + "_" + bossLookup;
+        name += "_" + Num(durationMs) + "_" + Num(postCount) + "_" + Metric(postMin) + "_" + Metric(postLast);
+        name += "_" + (dropMs < 0 ? "x" : Num(dropMs)) + "_" + Metric(dropFrom) + "_" + Metric(dropTo);
+        return name + "_" + (postGap ? "1" : "0") + ".png";
+    }
+
+    string FxToken(string s)
+    {
+        string text = "";
+        int length = UKismetStringLibrary.Len(s);
+        for (int i = 0; i < length && i < 46; i++)
+        {
+            int c = UKismetStringLibrary.GetCharacterAsNumber(s, i);
+            if ((c >= 65 && c <= 90) || (c >= 97 && c <= 122) || (c >= 48 && c <= 57) || c == 45)
+                text += UKismetStringLibrary.GetSubstring(s, i, 1);
+            else if (c == 95) text += "~";
+            else text += "!";
+        }
+        if (length > 46) text += "+";
+        return text == "" ? "unknown" : text;
+    }
+
+    void ReadEffects(string phase)
+    {
+        if (sessionKey == "" || subject == null || !UKismetSystemLibrary.IsValid(subject) || World.Player(this) != subject || !LocalOnly()) return;
+        var asc = subject.AbilitySystemComponent;
+        if (asc == null || !UKismetSystemLibrary.IsValid(asc)) return;
+        var list = asc.GetActiveEffects(new FGameplayEffectQuery());
+        if (list == null) return;
+        string prefix = "RGFX042_" + sessionKey + "_" + Num(roundNo) + "_" + phase + "_" + Num(list.Count);
+        string names = "";
+        int part = 0;
+        int n = 0;
+        for (int i = 0; i < list.Count && i < 12; i++)
+        {
+            var effect = UAbilitySystemBlueprintLibrary.GetGameplayEffectFromActiveEffectHandle(list[i]);
+            string label = "unknown";
+            if (effect != null && UKismetSystemLibrary.IsValid(effect))
+                label = FxToken(UKismetSystemLibrary.GetClassDisplayName(UGameplayStatics.GetObjectClass(effect)));
+            names += "_" + label;
+            n++;
+            if (n == 2)
+            {
+                if (!WriteFile(prefix + "_" + Num(part) + names + ".png")) return;
+                part++;
+                names = "";
+                n = 0;
+            }
+        }
+        if (n > 0 || list.Count == 0) WriteFile(prefix + "_" + Num(part) + names + ".png");
+    }
+
+    bool ExportMarker(string phase)
+    {
+        if (sessionKey == "") return false;
+        bool ok = WriteFile(Marker(phase));
+        exportStatus = ok ? phase : "failed";
+        return ok;
+    }
+
+    bool WriteFile(string file)
+    {
+        string path = UKismetSystemLibrary.GetProjectSavedDirectory() + "Logs";
+        if (!UBlueprintPathsLibrary.DirectoryExists(path) || UBlueprintPathsLibrary.FileExists(path + "/" + file)) return false;
+        var blank = UKismetRenderingLibrary.CreateRenderTarget2D(this, 2, 2, ETextureRenderTargetFormat.RTF_RGBA8,
+            new FLinearColor { R = 0f, G = 0f, B = 0f, A = 1f }, false, false);
+        if (blank == null) return false;
+        UKismetRenderingLibrary.ExportRenderTarget(this, blank, path, file);
+        UKismetRenderingLibrary.ReleaseRenderTarget2D(blank);
+        if (!UBlueprintPathsLibrary.FileExists(path + "/" + file)) return false;
+        return true;
+    }
+
+    void Preflight(double now)
+    {
+        if (now < nextPoll) return;
+        nextPoll = now + PollSeconds;
+        string issue = GateIssue();
+        if (issue != "")
+        {
+            FailRound("env-" + issue);
+            return;
+        }
+        var hero = World.Player(this) as ABaseCharacter;
+        if (hero == null || !UKismetSystemLibrary.IsValid(hero))
+        {
+            FailRound("no-player");
+            return;
+        }
+        if (checks == 0) subject = hero;
+        if (subject != hero)
+        {
+            FailRound("player-changed");
+            return;
+        }
+        float hp = ReadHp(hero, false);
+        if (checks == 0)
+        {
+            baseline = hp;
+            if (sessionInitialHp <= 0f) sessionInitialHp = hp;
+        }
+        if (!(hp > 0f))
+        {
+            FailRound("hero-hp-invalid");
+            return;
+        }
+        // 0.4.2: Inside interactive Rift, do NOT abort room transition with unsafe-drop / hero-hp-low!
+        if (!heroInRiftMap && !allowMultiRun)
+        {
+            if (checks > 0 && hp < lastHeroHealth - 0.05f)
+            {
+                FailRound("unsafe-drop");
+                return;
+            }
+            float floor = sessionInitialHp > 0f ? sessionInitialHp * MinHeroFraction : 1f;
+            if (hp < floor)
+            {
+                FailRound("hero-hp-low");
+                return;
+            }
+        }
+        checks++;
+        lastHeroHealth = hp;
+        EnsureRiftMapLoaded(hero);
+        if (now > readyAt + 3.0)
+        {
+            FailRound("stale");
+            return;
+        }
+        if (now < readyAt || checks < 4)
+        {
+            UpdateHud();
+            return;
+        }
+        baseline = hp;
+        if (!ExportMarker("ready"))
+        {
+            FailRound("no-export");
+            return;
+        }
+        string guard = PrepareAction();
+        if (guard != "") { FailRound("guard-" + guard); return; }
+        ReadEffects("pre");
+        previousHeroHealth = hp;
+        heroSampleSeen = true;
+        BeginRequest(now);
+    }
+
+    bool sent;
+    bool activationAttempted;
+    int lowerFrames;
+    float beforeStrike = -1f;
+    float hitMin = -1f;
+    bool bossKillConfirmed;
+    string bossDeathSource = "none";
+    bool teardownIssued;
+    int bossZeroFrames;
+
+    int diagKeys = -1;
+    int diagCtx = -1;
+    int diagInst = -1;
+    int diagHasInst = -1;
+    int diagTrig0 = -1;
+    int diagTrigMask;
+    int diagValAny;
+    int diagInjAny;
+    int diagMontageAny;
+    int diagTicks;
+    double diagUntil = -1;
+    bool diagDone;
+    int diagAnimAny;
+    bool diagYawSeen;
+    double diagYaw0;
+    double diagCtrlYaw0 = -999.0;
+    bool diagCtrlSeen;
+    double diagYawMaxDelta;
+    int diagPcValAny;
+    int diagHeroEic;
+    int diagPcEic;
+    int diagHeroInput;
+    int diagPcInput;
+    int diagActType;
+    int diagMappings;
+    int diagCtxData;
+
+    string actionResult = "not-sent";
+    UEnhancedInputLocalPlayerSubsystem input;
+    UInputAction melee;
+    FGameplayAbilitySpecHandle meleeHandle;
+    string meleeAbilityName = "";
+    int meleeScore = -1;
+
+    UInputAction FindInputAction(string name)
+    {
+        if (input == null || !UKismetSystemLibrary.IsValid(input)) return null;
+        var pi = UEnhancedInputLocalPlayerSubsystemScriptMixinLibrary.GetPlayerInput(input);
+        if (pi == null || !UKismetSystemLibrary.IsValid(pi)) return null;
+        var inst = pi.ActionInstanceData;
+        if (inst == null) return null;
+        foreach (var kv in inst)
+        {
+            var act = kv.Key;
+            if (act == null) continue;
+            if (UKismetSystemLibrary.GetObjectName(act) == name) return act;
+        }
+        return null;
+    }
+
+    bool FindMeleeAbility()
+    {
+        bool found = false;
+        int best = 0;
+        FGameplayAbilitySpecHandle bestHandle = new FGameplayAbilitySpecHandle();
+        string bestName = "";
+        if (subject != null && UKismetSystemLibrary.IsValid(subject))
+        {
+            var asc = subject.AbilitySystemComponent;
+            if (asc != null)
+            {
+                var specs = asc.ActivatableAbilities.Items;
+                if (specs != null)
+                {
+                    foreach (var spec in specs)
+                    {
+                        if (spec.Ability == null) continue;
+                        string name = UKismetSystemLibrary.GetObjectName(spec.Ability);
+                        string blob = name.ToLowerInvariant();
+                        var tags = spec.DynamicAbilityTags.GameplayTags;
+                        if (tags != null)
+                        {
+                            foreach (var tag in tags)
+                            {
+                                blob += " " + tag.TagName.ToString().ToLowerInvariant();
+                            }
+                        }
+                        int score = 0;
+                        if (blob.Contains("melee")) score += 10;
+                        if (blob.Contains("attack")) score += 5;
+                        if (blob.Contains("primary")) score += 3;
+                        if (blob.Contains("ranged") || blob.Contains("throw") || blob.Contains("dodge") || blob.Contains("artifact") || blob.Contains("potion") || blob.Contains("jump") || blob.Contains("teleport") || blob.Contains("emote") || blob.Contains("ui")) score -= 20;
+                        if (spec.InputID > 0) score += 2;
+                        if (score > best)
+                        {
+                            best = score;
+                            bestHandle = spec.Handle;
+                            bestName = name;
+                            found = true;
+                        }
+                    }
+                }
+            }
+        }
+        string marker = "RGM042_" + sessionKey + "_" + Num(roundNo) + "_s" + Num(found ? best : 0) + "_" + (found ? Tok(bestName, 30) : "none") + ".png";
+        WriteFile(marker);
+        if (!found) return false;
+        meleeHandle = bestHandle;
+        meleeAbilityName = bestName;
+        meleeScore = best;
+        return true;
+    }
+
+    string PrepareAction()
+    {
+        var pc = World.PlayerController(this);
+        if (pc == null || subject == null || World.Player(this) != subject) return "no-pc";
+        var asc = subject.AbilitySystemComponent;
+        if (asc == null) return "no-asc";
+        FGameplayAttribute attr;
+        if (!USWCoreGASUtil.TryGetAttributeSlow(asc, "MeleeDamageMultiplier", out attr)) return "attr-missing";
+        bool found = false;
+        float mul = asc.GetGameplayAttributeValue(attr, out found);
+        if (!found) return "attr-notfound";
+        if (roundNo == 1 && !allowMultiRun && !heroBuffApplied && !(mul > 0f && mul <= 1.05f)) return "attr-range";
+        input = USubsystemBlueprintLibrary.GetLocalPlayerSubSystemFromPlayerController(pc, Unreal.ClassOf<UEnhancedInputLocalPlayerSubsystem>()) as UEnhancedInputLocalPlayerSubsystem;
+        if (input == null) return "no-input";
+        melee = FindInputAction("IA_KBM_PrimaryAction");
+        if (melee == null && roundNo == 1 && !allowMultiRun) return "no-action";
+        if (roundNo == 1 && !allowMultiRun)
+        {
+            if (UBlueprintPathsLibrary.FileExists(UKismetSystemLibrary.GetProjectSavedDirectory() + "Logs/RG042_single_used.png")) return "marker-used";
+            if (!WriteFile("RG042_single_used.png")) return "marker-write";
+        }
+        return "";
+    }
+
+    string ActToken(string s)
+    {
+        string text = "";
+        int length = UKismetStringLibrary.Len(s);
+        for (int i = 0; i < length && i < 40; i++)
+        {
+            int c = UKismetStringLibrary.GetCharacterAsNumber(s, i);
+            if ((c >= 65 && c <= 90) || (c >= 97 && c <= 122) || (c >= 48 && c <= 57) || c == 45) text += UKismetStringLibrary.GetSubstring(s, i, 1);
+            else if (c == 95) text += "~";
+            else text += "!";
+        }
+        if (length > 40) text += "=";
+        return text == "" ? "unknown" : text;
+    }
+
+    string Tok(string s, int limit)
+    {
+        if (s == null) return "null";
+        string text = "";
+        int length = UKismetStringLibrary.Len(s);
+        for (int i = 0; i < length && i < limit; i++)
+        {
+            int c = UKismetStringLibrary.GetCharacterAsNumber(s, i);
+            if ((c >= 65 && c <= 90) || (c >= 97 && c <= 122) || (c >= 48 && c <= 57) || c == 45) text += UKismetStringLibrary.GetSubstring(s, i, 1);
+            else if (c == 95) text += "~";
+            else text += "!";
+        }
+        if (length > limit) text += "=";
+        return text == "" ? "unknown" : text;
+    }
+
+    void WriteAbilityList()
+    {
+        if (sessionKey == "" || subject == null || !UKismetSystemLibrary.IsValid(subject)) return;
+        var asc = subject.AbilitySystemComponent;
+        if (asc == null) { WriteFile("RGK042_" + sessionKey + "_" + Num(roundNo) + "_n0_p0_noasc.png"); return; }
+        var specs = asc.ActivatableAbilities.Items;
+        int total = specs == null ? 0 : specs.Count;
+        string prefix = "RGK042_" + sessionKey + "_" + Num(roundNo) + "_n" + Num(total) + "_p";
+        string items = "";
+        int n = 0;
+        int part = 0;
+        if (specs != null)
+        {
+            foreach (var spec in specs)
+            {
+                string nm = spec.Ability == null ? "null" : UKismetSystemLibrary.GetObjectName(spec.Ability);
+                string tag = "x";
+                var tags = spec.DynamicAbilityTags.GameplayTags;
+                if (tags != null && tags.Count > 0) tag = Tok(tags[0].TagName.ToString(), 16);
+                items += "_" + Tok(nm, 26) + "+" + Num(spec.Level) + "+" + Num(spec.InputID) + "+" + Num(spec.ActiveCount) + "+" + tag;
+                n++;
+                if (n == 2)
+                {
+                    if (!WriteFile(prefix + Num(part) + items + ".png")) return;
+                    part++;
+                    items = "";
+                    n = 0;
+                }
+            }
+        }
+        if (n > 0 || total == 0) WriteFile(prefix + Num(part) + items + ".png");
+    }
+
+    void WriteActionList()
+    {
+        if (sessionKey == "" || input == null || !UKismetSystemLibrary.IsValid(input)) return;
+        var pi = UEnhancedInputLocalPlayerSubsystemScriptMixinLibrary.GetPlayerInput(input);
+        if (pi == null || !UKismetSystemLibrary.IsValid(pi)) return;
+        var inst = pi.ActionInstanceData;
+        if (inst == null) return;
+        int total = inst.Count;
+        string prefix = "RGL042_" + sessionKey + "_" + Num(roundNo) + "_n" + Num(total) + "_p";
+        string items = "";
+        int n = 0;
+        int part = 0;
+        foreach (var kv in inst)
+        {
+            var act = kv.Key;
+            string nm = act == null ? "null" : UKismetSystemLibrary.GetObjectName(act);
+            int kc = -1;
+            if (act != null)
+            {
+                var ks = UEnhancedInputLocalPlayerSubsystemScriptMixinLibrary.QueryKeysMappedToAction(input, act);
+                if (ks != null) kc = ks.Count;
+            }
+            items += "_" + ActToken(nm) + "+" + DNum(kc);
+            n++;
+            if (n == 3)
+            {
+                if (!WriteFile(prefix + Num(part) + items + ".png")) return;
+                part++;
+                items = "";
+                n = 0;
+            }
+        }
+        if (n > 0 || total == 0) WriteFile(prefix + Num(part) + items + ".png");
+    }
+
+    void DiagPre()
+    {
+        diagKeys = -1; diagCtx = -1; diagInst = -1; diagHasInst = -1; diagTrig0 = -1;
+        diagTrigMask = 0; diagValAny = 0; diagInjAny = 0; diagMontageAny = 0; diagTicks = 0; diagDone = false;
+        diagPcValAny = 0; diagHeroEic = -1; diagPcEic = -1; diagHeroInput = -1; diagPcInput = -1;
+        diagActType = -1; diagMappings = -1; diagCtxData = -1;
+        if (input != null && UKismetSystemLibrary.IsValid(input) && melee != null && UKismetSystemLibrary.IsValid(melee))
+        {
+            var keys = UEnhancedInputLocalPlayerSubsystemScriptMixinLibrary.QueryKeysMappedToAction(input, melee);
+            if (keys != null) diagKeys = keys.Count;
+            diagActType = (int)melee.ValueType;
+            var pi = UEnhancedInputLocalPlayerSubsystemScriptMixinLibrary.GetPlayerInput(input);
+            if (pi != null && UKismetSystemLibrary.IsValid(pi))
+            {
+                var ctx = pi.AppliedInputContexts;
+                if (ctx != null) diagCtx = ctx.Count;
+                var maps = pi.EnhancedActionMappings;
+                if (maps != null) diagMappings = maps.Count;
+                var ctxData = pi.AppliedInputContextData;
+                if (ctxData != null) diagCtxData = ctxData.Count;
+                var inst = pi.ActionInstanceData;
+                if (inst != null)
+                {
+                    diagInst = inst.Count;
+                    FInputActionInstance ai;
+                    if (inst.TryGetValue(melee, out ai)) { diagHasInst = 1; diagTrig0 = (int)ai.TriggerEvent; }
+                    else diagHasInst = 0;
+                }
+            }
+        }
+        WriteActionList();
+        WriteAbilityList();
+        FindMeleeAbility();
+        diagAnimAny = 0; diagYawSeen = false; diagYaw0 = 0; diagCtrlYaw0 = -999.0; diagCtrlSeen = false; diagYawMaxDelta = 0;
+        if (subject != null && UKismetSystemLibrary.IsValid(subject))
+        {
+            diagYaw0 = subject.K2_GetActorRotation().Yaw;
+            diagYawSeen = true;
+            diagHeroInput = subject.InputComponent != null ? 1 : 0;
+            diagHeroEic = subject.GetComponentByClass(Unreal.ClassOf<UEnhancedInputComponent>()) != null ? 1 : 0;
+        }
+        var pctrl = World.PlayerController(this);
+        if (pctrl != null)
+        {
+            diagCtrlYaw0 = pctrl.GetControlRotation().Yaw;
+            diagCtrlSeen = true;
+            diagPcInput = pctrl.InputComponent != null ? 1 : 0;
+            diagPcEic = pctrl.GetComponentByClass(Unreal.ClassOf<UEnhancedInputComponent>()) != null ? 1 : 0;
+        }
+        diagUntil = World.RealTime(this) + 1.0;
+    }
+
+    void DiagTick()
+    {
+        if (diagDone || diagUntil < 0) return;
+        if (World.RealTime(this) > diagUntil) { diagDone = true; return; }
+        diagTicks++;
+        if (input == null || melee == null || !UKismetSystemLibrary.IsValid(input) || !UKismetSystemLibrary.IsValid(melee)) return;
+        var pi = UEnhancedInputLocalPlayerSubsystemScriptMixinLibrary.GetPlayerInput(input);
+        if (pi != null && UKismetSystemLibrary.IsValid(pi))
+        {
+            var inst = pi.ActionInstanceData;
+            FInputActionInstance ai;
+            if (inst != null && inst.TryGetValue(melee, out ai)) diagTrigMask |= (int)ai.TriggerEvent;
+            var last = pi.LastInjectedActions;
+            if (last != null && last.Contains(melee)) diagInjAny = 1;
+        }
+        var pcDiag = World.PlayerController(this);
+        if (pcDiag != null && UKismetSystemLibrary.IsValid(pcDiag))
+        {
+            var vp = UEnhancedInputLibrary.GetBoundActionValue(pcDiag, melee);
+            if (UEnhancedInputLibrary.Conv_InputActionValueToBool(vp)) diagPcValAny = 1;
+        }
+        if (subject != null && UKismetSystemLibrary.IsValid(subject))
+        {
+            var v = UEnhancedInputLibrary.GetBoundActionValue(subject, melee);
+            if (UEnhancedInputLibrary.Conv_InputActionValueToBool(v)) diagValAny = 1;
+            if (subject.GetCurrentMontage() != null) diagMontageAny = 1;
+            var anim = subject.GetAnimInstance();
+            if (anim != null && UKismetSystemLibrary.IsValid(anim) && anim.IsAnyMontagePlaying()) diagAnimAny = 1;
+            if (diagYawSeen)
+            {
+                double d = subject.K2_GetActorRotation().Yaw - diagYaw0;
+                while (d > 180.0) d -= 360.0;
+                while (d < -180.0) d += 360.0;
+                if (d < 0) d = -d;
+                if (d > diagYawMaxDelta) diagYawMaxDelta = d;
+            }
+        }
+    }
+
+    string DNum(int v) { return v < 0 ? "x" : Num(v); }
+
+    string DiagMarker()
+    {
+        string name = "RGI042_" + sessionKey + "_" + Num(roundNo);
+        name += "_" + DNum(diagKeys) + "_" + DNum(diagCtx) + "_" + DNum(diagInst) + "_" + DNum(diagHasInst) + "_" + DNum(diagTrig0);
+        name += "_" + Num(diagTrigMask) + "_" + Num(diagValAny) + "_" + Num(diagInjAny) + "_" + Num(diagMontageAny) + "_" + Num(diagTicks);
+        name += "_" + Num(diagAnimAny) + "_" + (diagYawSeen ? Num((int)diagYaw0) : "x") + "_" + (diagCtrlSeen ? Num((int)diagCtrlYaw0) : "x");
+        name += "_" + (diagYawSeen ? Num((int)diagYawMaxDelta) : "x");
+        name += "_" + Num(diagPcValAny) + "_" + DNum(diagHeroEic) + "_" + DNum(diagPcEic) + "_" + DNum(diagHeroInput) + "_" + DNum(diagPcInput);
+        name += "_" + DNum(diagActType) + "_" + DNum(diagMappings) + "_" + DNum(diagCtxData);
+        return name + ".png";
+    }
+
+    void StrikeTick(double now)
+    {
+        if (!teardownIssued && bossKillConfirmed && state == Observing)
+        {
+            if (waveIndex < wavesInRoom)
+            {
+                waveKillsTotal++;
+                CleanupTrackedTarget();
+                waveIndex++;
+                bossKillConfirmed = false;
+                bossDeathSource = "none";
+                teardownIssued = false;
+                bossZeroFrames = 0;
+                sent = false;
+                activationAttempted = false;
+                lowerFrames = 0;
+                sawHealthy = false;
+                bCount = 0;
+                bFirst = -1f;
+                bLow = -1f;
+                bLast = -1f;
+                lastEnemyHealth = -1f;
+                Say("第 " + Num(waveIndex - 1) + " 波肃清 → 正在刷新第 " + Num(waveIndex) + "/" + Num(wavesInRoom) + " 波敌人！", 6f);
+                BeginWaveSpawn(now);
+                return;
+            }
+            if (hitMin < 0f || 0f < hitMin) hitMin = 0f;
+            actionResult = "killed";
+            FinishObservation("boss-killed");
+            return;
+        }
+        if (sent)
+        {
+            if (lastEnemyHealth > 0f && lastEnemyHealth < beforeStrike - 0.05f)
+            {
+                lowerFrames++;
+                if (hitMin < 0f || lastEnemyHealth < hitMin) hitMin = lastEnemyHealth;
+                actionResult = "lower";
+                if (!heroInRiftMap && lowerFrames >= 2) FinishObservation("boss-drop");
+            }
+            return;
+        }
+        if (activationAttempted) return;
+        if (now - spawnedAt < 0.25 || now - spawnedAt > 1.0 || state != Observing) return;
+        if (heroInRiftMap) return; // Inside Rift, player fights freely without forced auto-swing
+        if (targetText != "YES" || hostileText != "YES" || !(lastEnemyHealth >= 950f && lastHeroHealth >= 75f)) return;
+        if (bCount < 2 || bLow < bFirst - 0.05f || (!allowMultiRun && !UKismetSystemLibrary.IsValid(melee)) || !UKismetSystemLibrary.IsValid(input)) return;
+        if (enemy == null || !UKismetSystemLibrary.IsValid(enemy)) return;
+        var a = subject.K2_GetActorLocation();
+        var b = enemy.K2_GetActorLocation();
+        var f = subject.GetActorForwardVector();
+        double dx = b.X - a.X;
+        double dy = b.Y - a.Y;
+        if (dx * dx + dy * dy > 250.0 * 250.0 || dx * f.X + dy * f.Y < 30.0 || b.Z - a.Z > 110.0 || a.Z - b.Z > 110.0) return;
+        activationAttempted = true;
+        beforeStrike = lastEnemyHealth;
+        DiagPre();
+
+        if (meleeAbilityName == "" || meleeScore <= 0)
+        {
+            actionResult = "activate-no-candidate";
+            WriteFile("RGN042_" + sessionKey + "_" + Num(roundNo) + "_0_none.png");
+            return;
+        }
+        var asc = subject.AbilitySystemComponent;
+        if (asc == null)
+        {
+            actionResult = "activate-no-asc";
+            WriteFile("RGN042_" + sessionKey + "_" + Num(roundNo) + "_0_noasc.png");
+            return;
+        }
+        bool activated = asc.TryActivateAbility(meleeHandle, false);
+        WriteFile("RGN042_" + sessionKey + "_" + Num(roundNo) + "_" + (activated ? "1" : "0") + "_" + Tok(meleeAbilityName, 30) + ".png");
+        if (!activated)
+        {
+            actionResult = "activate-failed";
+            return;
+        }
+        sent = true;
+        actionResult = "activated";
+    }
+
+    void BeginRequest(double now)
+    {
+        checkpointStage = "enter";
+        TeleportHeroToRoom(subject, roundNo);
+        // 0.4.2 Roguelike multi-wave pacing: Normal rooms = 2 waves (Left) / 3 waves (Right risk); Boss rooms = 1 epic Boss wave
+        if (!heroInRiftMap || IsBossRoom(roundNo)) wavesInRoom = 1;
+        else wavesInRoom = (chosenDoor == 1 && doorRightRisk) ? 3 : 2;
+        waveIndex = 1;
+        BeginWaveSpawn(now);
+    }
+
+    void BeginWaveSpawn(double now)
+    {
+        var spawn = USubsystemBlueprintLibrary.GetWorldSubsystem(this, Unreal.ClassOf<UActorSpawnSubsystem>()) as UActorSpawnSubsystem;
+        if (spawn == null)
+        {
+            FailRound("spawn-subsystem-null");
+            return;
+        }
+        var player = World.Player(this);
+        if (player == null || player != subject)
+        {
+            FailRound("player-changed");
+            return;
+        }
+
+        activeTickets.Clear();
+        activeEnemies.Clear();
+        deadEnemies.Clear();
+        healthySeenEnemies.Clear();
+        enemyTagMap.Clear();
+        activeWaveSlotIndices.Clear();
+        waveSeedCounter++;
+        expectedWaveSpawnCount = 0;
+        waveSpawnedCount = 0;
+        waveFailedCount = 0;
+        waveKilledCount = 0;
+        bossFallbackUsed = false;
+
+        var mobTags = BuildWaveMobTags(roundNo);
+        expectedWaveSpawnCount = mobTags.Count;
+        selectedTag = mobTags.Count > 0 ? mobTags[0] : "SW.Mob.Zombie";
+        selectedLabel = IsBossRoom(roundNo) ? ("BOSS / " + selectedTag) : ("MOBS x" + Num(mobTags.Count) + " / " + selectedTag);
+
+        state = SpawnRequest;
+        stateText = "SPAWNING - W" + Num(waveIndex) + "/" + Num(wavesInRoom) + " (" + Num(expectedWaveSpawnCount) + " foes across 12 room anchors)";
+        observeDeadline = now + SpawnTimeoutSeconds;
+        UpdateHud();
+
+        for (int i = 0; i < mobTags.Count; i++)
+        {
+            string tagStr = mobTags[i];
+            var tk = UGameplayStatics.SpawnObject(Unreal.ClassOf<RiftBossTicket>(), this) as RiftBossTicket;
+            if (tk == null)
+            {
+                FailRound("ticket-null");
+                return;
+            }
+            FGameplayTag tag = GameUI.Tag(tagStr);
+            tk.Bind(this, tag, tagStr, i);
+            activeTickets.Add(tk);
+            if (i == 0) ticket = tk;
+
+            var at = FindSafeEnemySpawnLocation(i, mobTags.Count, player, tagStr);
+            var transform = UKismetMathLibrary.MakeTransform(at, new FRotator { Pitch = 0, Yaw = 180, Roll = 0 }, new FVector { X = 1f, Y = 1f, Z = 1f });
+            spawn.RequestSpawnActorBP(tag, transform, EActorSpawnPriority.EPriority_Normal, this, null,
+                ESpawnActorCollisionHandlingMethod.AlwaysSpawn, tk, null);
+        }
+        Say(IsBossRoom(roundNo) ? ("首领现身：" + selectedTag) : ("第 " + Num(roundNo) + " 关 · 第 " + Num(waveIndex) + "/" + Num(wavesInRoom) + " 波敌人已刷出（共 " + Num(mobTags.Count) + " 只）"), 6f);
+    }
+
+    public void HandleConstructed(RiftBossTicket sender, AActor actor)
+    {
+        if (stopped || sender == null || !activeTickets.Contains(sender) || actor == null || sender.ConstructSeen) return;
+        sender.ConstructSeen = true;
+        sender.ConstructedActor = actor;
+        USWGameplayUtil.DeprecatedActorSetup(actor, sender.SpawnTag);
+        sender.SetupComplete = true;
+    }
+
+    public void HandleSpawned(RiftBossTicket sender, AActor actor)
+    {
+        if (stopped || sender == null || !activeTickets.Contains(sender) || actor == null || sender.Ready) return;
+        sender.ResolvedActor = actor;
+        sender.Ready = true;
+        if (state != SpawnRequest && state != Observing)
+        {
+            int late = DestroyTracked(actor);
+            issuedCount += late;
+            saved += "\nLate spawn cleanup attempted=" + Num(late);
+            UpdateHud();
+            return;
+        }
+        waveSpawnedCount++;
+        if (!activeEnemies.Contains(actor)) activeEnemies.Add(actor);
+        enemyTagMap[actor] = sender.TagString;
+        if (enemy == null || !UKismetSystemLibrary.IsValid(enemy)) enemy = actor;
+
+        // 0.4.2: Play authentic MCD2 native mob-spawn VFX & audio on every Rift enemy spawn!
+        if (heroInRiftMap)
+        {
+            PlayNativeMobSpawnFx(actor, actor.K2_GetActorLocation(), IsBossRoom(roundNo));
+        }
+
+        // Calibrate Normal Mob (120 HP) vs R4 Boss (1000 HP) vs R8 Final Boss (1200 HP) scaled by Sector.
+        // CRITICAL: Set ATR_Health.HealthMax FIRST before Health, otherwise UE GAS clamps Health to native HealthMax (8/12/20)!
+        if (heroInRiftMap)
+        {
+            var foeChar = actor as ABaseCharacter;
+            if (foeChar != null && foeChar.AbilitySystemComponent != null)
+            {
+                int slot = RoomSlotInSector(roundNo);
+                float baseHp = slot == 8 ? 1200f : (slot == 4 ? 1000f : 120f);
+                float scaledHp = baseHp * (sectorHpScalePct / 100f);
+                FGameplayAttribute foeMaxHpAttr;
+                if (USWCoreGASUtil.TryGetAttributeSlow(foeChar.AbilitySystemComponent, "HealthMax", out foeMaxHpAttr))
+                {
+                    USWCoreGASUtil.SetNumericAttributeBase(foeChar.AbilitySystemComponent, foeMaxHpAttr, scaledHp);
+                }
+                FGameplayAttribute foeHpAttr;
+                if (USWCoreGASUtil.TryGetAttributeSlow(foeChar.AbilitySystemComponent, "Health", out foeHpAttr))
+                {
+                    USWCoreGASUtil.SetNumericAttributeBase(foeChar.AbilitySystemComponent, foeHpAttr, scaledHp);
+                }
+            }
+        }
+
+        if (state == SpawnRequest)
+        {
+            state = Observing;
+            stateText = heroInRiftMap ? ("COMBAT - clear all " + Num(expectedWaveSpawnCount) + " foes") : "OBSERVING - waiting for real behavior";
+            spawnedAt = World.RealTime(this);
+            observeDeadline = spawnedAt + (heroInRiftMap ? RiftCombatSeconds : ObserveForSeconds);
+            enemyText = UKismetSystemLibrary.GetObjectName(enemy);
+            nextPoll = spawnedAt + PollSeconds;
+            resultText = "no damage inference";
+            if (pendingStop != "")
+            {
+                FinishObservation(pendingStop);
+                return;
+            }
+            if (GateIssue() != "" || World.Player(this) != subject)
+            {
+                FinishObservation("context-change");
+                return;
+            }
+            Sample(0.0);
+        }
+        UpdateHud();
+    }
+
+    public void HandleFailed(RiftBossTicket sender)
+    {
+        if (stopped || sender == null || !activeTickets.Contains(sender) || sender.Failed) return;
+        sender.Failed = true;
+        waveFailedCount++;
+
+        // Safe fallback if R8 SupremeEvoker fails to spawn: retry with proven Witch.Type3 so run never soft-locks
+        if (heroInRiftMap && IsBossRoom(roundNo) && sender.TagString == "SW.Mob.SupremeEvoker" && !bossFallbackUsed)
+        {
+            bossFallbackUsed = true;
+            var spawn = USubsystemBlueprintLibrary.GetWorldSubsystem(this, Unreal.ClassOf<UActorSpawnSubsystem>()) as UActorSpawnSubsystem;
+            var player = World.Player(this);
+            if (spawn != null && player != null)
+            {
+                var fb = UGameplayStatics.SpawnObject(Unreal.ClassOf<RiftBossTicket>(), this) as RiftBossTicket;
+                if (fb != null)
+                {
+                    FGameplayTag tag = GameUI.Tag("SW.Mob.Witch.Type3");
+                    fb.Bind(this, tag, "SW.Mob.Witch.Type3", 0);
+                    activeTickets.Add(fb);
+                    ticket = fb;
+                    expectedWaveSpawnCount++;
+                    selectedTag = "SW.Mob.Witch.Type3";
+                    var at = FindSafeEnemySpawnLocation(0, 1, player);
+                    var tf = UKismetMathLibrary.MakeTransform(at, new FRotator { Pitch = 0, Yaw = 180, Roll = 0 }, new FVector { X = 1f, Y = 1f, Z = 1f });
+                    spawn.RequestSpawnActorBP(tag, tf, EActorSpawnPriority.EPriority_Normal, this, null, ESpawnActorCollisionHandlingMethod.AlwaysSpawn, fb, null);
+                    return;
+                }
+            }
+        }
+
+        if (state == SpawnRequest && waveSpawnedCount == 0 && waveFailedCount >= expectedWaveSpawnCount)
+        {
+            FailRound("native-spawn-failed");
+        }
+    }
+
+    void RequestStop()
+    {
+        CloseActiveMenu();
+        loadoutMenuPending = false;
+        if (state == Completed || state == Halted)
+        {
+            Say("裂隙会话已停止", 4f);
+            return;
+        }
+        manualStopRequested = true;
+        autoEnabled = false;
+        if (state == Detecting || state == LoadoutWait || state == RewardWait)
+        {
+            FinishSession("manual-stop", false);
+            return;
+        }
+        if (state == PreflightState)
+        {
+            FailRound("manual-stop");
+            return;
+        }
+        if (state == SpawnRequest)
+        {
+            pendingStop = "manual-stop";
+            Say("正在等待生成回调后停止…", 6f);
+            return;
+        }
+        if (state == Observing)
+        {
+            FinishObservation("manual-stop");
+            return;
+        }
+        if (state == Auditing)
+        {
+            autoEnabled = false;
+            return;
+        }
+        if (state == Quarantine) FinishSession("manual-stop", false);
+    }
+
+    void RequestRestart(bool openLoadoutUiFirst)
+    {
+        if (state != Completed && state != Halted && state != Detecting && state != LoadoutWait)
+        {
+            Say("无限裂隙正在运行中，如需重开请先点退出并回主世界", 5f);
+            return;
+        }
+        if (auditPending || activeTickets.Count > 0 || ticket != null || lastAudit == "valid" || UKismetSystemLibrary.IsValid(enemy) || UKismetSystemLibrary.IsValid(tracked))
+        {
+            Say("上一轮清理复查尚未完成，请稍候 1 秒再试", 6f);
+            UpdateHud();
+            return;
+        }
+        CloseActiveMenu();
+        sessionKey = NewKey();
+        if (currentOpening != "") previousOpening = currentOpening;
+        currentOpening = "";
+        runNumber++;
+        allowMultiRun = true;
+        roundNo = 0;
+        completedRounds = 0;
+        normalKills = 0;
+        bossKills = 0;
+        clearedRooms = 0;
+        virtualScore = 0;
+        totemCount = 1;
+        totemGraceUntil = -1;
+        shards = 0;
+        weaponImproveStacks = 0;
+        powerBonusPct = 0;
+        rerollUsedThisRoom = false;
+        sealedBossCount = 0;
+        sealedGroups = 0;
+        chosenDoor = 0;
+        belowOffered = false;
+        siftOffered = false;
+        cardsPickedTotal = 0;
+        waveKillsTotal = 0;
+        checkpointStage = "start";
+        sessionInitialHp = -1f;
+        autoEnabled = true;
+        manualStopRequested = false;
+        detectSince = -1;
+        detectNextPoll = 0;
+        detectGood = 0;
+        selectedTag = "";
+        selectedLabel = "";
+        lastAudit = "NA";
+        endReason = "none";
+        subject = null;
+        enemy = null;
+        tracked = null;
+        loadoutMenuPending = openLoadoutUiFirst;
+        ResetStats();
+        ResetRoundFields();
+        state = Detecting;
+        stateText = openLoadoutUiFirst
+            ? "ARMED - close Mods menu to open interactive Loadout UI"
+            : "ARMED - close Mods menu to enter Endless Rift";
+        Say(openLoadoutUiFirst
+            ? "已预约开启裂隙选装界面！关闭菜单后自动弹出可点击选装 UI"
+            : "已预约直接进入无限裂隙！关闭菜单后 1 秒传送进图", 8f);
+        UpdateHud();
+    }
+
+    public void OnButtonPressed(string id)
+    {
+        if (stopped) return;
+        if (id == "BossStop" || id == "ExitRift") { RequestStop(); return; }
+        if (id == "BossRestart" || id == "EnterRift") { startMode = "hero"; selectedPreset = "copy"; RequestRestart(true); return; }
+        if (id == "DirectEnterRift") { startMode = "hero"; selectedPreset = "copy"; RequestRestart(false); return; }
+        if (id == "OpenRewardMenu") { if (heroInRiftMap && (state == RewardWait || cardOfferOpen)) OpenRewardMenuUi(); else Say("当前不在过关奖励阶段", 4f); return; }
+        if (id == "ToggleEndlessMode") { endlessMode = !endlessMode; Say("无尽模式：" + (endlessMode ? "已开启（最高32关/4区段）" : "标准8关模式"), 5f); UpdateHud(); return; }
+        if (id == "ChooseDoorLeft") { chosenDoor = 0; Say("下一关路线：左门 (" + doorLeftBiome + ")", 4f); UpdateHud(); return; }
+        if (id == "ChooseDoorRight") { chosenDoor = 1; Say("下一关路线：右门 (" + doorRightBiome + ")", 4f); UpdateHud(); return; }
+        if (id == "PickCard1") { ClaimCard(1); return; }
+        if (id == "PickCard2") { ClaimCard(2); return; }
+        if (id == "PickCard3") { ClaimCard(3); return; }
+        if (id == "SkipCards") { ClaimCard(0); return; }
+        if (id == "NextRoom") { ProceedFromRewardMenu(chosenDoor); return; }
+        if (id == "ExchangeSigils60")
+        {
+            if (sigils < 60) { Say("兑换需要 60 印记（当前 " + Num(sigils) + "）", 4f); return; }
+            sigils -= 60;
+            exchangedItems++;
+            powerBonusPct += 15;
+            ApplyRiftCombatBuffs();
+            SaveRiftProfile();
+            WriteFile("RGX042_" + sessionKey + "_" + Num(runNumber) + "_melee_" + Num(sigils) + "_" + Num(exchangedItems) + ".png");
+            WriteLedgerMarker();
+            Say("60 印记兑换成功！已永久记录并获得 +15% 裂隙战力加成！", 6f);
+            UpdateHud();
+            return;
+        }
+        if (id == "PresetVanguard") { startMode = "expedition"; selectedPreset = "vanguard"; ApplyRiftCombatBuffs(); Say("已装备【破阵者】（近战3.5x）", 5f); UpdateHud(); return; }
+        if (id == "PresetRanger") { startMode = "expedition"; selectedPreset = "ranger"; ApplyRiftCombatBuffs(); Say("已装备【巡林客】（远程3.5x/近战2.5x）", 5f); UpdateHud(); return; }
+        if (id == "PresetStorm") { startMode = "expedition"; selectedPreset = "storm"; ApplyRiftCombatBuffs(); Say("已装备【引雷师】（全伤3.0x）", 5f); UpdateHud(); return; }
+        if (id == "PresetKeeper") { startMode = "expedition"; selectedPreset = "keeper"; ApplyRiftCombatBuffs(); Say("已装备【兽群守望者】（近战3.0x）", 5f); UpdateHud(); return; }
+        if (id == "MerchantBandage")
+        {
+            if (shards < 1 || (sessionInitialHp > 0f && lastHeroHealth >= sessionInitialHp - 0.5f)) { Say("包扎不可用（满血或碎片不足1）", 4f); return; }
+            shards -= 1; merchantUses++;
+            HealHeroPct(bossKills > 0 ? 0.30f : 0.20f, false);
+            WriteLedgerMarker(); Say("商人包扎生效！已回复生命（剩余碎片=" + Num(shards) + "）", 5f); UpdateHud(); return;
+        }
+        if (id == "MerchantRetune")
+        {
+            if (shards < 2) { Say("词条重整需要 2 碎片", 4f); return; }
+            shards -= 2; merchantUses++; powerBonusPct += 5; ApplyRiftCombatBuffs(); WriteLedgerMarker(); Say("词条重整生效 +5%", 5f); UpdateHud(); return;
+        }
+        if (id == "MerchantImprove")
+        {
+            if (shards < 3 || weaponImproveStacks >= 2) { Say("武器强化不可用（碎片不足3或已达上限2次）", 4f); return; }
+            shards -= 3; weaponImproveStacks++; powerBonusPct += 10; merchantUses++;
+            var hImp = World.Player(this) as ABaseCharacter;
+            var armImp = EnsureArmory();
+            if (armImp != null) armImp.ImproveRiftWeapon(hImp, 100f + weaponImproveStacks * 25f);
+            ApplyRiftCombatBuffs(); WriteLedgerMarker(); Say("独立裂隙武器强化 +10% 生效！（" + Num(weaponImproveStacks) + "/2，不影响主世界原装）", 5f); UpdateHud(); return;
+        }
+        if (id == "MerchantPetWolf")
+        {
+            var armW = EnsureArmory();
+            if (shards < 2 || armW == null || !armW.SessionActive) { Say("召唤战狼护符需要 2 碎片（当前 " + Num(shards) + "）", 4f); return; }
+            shards -= 2; merchantUses++;
+            var hPet = World.Player(this) as ABaseCharacter;
+            armW.SwapRiftItem(this, hPet, "SW.ItemSlot.Equipment.Talisman.Slot1", "SW.Item.Talisman.Wolf");
+            WriteLedgerMarker(); Say("已在独立装备库装备【战狼宠物护符】（退图自动清理，不影响主世界）", 5f); UpdateHud(); return;
+        }
+        if (id == "MerchantPetGolem")
+        {
+            var armG = EnsureArmory();
+            if (shards < 2 || armG == null || !armG.SessionActive) { Say("召唤铁傀儡护符需要 2 碎片（当前 " + Num(shards) + "）", 4f); return; }
+            shards -= 2; merchantUses++;
+            var hPet = World.Player(this) as ABaseCharacter;
+            armG.SwapRiftItem(this, hPet, "SW.ItemSlot.Equipment.Talisman.Slot2", "SW.Item.Talisman.IronGolem");
+            WriteLedgerMarker(); Say("已在独立装备库装备【铁傀儡宠物护符】（退图自动清理，不影响主世界）", 5f); UpdateHud(); return;
+        }
+        if (id == "RerollCards")
+        {
+            if (!cardOfferOpen || cardClaimedThisRoom || shards < 3 || rerollUsedThisRoom) { Say("重抽不可用（碎片不足3或本关已重抽）", 4f); return; }
+            shards -= 3; rerollUsedThisRoom = true; merchantUses++;
+            if (cardIsBossOffer) { cardChoice0 = "ChainSparkB"; cardChoice1 = "CounterBreakB"; cardChoice2 = "BossAttack10B"; }
+            else { cardChoice0 = "GearSwapB"; cardChoice1 = "SynergyGuardB"; cardChoice2 = "AttackBoost5B"; }
+            WriteLedgerMarker(); Say("三选一强化卡已重抽！", 5f); UpdateHud(); return;
+        }
+        if (id == "RefillTotem")
+        {
+            if (totemCount >= 1 || bossKills <= 0) { Say("补回图腾需击败首领且图腾空缺", 4f); return; }
+            totemCount = 1; WriteLedgerMarker(); Say("已免费补回保命图腾（1/1）", 5f); UpdateHud(); return;
+        }
+        Say("unknown button ignored: " + id, 5f);
+    }
+
+    public void OnDisabled()
+    {
+        CloseActiveMenu();
+        if (state == Observing) FinishObservation("disabled");
+        else if (state == Detecting || state == PreflightState || state == SpawnRequest || state == Auditing || state == Quarantine || state == LoadoutWait || state == RewardWait)
+        {
+            autoEnabled = false;
+            state = Halted;
+            endReason = "disabled";
+            ExportMarker("halt");
+        }
+        StopDeathListener();
+        CleanupTrackedTarget();
+        UnloadRiftMapAndReturn();
+        EndNativeRiftCue();
+        enemy = null;
+        tracked = null;
+        pendingStop = "";
+        stopped = true;
+        HideHud();
+    }
+
+    public override void ReceiveTick(float deltaSeconds)
+    {
+        if (stopped) return;
+        double now = World.RealTime(this);
+        TickTransitionAndReturn(now);
+        TickArenaContainment(now);
+        TickEnemyAiMovement(now);
+        SampleAuditGap(now);
+        TickAudit(now);
+        if (state == Detecting)
+        {
+            TickDetecting(now);
+            return;
+        }
+        if (state == LoadoutWait || state == RewardWait)
+        {
+            return;
+        }
+        if (state == PreflightState)
+        {
+            Preflight(now);
+            return;
+        }
+        if (state == SpawnRequest)
+        {
+            if (pendingStop == "" && (GateIssue() != "" || World.Player(this) != subject)) pendingStop = "context-change";
+            if (waveSpawnedCount == 0 && waveFailedCount >= expectedWaveSpawnCount && expectedWaveSpawnCount > 0)
+            {
+                FailRound("native-spawn-failed");
+                return;
+            }
+            if (waveSpawnedCount > 0) return;
+            if (now >= observeDeadline) FailRound("spawn-timeout-8s");
+            return;
+        }
+        if (state == Observing)
+        {
+            if (!heroInRiftMap && sawHeroDamage)
+            {
+                FinishObservation("hero-drop");
+                return;
+            }
+            if (sent) DiagTick();
+            if (now < nextPoll) return;
+            nextPoll = now + 0.10;
+            if (!heroInRiftMap && !UKismetSystemLibrary.IsValid(enemy))
+            {
+                FinishObservation(sawHealthy ? "enemy-actor-invalid-after-health" : "enemy-actor-invalid-before-health");
+                return;
+            }
+            if (GateIssue() != "" || World.Player(this) != subject)
+            {
+                FinishObservation("context-change");
+                return;
+            }
+            Sample(now - spawnedAt);
+            if (abnormalEarlyVanish) FinishObservation("abnormal-early-mob-death");
+            else if (!heroInRiftMap && sawHeroDamage) FinishObservation("hero-drop");
+            else if (lastHeroHealth <= 0f || (!heroInRiftMap && frames >= 4 && !sawHealthy)) FinishObservation("bad-reading");
+            else if (now >= observeDeadline) FinishObservation("timeout");
+            else StrikeTick(now);
+            return;
+        }
+        if (state == Quarantine)
+        {
+            TickQuarantine(now);
+            return;
+        }
+    }
+
+    protected override void ReceiveEndPlay(EEndPlayReason EndPlayReason)
+    {
+        stopped = true;
+        CloseActiveMenu();
+        StopDeathListener();
+        CleanupTrackedTarget();
+        UnloadRiftMapAndReturn();
+        EndNativeRiftCue();
+        enemy = null;
+        tracked = null;
+        pendingStop = "";
+        HideHud();
+    }
+}

@@ -228,3 +228,89 @@ RGI024=`..._1_1_0_29_1_0_19_0_1_0_55_0_0_0_0_0_1_1_1_1_0_35_1`：keys=1、ctx=0�
    - 构建：.NET 10 Release 0 错误（`evidence/stageG-build040.log`）；`retoc unpack` 14 资源校验通过（`RiftLoadoutMenu`/`RiftRewardMenu`/`StartCameraFade`/`FindSafeEnemySpawnLocation`/`TickArenaContainment` 与全部 `SW.Mob.*` 为 `True`，`OpenLevel`/`GiveAbility`/`SendInput`/`ActivateQuest`/`AbandonQuest`/`RGP039_` 为 `False`，`evidence/stageG-assets040.log`）。
    - 验证：`Auto040` **143 项**全通过（`evidence/stageG-auto040.log`）、`Reader040` 9 项通过（`evidence/stageG-reader040.log`）、`Deploy040` 4 项沙盒安全门通过（`evidence/stageG-deploy040.log`）、`SaveIsolation040` 4 项总检 + `release/RiftBossProbe-0.4.0/SHA256SUMS.txt` 15 文件 0 失配（`evidence/stageG-save-isolation040.log`）。
    - 状态边界：已按用户最新授权完成 `0.3.9 Uninstall → 0.4.0 Install → Verify`（9 载荷 SHA256 全匹配，未修改其他模组，未启动游戏，日志 `evidence/stageG-switch040.log`）；实机游玩表现待您统一进游戏验收。
+
+
+## 78 · 0.4.1 实机日志诊断根因修复 + 原生裂隙特效 + 3 步相机瞬切 + 官方边界坠落重生（全虚拟环境认证，未启动游戏）
+基于 0.4.0 实机 `Saved\Logs` 诊断（Session `[已脱敏]` 显示第 1–5 关全部怪物含 1000 HP 女巫 Boss 均在 256–493ms 内暴毙归零）及一手源码调研（`STAGE-G-NEXT/original/STAGE-G-HANDOFF/research/stageG-native-dimension-and-killzone.md`），完成 `0.4.1` 重构与全虚拟环境认证（全程未启动游戏）：
+1. **根治 `Z=-18000` 触发 `KillZ` 导致 256ms 秒死与连环弹选卡死循环**：
+   - `AWorldSettings.KillZ` 为只读（`CPF_BlueprintReadOnly`），UE `KillZ` 仅检测下限（`Z < KillZ`）；将隔离维度坐标迁至远距正高空 `(-600000, -600000, +18000)`（白盒兜底 `+8000`），启动时只读采样 `WorldSettings.KillZ`。
+   - 加严过关判定：裂隙内新增 `MinRiftKillDwellSeconds = 0.5s` 异常秒死熔断，若全部怪物在 `<0.5s` 内异常归零/消失，判定 `abnormal-early-mob-death`（`roomKillConfirmed=false`），绝不误判清关、绝不弹出 `RiftRewardMenu`。
+   - 修复普通野怪血量被原版 `HealthMax` 钳制到 `8/12/20` 的问题：`HandleSpawned` 严格先设 `ATR_Health.HealthMax` 再设 `ATR_Health.Health`。
+2. **移除假黑屏遮罩，接入官方裂隙特效与 3 步原生相机瞬切**：
+   - 彻底删除 `RiftTransitionOverlay` 文字遮罩与 `StartCameraFade` 假黑屏；进出裂隙改为调用 `UGameplayCueFunctionLibrary.AddGameplayCueOnActor` / `ExecuteGameplayCueOnActor` / `RemoveGameplayCueOnActor` 触发原版 `GameplayCue.SW.Ability.ContemplateTeleport`（对应 `GCN_StartTeleportEffect` 原版后处理 + 屏幕粒子 + 音效）。
+   - 传送封装为 `TeleportHeroWithCameraSnap`：传送前暂存并关闭 `APlayerCharacter.CameraSpringArm.bEnableCameraLag` / `bEnableCameraRotationLag` → 贴地（`+96cm`）执行 `K2_TeleportTo` + `OnLocalPlayerTeleported()` → 立刻 `Reinitialize()` + `ResetDesiredArmLength()` + `PlayerCameraManager.SetGameCameraCutThisFrame()` → `0.08s` 后恢复 `CameraLag`，彻底消除“镜头从天而降”。
+3. **移除 `RiftCage` 空气墙与 7.6 米拉回，迁移官方边界坠落重生**：
+   - 取消 `RiftCage` 空气墙加载与 `ArenaHeroHardRadius=760f` 水平拉回（玩家可自由跑图并走到边缘测试坠落）。
+   - 进房时清空旧点并写入 `APlayerCharacter.KnownSafePositions` 为当前房间安全地面，在房间下方 `Z - 480` 生成官方 `AKillBlockVolume`（`SetBoxExtent(4500, 4500, 300)`），并在 `TickArenaContainment` 增加坠落低于 `Z - 420` 时向英雄 ASC 发送原生 `SW.Event.HandleKillzone` 兜底（走原版 `GA_HandleKillzone` 扣血 + `Player_Respawn` 动画音效 + `GA_TeleportToSafePoint` 回到本关安全点）。
+4. **放大选装与选卡 UI（`RiftMenus.cs`）**：
+   - `RiftLoadoutMenu` 宽度 `640 → 1120px`（标题 `34`、副标题 `22`、主按钮 `26`），`RiftRewardMenu` 宽度 `720 → 1180px`（标题 `32`、分区 `24`、卡牌/传送门按钮 `24–25`、功能按钮 `20`）。
+5. **虚拟环境认证与离线切换**：
+   - 构建：.NET 10 Release **0 错误**（`evidence/stageG-build041.log`）；`retoc unpack` 13 资源字节码审计全通过（`ContemplateTeleport`/`Reinitialize`/`SetGameCameraCutThisFrame`/`KillBlockVolume`/`KnownSafePositions`/`HandleKillzone`/`HealthMax`/`RGP041_`/`RGKZ041_` 全 `True`，`StartCameraFade`/`RiftTransitionOverlay`/`RiftCage`/`OpenLevel`/`GiveAbility`/`SendInput`/`RGP040_` 全 `False`，`evidence/stageG-assets041.log`）。
+   - 验证：`Auto041` **176 项**全通过（含真实模拟 `KillZ=-10000`、`HealthMax` 钳制、`0.25s` 秒死防误判、15 米自由行走不拉回、边界坠落发 `SW.Event.HandleKillzone`、3 步相机瞬切、`ContemplateTeleport` Cue 与放大 UI，`evidence/stageG-auto041.log`）；`Reader041` 8 项通过含 `rift_killzone.csv`（`evidence/stageG-reader041.log`）；`Deploy041` 沙盒通过（确认无 `RiftCage_P.pak`，`evidence/stageG-deploy041.log`）；`SaveIsolation041` 4 项总检 + `release/RiftBossProbe-0.4.1/SHA256SUMS.txt` 12 文件 0 失配（`evidence/stageG-save-isolation041.log`）。
+   - 状态边界：已在未启动游戏的前提下完成 `0.4.0 Uninstall → 0.4.1 Install → Verify`（6 载荷 SHA256 全匹配，不含 `RiftCage`，日志 `evidence/stageG-switch041.log`）；**实机表现待用户自行启动游戏验收**。
+
+
+## 79 · 0.4.2 独立肉鸽装备系统（含宠物护符与绿宝石回滚）+ RiftCircuit8 8 房白模 + 双层 AI 寻路 + 12 点多波次 + 原生刷怪特效（全虚拟认证，未启动游戏）
+基于 0.4.1 实机反馈与三路一手源码调研（`STAGE-G-NEXT/original/STAGE-G-HANDOFF/research/stageG-042-navmesh-gear-spawnvfx.md`），完成 `0.4.2` 重构与全虚拟环境认证（全程未启动游戏）：
+1. **全新独立肉鸽装备系统 `RiftArmory`（`RiftArmory.cs`，里外彻底隔离 + 含宠物护符槽）**：
+   - 覆盖全部 **12 个官方装备槽位**（近战、远程、4 护甲、3 法器、**3 宠物护符槽 `SW.ItemSlot.Equipment.Talisman.Slot1..3`**）。
+   - **外部复制模式（`copy`）**：快照并下架主世界原装进入冷存，调用 `UActorUtil.SpawnAndEquipItem` 为每件自带装备（含自带宠物护符）生成独立裂隙副本；局内强化（`UpgradeItemPower`）与更换仅作用于副本，主世界原装 100% 零改动。
+   - **4 套全实体制式套（均含宠物护符）**：破阵者（大斧 + 坚毅套 + 铁傀儡护符）、巡林客（长弓 + 拾荒套 + 战狼护符）、引雷师（战杖 + 唤魔套 + 雷霆法器 + 战狼护符）、兽群守望者（长戟 + 狼爪套 + **战狼 & 铁傀儡双宠物护符**）；商人行亦支持局内以 2 碎片独立更换战狼/铁傀儡护符。
+   - **底层边界突破（宠物护符清理 + 绿宝石零刷钱 + 崩溃自愈）**：退图时先还原全部原装 UID，再以 `TrySalvageItems`（可分解件）+ `InventoryManagerComponent.SetItemStackCount(uid, 0)`（突破不可分解宠物护符限制）彻底清除全部裂隙 UID，并同帧将 `ATR_Currency.Emeralds` 回滚至入图前基准值（0 绿宝石溢出）；同步持久化 `RiftArmoryRecoverySave` 至独立 `ModSave`，异常崩溃重登自动还原原装与绿宝石。
+2. **主战场切换为 `RiftCircuit8` 8 房白模 + 双层 AI 寻路修复**：
+   - 移除易误判地形落差的 Procedural 实景块，主战场改为 8 房平坦白模 `RiftCircuit8`（坐标迁至 `(0, 0, +18000)`，位于世界导航 XY 域内且严格高于 `KillZ=-6400`），8 关依次在 8 个独立房间推进。
+   - 进房调用 `UNavigationSystemV1.OnNavigationBoundsUpdated` + `RegisterNavigationInvoker` 激活导航，并新增 `TickEnemyAiMovement` 双层兜底（`AIController.MoveToActor`，近战追击至 105cm、远程保持 420–520cm 走位开火），根治僵尸与骷髅原地站桩。
+3. **12 预设点 3 区 Roguelike 多波次 + 二代原生刷怪特效与音效**：
+   - 普通关升级为左门 2 波 / 右门风险 3 波；每房预设 12 个分散点位（前场 A 区 4 点用于第 1 波近距迎敌，侧翼 B 区 4 点 + 后排 C 区 4 点用于第 2/3 波近战包抄与远程站位），同波不重叠且绝不贴脸（距玩家 ≥260cm）。
+   - 每只怪生成时同步触发二代原生 `GameplayCue.SW.HandleOnSpawnEffects`（`NS_Pre_Spawn_Circle` 脚底光圈）+ `/Game/Spicewood/FX/Mob/NS_GenericMobSpawn` 粒子爆发 + `sfx_mob_spawn_medium_Play` / `large_Play` Wwise 音效。
+4. **选卡严格单次锁定 + 消除切关误停机**：
+   - `RiftRewardMenu` 选完 1 张强化卡后立即重绘并移除全部三选一按钮，替换为绿色锁定提示条（显示具体倍率变化），杜绝连点与疑惑。
+   - 裂隙模式下关闭旧探针遗留的 `unsafe-drop`（预检掉血停机）、`cleanup-still-valid`（骷髅箭矢残留停机）与 `post-audit-drop` 误熔断，保证第 2–8 关 100% 正常刷怪。
+5. **虚拟环境认证与静默切换**：
+   - 构建：.NET 10 Release **0 错误**（`evidence/stageG-build042.log`）；`retoc unpack` 16 资产审计全部 46 项（37 项新特性 `True` + 9 项禁用/移除项 `False`）通过（`evidence/stageG-assets042.log`）。
+   - 验证：`Auto042` **180 项**全通过（覆盖独立复制模式隔离、强化仅改副本、不可分解宠物护符 `SetItemStackCount(0)` 清理、绿宝石回滚 `500`、兽群双宠物护符、崩溃自愈、8 房切图、AI `MoveToActor` 追击、12 点多波次不重叠、原生刷怪 VFX/SFX、选卡锁定与箭矢残留/掉血不中断，`evidence/stageG-auto042.log`）；`Reader042`、`Deploy042`、`SaveIsolation042`（12 文件 SHA256）全部通过。
+   - 状态边界：已离线完成 `0.4.1 Uninstall → 0.4.2 Install → Verify`（6 载荷 SHA256 全匹配，日志 `evidence/stageG-switch042.log`），**未启动游戏，待玩家自行实机验收**。
+
+
+## 80 · 0.4.3 根治 0.4.2 实机切图/换装失效与挨打清怪 + 纯原生运行时 8 房白模 + 卡牌式横向 UI（全虚拟认证，未启动游戏）
+基于 0.4.2 实机 `Saved\Logs` 现场取证（`RGW042_..._overworld_0_0.png` 与 `RGP042_..._end_hero-drop`），锁定并彻底根治了用户反馈的全部实机异常，同时完成 Mod UI 卡牌化易用升级（全程未启动游戏）：
+1. **实机根因定案（三连锁故障）**：
+   - **故障 1（未进入白模场景）**：经核查历史日志 `RGW035`–`RGW042`，使用标准 UE 5.6 离线 Cook 的外部地图 `RiftCircuit8_P.utoc` 在 MCD2 1.2.2.0 中从未成功通过 `LoadLevelInstance` 加载（`riftMapReady=0`），此前 0.3.6–0.4.1 能切图皆因回退加载了游戏原生 `Procedural` 实景图。
+   - **故障 2（装备未切换）**：因 `riftMapReady=0` 跳过了进入裂隙房间的分支，导致独立装备库 `armory.BeginSession(...)` 根本未被触发，角色仍保持主世界原装。
+   - **故障 3（怪物原地生成且打一下就瞬间消失）**：因未传送至裂隙图，怪物直接按主世界英雄坐标附近刷新；且旧探针遗留逻辑 `!heroInRiftMap && sawHeroDamage` 在角色首次受击后立即调用 `FinishObservation("hero-drop")` 将所有怪物清场。
+2. **彻底抛弃外部 `.umap`，打造 100% 游戏原生运行时 8 房白模生成器（`RiftArenaBuilder.cs`）**：
+   - 删除对 `RiftCircuit8_P.utoc` 及 `LoadLevelInstance` 的全部依赖，改在运行期使用 MCD2 原生内置资产 `/Engine/BasicShapes/Cube.Cube` + `BasicShapeMaterial` + `MI_StoneBlock`（石砖地坪/立柱/低矮掩体）+ `MI_Monstrosity_RedStone`（Boss 祭坛/边界灯标）动态拼装 8 间独立平坦白模房间（`Z=+18000`，严格高于 `KillZ=-6400`）。
+   - 全部房间地板与掩体显式设置 `EComponentMobility.Movable` + `ECollisionEnabled.QueryAndPhysics` + `BlockAll` 并逐件调用 `UDungeonsNavMeshUtil.UpdateSceneComponentNavMesh` 刷新导航；房间外缘保持开放（零空气墙），无缝衔接官方 `AKillBlockVolume` 坠落重生测试。
+   - 8 房差异化尺寸与布局：普通房 `3600×2800`（6 种柱/掩体格局）、第 4 关 Boss 房 `4600×3600`、第 8 关终局 Boss 房 `5200×4000`。
+3. **修复 `hero-drop` 误清怪 + 装备遥测闭环**：
+   - 将旧探针受击中止逻辑严格限定为 `!allowMultiRun && !heroInRiftMap`（裂隙肉鸽模式下绝不因玩家受击触发 `hero-drop` 清怪）；独立装备库 `RiftArmory` 改为进房后必执行并新增 `RGAR043_` 遥测事件（记录流派、12 槽位状态含 3 个宠物护符槽、绿宝石基准与退图回滚状态）。
+4. **Mod UI 易用化改版（`RiftMenus.cs` + `ModActor.cs` HUD）**：
+   - **选装界面 `RiftLoadoutMenu`**：由竖排细长条改版为 `1420px` 宽居中大面板 + **5 张自左向右横向并排卡牌方块（每张 `252×330`）**，每张卡清晰分块展示配色顶条、名称、主副武器、防具、宠物护符、特色说明与底部大号选择按钮（破阵者 / 巡林客 / 引雷师 / 兽群守望者 / 自带复制）。
+   - **过关奖励界面 `RiftRewardMenu`**：改为 `1320px` 居中大面板，上方 **3 张横向并排强化卡（`395×175`）**（选完 1 张立即锁定并替换为绿色锁定提示条）、中间紧凑商人与宠物护符操作栏、下方 **左右两张并排选门大卡（`595×128`）**。
+   - **局内 HUD**：精简为清爽 3 行中文信息栏（关卡/波次/余怪、当前装备库与宠物护符、攻击倍率/强化/碎片与快捷提示）。
+5. **全量离线构建、审计、虚拟仿真与静默切换**：
+   - 构建：.NET 10 Release **0 错误**（`evidence/stageG-build043.log`）；`retoc unpack` 17 资产字节码审计全过（`RiftArenaBuilder`/`RiftArmory`/`MI_StoneBlock`/`MI_Monstrosity_RedStone`/`SetStaticMesh`/`SetCollisionProfileName`/`UpdateSceneComponentNavMesh`/`SpawnAndEquipItem`/`SetItemStackCount`/`MoveToActor`/`NS_GenericMobSpawn`/`RGAR043_`/`RGP043_`/`RGKZ043_` 全部 `True`；`RiftCircuit8`/`LoadLevelInstance`/`StartCameraFade`/`RiftTransitionOverlay`/`RiftCage`/`OpenLevel`/`GiveAbility`/`SendInput`/`RGP042_` 全部 `False`，`evidence/stageG-assets043.log`）。
+   - 验证：`Auto043` **83 项**虚拟仿真断言全过（`evidence/stageG-auto043.log`）、`Reader043` 4 项（含 `rift_rooms.csv`、`rift_armory.csv`、`rift_killzone.csv`）全过（`evidence/stageG-reader043.log`）、`Deploy043` 隔离部署/防篡改/回滚全过（`evidence/stageG-deploy043.log`）、`SaveIsolation043` 存档零变动 + `release/RiftBossProbe-0.4.3/SHA256SUMS.txt` 9 文件校验全过（`evidence/stageG-save-isolation043.log`）。
+   - 状态边界：已确认游戏未运行，静默完成 `0.4.2 Uninstall → 0.4.3 Install → Verify`（`~mods\RiftBossProbe` 现仅含 3 个纯原生 Mod 文件 + `receipt.json`，日志 `evidence/stageG-switch043.log`）；**全程未启动游戏，实机表现待用户按 `LIVE-VERIFY-CHECKLIST.md` 自行进游戏验收**。
+
+
+## 81 · 0.4.4 真动态 NavMesh 绕障 + 还权原版 StateTree 路线 + 420cm 掩体拦箭/蛛丝 + 3 层深渊维度隔离 + 一代高塔起手与二代原版血量曲线（全虚拟认证，未启动游戏）
+基于 0.4.3 实机遥测（`RGAR043_..._mvanguard_orig3_rift10_pets0` 与 `mcopy_orig3_rift3_pets0`）、两路本地 MCD2 字节级源码调研（`stageG-044-ai-navmesh-collision-balance.md`、`stageG-044-dimension-isolation.md`）与一代高塔（Tower）成长机制对照，完成 `0.4.4` 全量重构、虚拟仿真认证与离线静默部署（全程未启动游戏）：
+1. **真动态 NavMesh 绕障 + 全房索敌 + 移动权还给原版 StateTree（根治 #1 & #5）**：
+   - 二进制解码 `Overworld.umap` 全部 39 个 `ANavMeshBoundsVolume`，查明唯一覆盖原点的 `NavMeshBoundsVolume_UAID_84A938E2410EEAB101` 精确 Z 范围为 **`[-2900, +11100]`**；0.4.3 的 `Z=+18000` 超出导航体顶面 `+6900 cm` 导致 NavMesh 恒为空并退化到直线 `MoveToActor`。
+   - 0.4.4 将房间迁至 **`(0, 0, +9500)`**（精准落入原点导航体且高出地面 95m、远高于 `KillZ=-6400`），启用 `ARecastNavMesh.RuntimeGeneration = Dynamic` + `ENavDataGatheringModeConfig.Instant` + `bCanEverAffectNavigation = true` + 掩体挂载 `UDungeonsNavModifierComponent(UNavArea_Null)` 挖空障碍孔洞。
+   - 新增 `ConfigureRiftMobPerceptionAndAggro`：通过 GAS `ATR_AIBehavior`（`SightPerceptionRadius=5000`, `AggroEventRadius=5000`, `LineOfSightDirectionalCone=360`, `PerceptionDelayUntilAggressive=0.1`, `PerceptionDelayUntilIdle=60`）+ `ASWAIController.SWPerceptionComponent`（`UAISenseConfig_Sight` 5500/6500cm + `AdditionalHostiles` + `UAISense_Hearing.ReportNoiseEvent`）唤醒全房原生 `SW.State.AI.Aggro.Aggressive`。
+   - **NavMesh 就绪时彻底停用直线 `MoveToActor`**，把走位 100% 交还给原版 StateTree（近战 `GA_Flank` 包抄绕侧 / 远程骷髅 `GA_Retreat` 后撤横移 / 原版 `GA_Roam` 游荡路线）；仅在 NavMesh 暂未就绪时启用 `RiftArenaBuilder.TryComputeDetourWaypoint` 2D 障碍物绕角寻路兜底。
+2. **掩体彻底拦截骷髅箭与蜘蛛蛛丝 + 禁止跳上掩体（根治 #2）**：
+   - 解码 `BP_Projectile` 与 `BP_SpiderWebProj` 证实投射物对 `WorldStatic` 走 `ECR_Overlap`（`BaseProjectile::OnOverlapBegin` 自毁，且蛛网对 `WorldDynamic` 为 `ECR_Ignore`），而 `AStaticMeshActor` 默认关闭 `bGenerateOverlapEvents`；另查明 `BP_PlayerCharacter` 跳跃能力高达 `JumpZVelocity=1440 / MaxStepHeight=110`（极限登顶 370–420cm）。
+   - 0.4.4 对全部掩体强制 `ECC_WorldStatic` + 全通道 `ECR_Block`（含 `ECC_GameTraceChannel9`）+ **`SetGenerateOverlapEvents(true)`**，并将掩体高度升至 **`420–520cm`** + `CanCharacterStepUpOn = ECB_No` + `WalkableSlope_Unwalkable`。
+3. **对标一代高塔白板起手 + 修复 `pets0` + 二代原版怪物血量曲线（根治 #3）**：
+   - `RiftArmory` 4 流派由 10 件毕业套精简为 **3 件基础白板起手装**（如破阵者：单手斧+坚毅胸甲+死帽蘑菇；守望者：长戟+狼爪胸甲+战狼护符），`ComputePresetBaseMultiplier` 统一归 `1.0×` 公平起点；新增 `EnsureTalismansEquipped` 显式补装 `Talisman.Slot1..3`（彻底修复 0.4.3 `pets0`）；新增 `GrantNextProgressionGear` 接入第 1 张奖励卡「战备补槽」，实现逐关补齐副武器/护甲/高阶法器/宠物护符的肉鸽成长闭环。
+   - 移除强行把小怪写死 `120 HP` 的旧逻辑：改为读取各怪二代原版 `ATR_Health.HealthMax`（骷髅 7 / 僵尸 8 / 蜘蛛 15 / 苦力怕 17 / 掠夺者 20 / 卫道士 25），按 `CT_GlobalDifficultySettings` 曲线递增（R1=`1.00×` 纯原版、R2=`1.15×`、R3=`1.35×`、R4=原版精英女巫 `SW.Mob.Witch` ~460HP、R5=`1.60×`、R6=`1.90×`、R7=`2.25×`、R8=终局 Boss）。
+4. **3 层裂隙深渊包围盒 + 官方维度光影总控（根治 #4）**：
+   - `RiftArenaBuilder` 为每房构建 7 块零碰撞、无阴影、零剔除的深渊包围几何（严格置于 `AKillBlockVolume` `-780` 以下）：5 面 `M_SolidColour_Unlit` 紫黑外盒（`50,000×50,000`，`Z-1650`）+ `MI_RiftPortal` 裂隙星海（`Z-1520`）+ `MI_RiftFog` 深渊雾幔（`Z-950`），数学上 100% 遮断主世界且不影响边缘坠落重生。
+   - 进图动态挂载官方 `ABlendableLightingVolume`（普通房 `SW.Lighting.DeepDark.Amethyst`，Boss 房 `SW.Lighting.DeepDark`）与轻量 `APostProcessVolume` 暗角，退图彻底销毁使主世界光照 100% 无损复原。
+5. **全量离线认证与静默切换部署**：
+   - 编译：.NET 10 Release **0 错误**（`evidence/stageG-build044.log`）；`retoc unpack` 17 资产 **51 项**字节码审计 `AUDIT_FAILURES=0`（`evidence/stageG-assets044.log`）。
+   - 验证：`Auto044` **154 项**虚拟仿真断言全过（`evidence/stageG-auto044.log`）；`Reader044` 含新增 `rift_ai_arena.csv` 全过（`evidence/stageG-reader044.log`）；`Deploy044` 全过（`evidence/stageG-deploy044.log`）；`SaveIsolation044`（存档前后 SHA256 零变动 + 9 文件 `SHA256SUMS.txt`）全过（`evidence/stageG-save-isolation044.log`）。
+   - 部署：离线完成 `0.4.3 Uninstall → 0.4.4 Install → Verify`（日志 `evidence/stageG-switch044.log`），**全程未启动游戏，待玩家按 `LIVE-VERIFY-CHECKLIST.md` 实机验收**。

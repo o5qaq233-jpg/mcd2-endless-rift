@@ -1,0 +1,11 @@
+<Project Sdk="NeoRuneExtended.Sdk/1.2.0">
+  <PropertyGroup>
+    <NeoRuneInstall>false</NeoRuneInstall>
+    <NeoRuneLiveTuning>false</NeoRuneLiveTuning>
+    <NeoRuneModName>RiftBossProbe</NeoRuneModName>
+    <NeoRuneModTitle>Endless Rift 0.4.2</NeoRuneModTitle>
+    <Version>0.4.2</Version>
+    <NeoRuneModDescription>Endless Rift 0.4.2: RiftCircuit8 8-room whitebox battlefield, dual-layer NavMesh+AI chase movement, independent isolated RiftArmory (copy-in external gear + 4 entity kits + Pet Talisman slots + Emerald rollback + crash recovery), multi-wave 12-anchor Roguelike spawns with native MCD2 spawn VFX/SFX, locked 1-pick Card UI, and zero false mid-run halts.</NeoRuneModDescription>
+    <NuGetAudit>false</NuGetAudit>
+  </PropertyGroup>
+</Project>

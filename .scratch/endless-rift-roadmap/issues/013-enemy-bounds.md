@@ -7,8 +7,8 @@
 - Model　C3 / Codex · GPT-6.2-Sol（Medium）
 - 备选　D1 / Workbuddy · DeepSeek-V4.1-Flash (1214)（High）
 - 分配依据　适合范围明确的工程实现与测试
-- Status　ready-for-agent
-- 负责人　待认领
+- Status　in-progress
+- 负责人　Codex
 - 验证　二代实机
 - Blocked by　None
 

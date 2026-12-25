@@ -4,13 +4,13 @@
 
 ## 版本与可用性
 
-|来源|初次同步时可用范围|开发前检查|
+|来源|归档范围|开发前检查|
 |---|---|---|
 |Git 基线 099cef8|0.4.0 及历史资料、旧白模工程|查看当前提交，核对对应版本，不以工单编号猜测游戏版本|
-|本机 0.4.4|源码、四套测试、发布目录及三篇补充研究|本次仅同步管理资料。若本地缺少 0.4.4，请在交接记录标明版本缺口，勿据旧版宣称修复|
+|[0.4.4 归档](../../ARCHIVE-044.md)|0.4.1–0.4.4 源码、测试、发布脚本及三篇补充研究|本地构建产物与完整日志未入库，运行前核对版本与依赖|
 |本机游戏 1.2.2.0|SDK 反射库、C# 绑定、已提取资产和实机遥测|这些材料没有证明持有完整官方可编译工程。实测记录和敏感信息留本地|
 
-本机 0.4.4 对应 probes/RiftBossProbe-0.4.4、release/RiftBossProbe-0.4.4、tests 下的 Auto044、Reader044、Deploy044、SaveIsolation044。工程报告的本机增量在 STAGE-G-REPORT-018.md 第 80–81 节。远程资料可能缺少这些内容。
+本机 0.4.4 对应 probes/RiftBossProbe-0.4.4、release/RiftBossProbe-0.4.4、tests 下的 Auto044、Reader044、Deploy044、SaveIsolation044。工程报告的本机增量在 STAGE-G-REPORT-018.md 第 80–81 节。以上源码、报告和脚本均已入库。
 
 ## 知识库
 
@@ -22,7 +22,7 @@
 
 [维度切换与坠落机制](../../STAGE-G-NEXT/original/STAGE-G-HANDOFF/research/stageG-native-dimension-and-killzone.md) · [历史需求差异](../../STAGE-G-NEXT/original/STAGE-G-HANDOFF/research/stageF-plan-gap.md)
 
-本机研究目录补充文档 stageG-042-navmesh-gear-spawnvfx.md。可查 RiftArmory 的入场快照、清理、异常恢复，以及 ModActor 的返回锚点和光照撤销。重点检查物品身份、三个护符槽、分解收益、印记和远程属性恢复。旧版模拟存档检查不能证明实际角色无变化。
+[研究目录](../../STAGE-G-NEXT/original/STAGE-G-HANDOFF/research/)补充文档 stageG-042-navmesh-gear-spawnvfx.md。可查 RiftArmory 的入场快照、清理、异常恢复，以及 ModActor 的返回锚点和光照撤销。重点检查物品身份、三个护符槽、分解收益、印记和远程属性恢复。旧版模拟存档检查不能证明实际角色无变化。
 
 ## 战斗
 
@@ -46,7 +46,7 @@
 
 [节奏与界面设计](../../STAGE-G-NEXT/original/STAGE-G-HANDOFF/handoff/original-plan-v1.1/04-节奏与界面交付.md) · [离线界面原型](../../STAGE-G-NEXT/original/STAGE-G-HANDOFF/handoff/original-plan-v1.1/UI.html)
 
-本机 0.4.4 的 RiftMenus 对应选装、奖励和分支。背景与光照分析见本机研究目录的 stageG-044-dimension-isolation.md。验证默认焦点、返回路径、输入设备切换以及离场恢复。
+本机 0.4.4 的 RiftMenus 对应选装、奖励和分支。背景与光照分析见[研究目录](../../STAGE-G-NEXT/original/STAGE-G-HANDOFF/research/)的 stageG-044-dimension-isolation.md。验证默认焦点、返回路径、输入设备切换以及离场恢复。
 
 ## 验证
 

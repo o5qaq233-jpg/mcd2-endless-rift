@@ -1,0 +1,11 @@
+<Project Sdk="NeoRuneExtended.Sdk/1.2.0">
+  <PropertyGroup>
+    <NeoRuneInstall>false</NeoRuneInstall>
+    <NeoRuneLiveTuning>false</NeoRuneLiveTuning>
+    <NeoRuneModName>RiftBossProbe</NeoRuneModName>
+    <NeoRuneModTitle>Endless Rift 0.4.3</NeoRuneModTitle>
+    <Version>0.4.3</Version>
+    <NeoRuneModDescription>Endless Rift 0.4.3: 100% native runtime 8-room whitebox arena (zero external umap load failure), fixed RiftArmory activation and Overworld hero-drop leak, horizontal card-tile Loadout and Reward UI, compact 3-line Chinese HUD, dual-layer NavMesh+AI chase, and native MCD2 spawn VFX/SFX.</NeoRuneModDescription>
+    <NuGetAudit>false</NuGetAudit>
+  </PropertyGroup>
+</Project>

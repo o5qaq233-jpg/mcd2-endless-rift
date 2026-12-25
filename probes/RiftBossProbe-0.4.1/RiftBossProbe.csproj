@@ -1,0 +1,11 @@
+<Project Sdk="NeoRuneExtended.Sdk/1.2.0">
+  <PropertyGroup>
+    <NeoRuneInstall>false</NeoRuneInstall>
+    <NeoRuneLiveTuning>false</NeoRuneLiveTuning>
+    <NeoRuneModName>RiftBossProbe</NeoRuneModName>
+    <NeoRuneModTitle>Endless Rift 0.4.1</NeoRuneModTitle>
+    <Version>0.4.1</Version>
+    <NeoRuneModDescription>Endless Rift 0.4.1: Native ContemplateTeleport Rift cue (no black fade overlay), 3-step LovikaSpringArm camera snap, positive-Z KillZ-safe arena, official AKillBlockVolume + SW.Event.HandleKillzone fall respawn (no air walls), HealthMax-first mob calibration, strict kill-clear guard, and enlarged Loadout/Reward UI.</NeoRuneModDescription>
+    <NuGetAudit>false</NuGetAudit>
+  </PropertyGroup>
+</Project>

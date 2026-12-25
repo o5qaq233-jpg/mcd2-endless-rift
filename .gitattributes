@@ -1,0 +1,3 @@
+# Preserve exact hashed release files across Windows and Unix checkouts.
+release/RiftBossProbe-0.4.[1-5]/*.ps1 -text
+release/RiftBossProbe-0.4.[1-5]/*.md -text
