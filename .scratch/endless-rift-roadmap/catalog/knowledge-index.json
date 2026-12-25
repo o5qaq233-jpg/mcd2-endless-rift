@@ -1,0 +1,1955 @@
+{
+  "schemaVersion": 1,
+  "generator": "tools/KnowledgeSearch/knowledge.mjs",
+  "source": "catalog/knowledge-entries.json",
+  "entryCount": 25,
+  "contentHash": "e1289303ca95d7f97c32d7326f03b6935f80180cc7819a350742efd2034a6831",
+  "generations": [
+    {
+      "id": "mcd1",
+      "label": "一代 · Minecraft Dungeons（The Tower 高塔）",
+      "short": "一代 MCD1"
+    },
+    {
+      "id": "mcd2",
+      "label": "二代 · Minecraft Dungeons II（1.2.2.0）",
+      "short": "二代 MCD2"
+    },
+    {
+      "id": "mod",
+      "label": "Mod · RiftBossProbe 0.4.x（无尽裂隙）",
+      "short": "Mod 0.4.x"
+    }
+  ],
+  "stats": {
+    "byGeneration": {
+      "mcd1": 9,
+      "mcd2": 11,
+      "mod": 5
+    },
+    "byStatus": {
+      "实机已验证": 2,
+      "离线核查·已证实": 9,
+      "离线核查·待实机": 13,
+      "留空待证": 1
+    }
+  },
+  "terms": {
+    "120hp": [
+      "mcd2.balance.health-scaling"
+    ],
+    "120秒": [
+      "mod.battle.timeout"
+    ],
+    "actorspawnsubsystem": [
+      "mcd2.spawn.request-spawn"
+    ],
+    "adventure points": [
+      "mcd1.tower.emerald-lifecycle",
+      "mcd1.tower.final-rewards"
+    ],
+    "atr_health": [
+      "mcd2.balance.health-scaling"
+    ],
+    "avatar": [
+      "mcd1.tower.starter-loadout"
+    ],
+    "binding_callable": [
+      "mcd2.search.index"
+    ],
+    "blendablelightingvolume": [
+      "mcd2.lighting.dimension"
+    ],
+    "boss 层": [
+      "mcd1.tower.floor-rewards"
+    ],
+    "cancharacterstepupon": [
+      "mcd2.cover.projectile"
+    ],
+    "checkpoint": [
+      "mcd1.tower.exit-suspend"
+    ],
+    "ecc_gametracechannel9": [
+      "mcd2.cover.projectile"
+    ],
+    "emerald": [
+      "mcd1.tower.emerald-lifecycle"
+    ],
+    "equipitem": [
+      "mcd2.inventory.snapshot"
+    ],
+    "findlanding": [
+      "mod.nav.pathfinding",
+      "mod.arena.walls"
+    ],
+    "gameplaycue": [
+      "mcd2.spawn.audio-cue"
+    ],
+    "getallitems": [
+      "mcd2.inventory.snapshot"
+    ],
+    "getequippeditems": [
+      "mcd2.inventory.snapshot"
+    ],
+    "gildsmith": [
+      "mcd1.tower.merchants"
+    ],
+    "handlekillzone": [
+      "mcd2.dimension.killzone-return"
+    ],
+    "healthmax": [
+      "mcd2.balance.health-scaling"
+    ],
+    "inventorymanagercomponent": [
+      "mcd2.inventory.snapshot"
+    ],
+    "killblockvolume": [
+      "mcd2.dimension.killzone-return"
+    ],
+    "killz": [
+      "mcd2.dimension.killzone-return"
+    ],
+    "knownsafepositions": [
+      "mcd2.dimension.killzone-return"
+    ],
+    "leave tower": [
+      "mcd1.tower.exit-suspend"
+    ],
+    "live_verified": [
+      "mcd2.search.index"
+    ],
+    "m_solidcolour_unlit": [
+      "mcd2.lighting.dimension"
+    ],
+    "mcd-6961": [
+      "mcd1.tower.gear-lifecycle"
+    ],
+    "mcd-7178": [
+      "mcd1.tower.gear-lifecycle"
+    ],
+    "mcd2index": [
+      "mcd2.search.index"
+    ],
+    "mi_riftfog": [
+      "mcd2.lighting.dimension"
+    ],
+    "mi_riftportal": [
+      "mcd2.lighting.dimension"
+    ],
+    "mob drops": [
+      "mcd1.tower.mob-drops"
+    ],
+    "movetoactor": [
+      "mcd2.nav.navmesh-bounds"
+    ],
+    "name_only": [
+      "mcd2.search.index"
+    ],
+    "navmesh": [
+      "mcd2.nav.navmesh-bounds"
+    ],
+    "navmeshready": [
+      "mcd2.nav.navmesh-bounds"
+    ],
+    "niagara": [
+      "mcd2.spawn.audio-cue"
+    ],
+    "ns_genericmobspawn": [
+      "mcd2.spawn.audio-cue"
+    ],
+    "piggy bank": [
+      "mcd1.tower.mob-drops",
+      "mcd1.tower.evidence-gaps"
+    ],
+    "powersmith": [
+      "mcd1.tower.merchants"
+    ],
+    "prospector": [
+      "mcd1.tower.evidence-gaps"
+    ],
+    "requestspawnactorbp": [
+      "mcd2.spawn.request-spawn"
+    ],
+    "requestspawnactorgroupbp": [
+      "mcd2.spawn.request-spawn"
+    ],
+    "rgbd045": [
+      "mod.arena.walls"
+    ],
+    "rgbd046": [
+      "mod.arena.walls"
+    ],
+    "rgnav046": [
+      "mod.nav.pathfinding"
+    ],
+    "rgrt046": [
+      "mod.return.blank-world"
+    ],
+    "riftgearrecovery": [
+      "mod.isolation.gear-emerald"
+    ],
+    "setgenerateoverlapevents": [
+      "mcd2.cover.projectile"
+    ],
+    "setitemstackcount": [
+      "mcd2.inventory.emerald"
+    ],
+    "spawnandequipitem": [
+      "mcd2.inventory.snapshot"
+    ],
+    "spicewood": [
+      "mcd2.spawn.audio-cue"
+    ],
+    "statetree": [
+      "mcd2.nav.navmesh-bounds"
+    ],
+    "sw.mob": [
+      "mcd2.spawn.request-spawn"
+    ],
+    "tickarenacontainment": [
+      "mod.arena.walls"
+    ],
+    "trysalvageitems": [
+      "mcd2.inventory.snapshot",
+      "mcd2.inventory.emerald"
+    ],
+    "uid": [
+      "mod.isolation.gear-emerald"
+    ],
+    "uniquesmith": [
+      "mcd1.tower.merchants"
+    ],
+    "wwise": [
+      "mcd2.spawn.audio-cue"
+    ],
+    "xpyieldmultiplier": [
+      "mcd2.loot.native-drops-isolation"
+    ],
+    "临时物品": [
+      "mod.isolation.gear-emerald"
+    ],
+    "主世界对照": [
+      "mcd2.loot.native-drops-isolation"
+    ],
+    "主世界空白": [
+      "mod.return.blank-world"
+    ],
+    "五选一": [
+      "mcd1.tower.floor-rewards"
+    ],
+    "传送失败": [
+      "mod.return.blank-world"
+    ],
+    "伤害": [
+      "mcd2.balance.health-scaling"
+    ],
+    "余额": [
+      "mcd2.inventory.emerald"
+    ],
+    "候选": [
+      "mcd1.tower.final-rewards"
+    ],
+    "储蓄罐猪": [
+      "mcd1.tower.mob-drops"
+    ],
+    "光照": [
+      "mcd2.lighting.dimension"
+    ],
+    "兜底": [
+      "mod.nav.pathfinding"
+    ],
+    "冒险点数": [
+      "mcd1.tower.emerald-lifecycle"
+    ],
+    "出生": [
+      "mcd2.spawn.request-spawn"
+    ],
+    "出生特效": [
+      "mcd2.spawn.audio-cue"
+    ],
+    "分解": [
+      "mcd1.tower.emerald-lifecycle",
+      "mcd1.tower.gear-lifecycle",
+      "mcd2.inventory.emerald"
+    ],
+    "初始装备": [
+      "mcd1.tower.starter-loadout"
+    ],
+    "刷怪": [
+      "mcd2.spawn.request-spawn"
+    ],
+    "刷怪音效": [
+      "mcd2.spawn.audio-cue"
+    ],
+    "卡墙": [
+      "mcd2.nav.navmesh-bounds",
+      "mod.nav.pathfinding"
+    ],
+    "原版掉落": [
+      "mcd2.loot.native-drops-isolation"
+    ],
+    "原装": [
+      "mod.isolation.gear-emerald"
+    ],
+    "去重": [
+      "mcd1.tower.floor-rewards"
+    ],
+    "后撤": [
+      "mod.nav.pathfinding"
+    ],
+    "商人": [
+      "mcd1.tower.merchants"
+    ],
+    "回中": [
+      "mod.arena.walls"
+    ],
+    "回城": [
+      "mcd1.tower.exit-suspend",
+      "mcd2.dimension.killzone-return",
+      "mod.return.blank-world"
+    ],
+    "回城空白": [
+      "mod.return.blank-world"
+    ],
+    "回拉": [
+      "mod.nav.pathfinding"
+    ],
+    "围墙": [
+      "mod.arena.walls"
+    ],
+    "坠落": [
+      "mcd2.dimension.killzone-return"
+    ],
+    "基线": [
+      "mod.isolation.gear-emerald"
+    ],
+    "天空盒": [
+      "mcd2.lighting.dimension"
+    ],
+    "失败": [
+      "mcd1.tower.final-rewards"
+    ],
+    "奖励": [
+      "mcd1.tower.floor-rewards"
+    ],
+    "奖励最多一次": [
+      "mod.battle.timeout"
+    ],
+    "奖励池": [
+      "mcd1.tower.final-rewards"
+    ],
+    "威胁等级": [
+      "mcd2.balance.health-scaling"
+    ],
+    "守塔人雕像": [
+      "mcd1.tower.exit-suspend"
+    ],
+    "安全点": [
+      "mcd2.dimension.killzone-return"
+    ],
+    "寻路": [
+      "mcd2.nav.navmesh-bounds"
+    ],
+    "导航": [
+      "mcd2.nav.navmesh-bounds"
+    ],
+    "尝试次数": [
+      "mcd1.tower.starter-loadout"
+    ],
+    "带出": [
+      "mcd1.tower.emerald-lifecycle",
+      "mcd1.tower.final-rewards"
+    ],
+    "开局": [
+      "mcd1.tower.starter-loadout"
+    ],
+    "待证": [
+      "mcd1.tower.evidence-gaps"
+    ],
+    "快照": [
+      "mcd2.inventory.snapshot"
+    ],
+    "怪物掉落": [
+      "mcd1.tower.mob-drops",
+      "mcd2.loot.native-drops-isolation"
+    ],
+    "怪物生成": [
+      "mcd2.spawn.request-spawn"
+    ],
+    "恢复": [
+      "mod.isolation.gear-emerald"
+    ],
+    "战力工匠": [
+      "mcd1.tower.merchants"
+    ],
+    "战斗超时": [
+      "mod.battle.timeout"
+    ],
+    "扫描": [
+      "mcd2.search.index"
+    ],
+    "投射物": [
+      "mcd2.cover.projectile"
+    ],
+    "护符": [
+      "mcd1.tower.gear-lifecycle"
+    ],
+    "护符槽": [
+      "mcd2.inventory.snapshot"
+    ],
+    "拾取": [
+      "mcd1.tower.gear-lifecycle"
+    ],
+    "挂起": [
+      "mcd1.tower.exit-suspend"
+    ],
+    "挡箭": [
+      "mcd2.cover.projectile"
+    ],
+    "掉绿宝石": [
+      "mcd1.tower.mob-drops"
+    ],
+    "掉落": [
+      "mcd1.tower.mob-drops",
+      "mcd2.loot.native-drops-isolation"
+    ],
+    "掉落隔离": [
+      "mcd2.loot.native-drops-isolation"
+    ],
+    "掉装备": [
+      "mcd1.tower.mob-drops"
+    ],
+    "接口": [
+      "mcd2.search.index"
+    ],
+    "掩体": [
+      "mcd2.cover.projectile"
+    ],
+    "撞墙": [
+      "mcd2.nav.navmesh-bounds"
+    ],
+    "文档冲突": [
+      "mcd1.tower.evidence-gaps"
+    ],
+    "暗角": [
+      "mcd2.lighting.dimension"
+    ],
+    "替换": [
+      "mcd1.tower.gear-lifecycle"
+    ],
+    "楼层": [
+      "mcd1.tower.floor-rewards"
+    ],
+    "概率公式": [
+      "mcd1.tower.evidence-gaps"
+    ],
+    "永久装备": [
+      "mcd1.tower.final-rewards"
+    ],
+    "波次": [
+      "mcd2.spawn.request-spawn"
+    ],
+    "测试超时": [
+      "mod.battle.timeout"
+    ],
+    "消耗品": [
+      "mcd1.tower.mob-drops"
+    ],
+    "深渊": [
+      "mcd2.lighting.dimension"
+    ],
+    "清层": [
+      "mcd1.tower.floor-rewards"
+    ],
+    "灵魂": [
+      "mcd1.tower.mob-drops"
+    ],
+    "版本差异": [
+      "mcd2.search.index"
+    ],
+    "特效": [
+      "mcd2.spawn.audio-cue"
+    ],
+    "独特": [
+      "mcd1.tower.merchants"
+    ],
+    "独特工匠": [
+      "mcd1.tower.merchants"
+    ],
+    "生命": [
+      "mcd1.tower.starter-loadout",
+      "mcd2.balance.health-scaling"
+    ],
+    "生成": [
+      "mcd2.spawn.request-spawn"
+    ],
+    "生成超时": [
+      "mod.battle.timeout"
+    ],
+    "留空": [
+      "mcd1.tower.evidence-gaps"
+    ],
+    "相机": [
+      "mcd2.dimension.killzone-return"
+    ],
+    "相机重置": [
+      "mod.return.blank-world"
+    ],
+    "石墙": [
+      "mod.arena.walls"
+    ],
+    "碰撞": [
+      "mcd2.cover.projectile"
+    ],
+    "神器": [
+      "mcd1.tower.gear-lifecycle"
+    ],
+    "离开高塔": [
+      "mcd1.tower.exit-suspend"
+    ],
+    "稳定标识": [
+      "mcd2.search.index"
+    ],
+    "箭矢": [
+      "mcd1.tower.starter-loadout"
+    ],
+    "索引": [
+      "mcd2.search.index"
+    ],
+    "终局": [
+      "mcd1.tower.final-rewards"
+    ],
+    "结算": [
+      "mcd1.tower.final-rewards"
+    ],
+    "绕墙": [
+      "mcd2.nav.navmesh-bounds",
+      "mod.nav.pathfinding"
+    ],
+    "绕角": [
+      "mcd2.nav.navmesh-bounds",
+      "mod.nav.pathfinding"
+    ],
+    "绕障": [
+      "mcd2.nav.navmesh-bounds",
+      "mod.nav.pathfinding"
+    ],
+    "续局": [
+      "mcd1.tower.exit-suspend"
+    ],
+    "维度切换": [
+      "mcd2.dimension.killzone-return"
+    ],
+    "绿宝石": [
+      "mcd1.tower.emerald-lifecycle",
+      "mcd2.inventory.emerald"
+    ],
+    "绿宝石净变化": [
+      "mod.isolation.gear-emerald"
+    ],
+    "绿宝石掉落": [
+      "mcd2.loot.native-drops-isolation"
+    ],
+    "缩放": [
+      "mcd2.balance.health-scaling"
+    ],
+    "背包": [
+      "mcd1.tower.gear-lifecycle",
+      "mcd2.inventory.snapshot"
+    ],
+    "落点": [
+      "mod.return.blank-world"
+    ],
+    "蛛网": [
+      "mcd2.cover.projectile"
+    ],
+    "血量": [
+      "mcd2.balance.health-scaling"
+    ],
+    "裂隙背景": [
+      "mcd2.lighting.dimension"
+    ],
+    "装备": [
+      "mcd1.tower.gear-lifecycle",
+      "mcd2.inventory.snapshot"
+    ],
+    "装备掉落": [
+      "mcd2.loot.native-drops-isolation"
+    ],
+    "装等公式": [
+      "mcd1.tower.evidence-gaps"
+    ],
+    "角色归属": [
+      "mod.isolation.gear-emerald"
+    ],
+    "证据空白": [
+      "mcd1.tower.evidence-gaps"
+    ],
+    "货币": [
+      "mcd1.tower.emerald-lifecycle",
+      "mcd2.inventory.emerald"
+    ],
+    "贴边": [
+      "mod.nav.pathfinding",
+      "mod.arena.walls"
+    ],
+    "资产": [
+      "mcd2.search.index"
+    ],
+    "起手": [
+      "mcd1.tower.starter-loadout"
+    ],
+    "超时": [
+      "mod.battle.timeout"
+    ],
+    "越界": [
+      "mod.arena.walls"
+    ],
+    "跳墙": [
+      "mcd2.cover.projectile"
+    ],
+    "边界": [
+      "mod.arena.walls"
+    ],
+    "近战绕障": [
+      "mod.nav.pathfinding"
+    ],
+    "返回营地": [
+      "mcd1.tower.exit-suspend"
+    ],
+    "返回锚点": [
+      "mod.return.blank-world"
+    ],
+    "远程后撤": [
+      "mod.nav.pathfinding"
+    ],
+    "迟到回调": [
+      "mod.battle.timeout"
+    ],
+    "退出裂隙": [
+      "mod.return.blank-world"
+    ],
+    "退塔": [
+      "mcd1.tower.exit-suspend"
+    ],
+    "选装": [
+      "mcd1.tower.floor-rewards"
+    ],
+    "逐层": [
+      "mcd1.tower.floor-rewards"
+    ],
+    "通关": [
+      "mcd1.tower.final-rewards"
+    ],
+    "重生": [
+      "mcd2.dimension.killzone-return"
+    ],
+    "铁匠": [
+      "mcd1.tower.merchants"
+    ],
+    "镀金": [
+      "mcd1.tower.merchants"
+    ],
+    "镀金工匠": [
+      "mcd1.tower.merchants"
+    ],
+    "附魔点": [
+      "mcd1.tower.starter-loadout",
+      "mcd1.tower.floor-rewards"
+    ],
+    "隔离": [
+      "mod.isolation.gear-emerald"
+    ],
+    "难度": [
+      "mcd2.balance.health-scaling"
+    ],
+    "零净变化": [
+      "mcd2.inventory.emerald"
+    ],
+    "零带回": [
+      "mod.isolation.gear-emerald"
+    ],
+    "音效": [
+      "mcd2.spawn.audio-cue"
+    ],
+    "预警光圈": [
+      "mcd2.spawn.audio-cue"
+    ],
+    "高塔化身": [
+      "mcd1.tower.starter-loadout"
+    ]
+  },
+  "entries": [
+    {
+      "id": "mcd1.tower.mob-drops",
+      "generation": "mcd1",
+      "title": "高塔怪物掉落（常规怪不掉装备与绿宝石，保留消耗品与灵魂）",
+      "demand": "掉落",
+      "aliases": [
+        "掉落",
+        "怪物掉落",
+        "掉装备",
+        "掉绿宝石",
+        "Mob Drops",
+        "消耗品",
+        "灵魂",
+        "Piggy Bank",
+        "储蓄罐猪"
+      ],
+      "game": "Minecraft Dungeons（一代）· The Tower",
+      "version": "1.12.0.0–1.17.0.0",
+      "locator": {
+        "type": "文献核查",
+        "how": "002 §2.4 掉落分类表：逐类核对普通装备/神器、消耗品、灵魂、主英雄 XP、绿宝石、特殊词条与 Piggy Bank 的掉落结论与依据"
+      },
+      "failureRoutes": [
+        "Piggy Bank 文档冲突：英文 Wiki 将其列入高塔生成表（常规掉装备 + 8–16 绿宝石 + 2 消耗品），与社区「塔内不掉装备/绿宝石」共识冲突，缺官方或反编译掉落表，留空待证。",
+        "Prospector / Lucky Explorer / Death Barter / Emerald Shield 在塔内的底层代码行为无官方或反编译证据，留空待证。",
+        "消耗品精确掉落表与来源拆分（原生怪掉落 vs 词条或楼层机制生成）未公开，留空待证。"
+      ],
+      "verification": {
+        "status": "离线核查·已证实",
+        "level": "n/a",
+        "note": "官方（tower-scour、1.15.0.0 补丁）+ 社区（Dungeons:The_Tower § Items）交叉核查；未做一代实机测试。"
+      },
+      "reusableCases": [
+        "008 隔离原版怪物掉落：只切断裂隙归属怪物的装备/绿宝石掉落，保留主世界对照怪原行为。",
+        "007/010 零带回：局内切断常规装备与绿宝石掉落是零污染最干净范式（002 §四）。"
+      ],
+      "sources": [
+        ".scratch/endless-rift-roadmap/research/002-tower-mechanics.md#L80-L92",
+        ".scratch/endless-rift-roadmap/research/002-tower-mechanics.md#L134-L148"
+      ],
+      "ticketRefs": [
+        "002",
+        "007",
+        "008",
+        "010"
+      ],
+      "stableIds": []
+    },
+    {
+      "id": "mcd1.tower.emerald-lifecycle",
+      "generation": "mcd1",
+      "title": "高塔绿宝石全生命周期（常规零产生、局内零消耗、直接带出为零）",
+      "demand": "绿宝石",
+      "aliases": [
+        "绿宝石",
+        "货币",
+        "Emerald",
+        "分解",
+        "带出",
+        "Adventure Points",
+        "冒险点数"
+      ],
+      "game": "Minecraft Dungeons（一代）· The Tower",
+      "version": "1.12.0.0–1.17.0.0（按层 Adventure Points 自 1.14.1.0）",
+      "locator": {
+        "type": "文献核查",
+        "how": "002 §3.2 绿宝石四阶段生命周期表：产生、拾取、局内消耗/分解、带出主存档"
+      },
+      "failureRoutes": [
+        "常规流程零产生：无宝箱、无碎罐、常规怪不掉、替换装备不产；特殊词条与 Piggy Bank 的底层行为留空待证。",
+        "局内无任何绿宝石消费：三位铁匠全部免费，塔内替换不拆出绿宝石；Death Barter 塔内充能细节留空待证。",
+        "间接路径：Adventure Points 推进赛季奖励树（1.14.1.0 起每层发放），或营地手动拆解带出的 1 件非镀金终局装备；镀金装备拆解产黄金而非绿宝石。"
+      ],
+      "verification": {
+        "status": "离线核查·已证实",
+        "level": "n/a",
+        "note": "社区 + 逆向派生（towerInfo 存档结构无 emerald 字段）+ 官方（Adventure Point 补丁）。"
+      },
+      "reusableCases": [
+        "007 消除绿宝石净变化：退出、清理完成、重进三次核对均等于入场基线。",
+        "010 现阶段零带回：隔离证明前不写主存档货币或印记。"
+      ],
+      "sources": [
+        ".scratch/endless-rift-roadmap/research/002-tower-mechanics.md#L123-L130",
+        ".scratch/endless-rift-roadmap/research/002-tower-mechanics.md#L134-L148"
+      ],
+      "ticketRefs": [
+        "002",
+        "007",
+        "010",
+        "015"
+      ],
+      "stableIds": []
+    },
+    {
+      "id": "mcd1.tower.starter-loadout",
+      "generation": "mcd1",
+      "title": "高塔起手（Tower Avatar 隔离、剑/弓/雇佣兵甲、3 条命）",
+      "demand": "起手",
+      "aliases": [
+        "起手",
+        "初始装备",
+        "开局",
+        "Avatar",
+        "高塔化身",
+        "生命",
+        "尝试次数",
+        "附魔点",
+        "箭矢"
+      ],
+      "game": "Minecraft Dungeons（一代）· The Tower",
+      "version": "1.12.0.0–1.17.0.0（多色 Avatar 与多人共享生命自 1.16.2.0）",
+      "locator": {
+        "type": "文献核查",
+        "how": "002 §2.1 起手表：角色形态、初始装备清单、初始装等与难度、初始生命数、附魔点与箭矢"
+      },
+      "failureRoutes": [
+        "各难度精确起手装等数值与内部初始化公式未见官方公告，留空待证。",
+        "第 0 层是否必给 1 附魔点 + 10 箭、初始箭袋精确数量，中英文 Wiki 有细微差异且无官方数值公告，留空待证。",
+        "1.16.2.0 前曾出现营地自杀把主世界装备带入高塔的漏洞（MCD-7178），说明隔离必须实机验证。"
+      ],
+      "verification": {
+        "status": "离线核查·已证实",
+        "level": "n/a",
+        "note": "官方（tower-scour、1.13.1.0/1.16.2.0 补丁）+ 社区（Dungeons:Tower_Avatar、中文 Wiki 高塔）。"
+      },
+      "reusableCases": [
+        "005 记录入场基线与退出差异（12 槽、物品 UID、绿宝石、经验、倍率）。",
+        "006 恢复原装并清除临时物品。",
+        "045 开局选装手柄导航。"
+      ],
+      "sources": [
+        ".scratch/endless-rift-roadmap/research/002-tower-mechanics.md#L33-L41",
+        ".scratch/endless-rift-roadmap/research/002-tower-mechanics.md#L152-L160"
+      ],
+      "ticketRefs": [
+        "002",
+        "005",
+        "006",
+        "045"
+      ],
+      "stableIds": []
+    },
+    {
+      "id": "mcd1.tower.floor-rewards",
+      "generation": "mcd1",
+      "title": "高塔逐层选装与奖励（清层 1 附魔点 + 5 选 1 或额外 1 点 + 7 层去重）",
+      "demand": "选装",
+      "aliases": [
+        "选装",
+        "奖励",
+        "五选一",
+        "附魔点",
+        "去重",
+        "楼层",
+        "清层",
+        "Boss 层",
+        "逐层"
+      ],
+      "game": "Minecraft Dungeons（一代）· The Tower",
+      "version": "1.12.0.0–1.17.0.0（7 层去重自 1.13.1.0；新旧对比与 Esc 撤销自 1.16.2.0）",
+      "locator": {
+        "type": "文献核查",
+        "how": "002 §2.2 逐层选装与奖励：清层选装界面、旧装替换/背包/分解规则、楼层结构演变、死亡重试与退塔挂起"
+      },
+      "failureRoutes": [
+        "难度曲线（每层约 +7%、floorDifficultyIncrease、多人倍率）为社区反推，官方未公开代码。",
+        "多人倒地救援精确秒数与同步代码未公开，留空待证。",
+        "清层是否强制回满 HP 在不同攻略表述不一，留空待证。",
+        "未清层时强制从菜单退回营地会扣 1 条生命（仅剩 1 命则直接判负），进度回退至上一已完成层。"
+      ],
+      "verification": {
+        "status": "离线核查·已证实",
+        "level": "n/a",
+        "note": "官方（tower-scour、1.13.1.0/1.15.0.0/1.16.2.0/1.17.0.0 补丁）+ 社区 + 逆向派生（D-02/D-03 存档样例）。"
+      },
+      "reusableCases": [
+        "031 配置化三选一（卡牌引擎）与 032 抽卡去重、适配与重抽。",
+        "037 局内装备比较与替换：迁移 1.16.2.0 新旧对比 + Undo + Esc 撤销。",
+        "043 第四房继续与第八房抉择：舍弃 30 层马拉松，改 8 房紧凑结构。"
+      ],
+      "sources": [
+        ".scratch/endless-rift-roadmap/research/002-tower-mechanics.md#L43-L63",
+        ".scratch/endless-rift-roadmap/research/002-tower-mechanics.md#L134-L148"
+      ],
+      "ticketRefs": [
+        "002",
+        "031",
+        "032",
+        "037",
+        "043"
+      ],
+      "stableIds": []
+    },
+    {
+      "id": "mcd1.tower.merchants",
+      "generation": "mcd1",
+      "title": "高塔三位铁匠商人（Powersmith / Uniquesmith / Gildsmith，免费各限 1 次）",
+      "demand": "商人",
+      "aliases": [
+        "商人",
+        "铁匠",
+        "Powersmith",
+        "Uniquesmith",
+        "Gildsmith",
+        "镀金",
+        "独特",
+        "战力工匠",
+        "独特工匠",
+        "镀金工匠"
+      ],
+      "game": "Minecraft Dungeons（一代）· The Tower",
+      "version": "1.12.0.0–1.17.0.0（装等同步修正自 1.13.1.0/1.14.1.0）",
+      "locator": {
+        "type": "文献核查",
+        "how": "002 §2.3 商人表：名称、内部标识、效果、作用范围与限制、装等规则与历史调整，以及位置与顺序演变"
+      },
+      "failureRoutes": [
+        "Powersmith +10 / Uniquesmith +5 / Gildsmith +5 装等提升为中文 Wiki 社区实测，官方未公开精确公式。",
+        "多人模式每人独立使用 1 次为逆向派生强线索（playerMerchantInteractions），官方补丁未明文写死。",
+        "1.13.1.0 前 Gildsmith 镀金已附魔装备会导致附魔点变负（官方已修）。"
+      ],
+      "verification": {
+        "status": "离线核查·已证实",
+        "level": "n/a",
+        "note": "官方（tower-scour、1.13.1.0 补丁）+ 社区（Dungeons:Powersmith/Uniquesmith/Gildsmith）。"
+      },
+      "reusableCases": [
+        "039 局内碎片商店 + 040 铁匠改造局内装备：保留定向打磨爽点，但改用独立局内碎片，与主世界绿宝石物理隔离。",
+        "002 §四：一代铁匠免费无货币，不可照搬免费，需独立碎片形成资源权衡。"
+      ],
+      "sources": [
+        ".scratch/endless-rift-roadmap/research/002-tower-mechanics.md#L65-L78",
+        ".scratch/endless-rift-roadmap/research/002-tower-mechanics.md#L134-L148"
+      ],
+      "ticketRefs": [
+        "002",
+        "039",
+        "040"
+      ],
+      "stableIds": []
+    },
+    {
+      "id": "mcd1.tower.final-rewards",
+      "generation": "mcd1",
+      "title": "高塔最终结算（≥1 Boss 解锁 1–3 候选带走 1 件永久装备 + Adventure Points）",
+      "demand": "结算",
+      "aliases": [
+        "结算",
+        "终局",
+        "带出",
+        "通关",
+        "失败",
+        "永久装备",
+        "Adventure Points",
+        "奖励池",
+        "候选"
+      ],
+      "game": "Minecraft Dungeons（一代）· The Tower",
+      "version": "1.12.0.0–1.17.0.0（按层 Adventure Points 自 1.14.1.0；季节独占装备进池自 1.17.0.0）",
+      "locator": {
+        "type": "文献核查",
+        "how": "002 §2.5 最终结算：触发条件与候选数、奖励池范围、装等与镀金规则、资产清算与真正带出内容、多人差异"
+      },
+      "failureRoutes": [
+        "精确装等分段公式、独特概率与镀金阶数（I–III）概率公式未见官方公开，留空待证。",
+        "多人终局装等锚点（房主最高难度 vs 各自进度）社区有分歧，留空待证。",
+        "0 Boss 失败无装备奖励；1.14.1.0 起每通过 1 层仍给 Adventure Points。"
+      ],
+      "verification": {
+        "status": "离线核查·已证实",
+        "level": "n/a",
+        "note": "官方（tower-scour、1.14.1.0/1.17.0.0 补丁）+ 社区 + 逆向派生（playerSelectedFinalReward）。"
+      },
+      "reusableCases": [
+        "010 隔离永久成长与主线：现阶段零带回，禁止照搬带出逻辑。",
+        "058 第八房结算与下一步：按 Boss 数解锁候选数仅作远期隔离证明后的参考。"
+      ],
+      "sources": [
+        ".scratch/endless-rift-roadmap/research/002-tower-mechanics.md#L94-L108",
+        ".scratch/endless-rift-roadmap/research/002-tower-mechanics.md#L134-L148"
+      ],
+      "ticketRefs": [
+        "002",
+        "010",
+        "058"
+      ],
+      "stableIds": []
+    },
+    {
+      "id": "mcd1.tower.exit-suspend",
+      "generation": "mcd1",
+      "title": "高塔退塔与挂起（守塔人雕像无损续局；未清层强制退塔扣 1 命）",
+      "demand": "回城",
+      "aliases": [
+        "回城",
+        "退塔",
+        "返回营地",
+        "挂起",
+        "续局",
+        "守塔人雕像",
+        "Checkpoint",
+        "离开高塔",
+        "Leave Tower"
+      ],
+      "game": "Minecraft Dungeons（一代）· The Tower",
+      "version": "1.12.0.0–1.17.0.0",
+      "locator": {
+        "type": "文献核查",
+        "how": "002 §2.2 第 4 条「生命回复、死亡重试与退塔挂起」：守塔人雕像 Checkpoint 写 FMissionState.towerInfo；对照 Gaming StackExchange 核证"
+      },
+      "failureRoutes": [
+        "清层后通过守塔人雕像返回营地可无损挂起；未清层时强制从菜单退回营地会扣 1 条生命（仅剩 1 命直接判负），进度回退至上一已完成层。",
+        "多人仅房主登录可续；1.17.0.0 前存在续局死亡软锁（官方已修）。",
+        "1.16.2.0 前挂起后 Leave Tower 会重复打同层且 Boss 计数未更新（官方已修）。"
+      ],
+      "verification": {
+        "status": "离线核查·已证实",
+        "level": "n/a",
+        "note": "官方（1.16.2.0/1.17.0.0 补丁）+ 社区（中文 Wiki 高塔、Gaming StackExchange 409468）+ 逆向派生（towerInfo）。"
+      },
+      "reusableCases": [
+        "011 修复回城空白：主动退出及战斗结束各复测一次，能行走且无遮罩、黑屏或坠落。",
+        "020 代码变更后恢复测试起点：参考挂起快照与续局状态分层。"
+      ],
+      "sources": [
+        ".scratch/endless-rift-roadmap/research/002-tower-mechanics.md#L59-L63",
+        ".scratch/endless-rift-roadmap/research/002-tower-mechanics.md#L94-L108"
+      ],
+      "ticketRefs": [
+        "002",
+        "011",
+        "020"
+      ],
+      "stableIds": []
+    },
+    {
+      "id": "mcd1.tower.gear-lifecycle",
+      "generation": "mcd1",
+      "title": "高塔装备全生命周期（起手/选装/商人产生 → 直接替换退点 → 临时物全销毁 → 唯一永久装带出）",
+      "demand": "装备",
+      "aliases": [
+        "装备",
+        "神器",
+        "背包",
+        "拾取",
+        "替换",
+        "分解",
+        "护符",
+        "MCD-6961",
+        "MCD-7178"
+      ],
+      "game": "Minecraft Dungeons（一代）· The Tower",
+      "version": "1.12.0.0–1.17.0.0",
+      "locator": {
+        "type": "文献核查",
+        "how": "002 §3.1 装备四阶段生命周期表：产生、拾取、局内消耗/分解、带出主存档"
+      },
+      "failureRoutes": [
+        "MCD-6961：失败后部分神器残留主背包（1.13.1.0 修复）。",
+        "MCD-7178：营地自杀把主世界装备带入高塔漏洞（1.16.2.0 修复）。",
+        "塔内无外部 300 格备用背包，仅维持当前穿戴 6 槽；替换直接覆盖旧槽位，旧装消失并自动全额返还塔内附魔点。"
+      ],
+      "verification": {
+        "status": "离线核查·已证实",
+        "level": "n/a",
+        "note": "官方（tower-scour、1.13.1.0、1.16.2.0）+ 社区 + 逆向派生（TOWER-SYSTEM-RESEARCH.md §3.2/§4）。"
+      },
+      "reusableCases": [
+        "006 恢复原装并清除临时物品：验证空槽、同名装备、不可分解护符与多次替换后原物品身份一致。",
+        "015 实机验证离场与隔离：一代两条隔离事故作为 P0 回归对照。",
+        "037 局内装备比较与替换。"
+      ],
+      "sources": [
+        ".scratch/endless-rift-roadmap/research/002-tower-mechanics.md#L114-L121",
+        ".scratch/endless-rift-roadmap/research/002-tower-mechanics.md#L134-L148"
+      ],
+      "ticketRefs": [
+        "002",
+        "006",
+        "015",
+        "037"
+      ],
+      "stableIds": []
+    },
+    {
+      "id": "mcd1.tower.evidence-gaps",
+      "generation": "mcd1",
+      "title": "一代 Tower 七处证据空白与文档冲突（明确留空，不得臆测）",
+      "demand": "待证",
+      "aliases": [
+        "待证",
+        "证据空白",
+        "留空",
+        "文档冲突",
+        "Piggy Bank",
+        "Prospector",
+        "装等公式",
+        "概率公式"
+      ],
+      "game": "Minecraft Dungeons（一代）· The Tower",
+      "version": "1.12.0.0–1.17.0.0",
+      "locator": {
+        "type": "文献核查",
+        "how": "002 §五 证据空白与待证项清单：7 项逐条列出并标注留空/待证"
+      },
+      "failureRoutes": [
+        "7 项留空：起手装等公式、终局装等分段与概率公式、消耗品精确掉落表、特殊词条底层行为、Piggy Bank 冲突、第 0 层奖励与初始箭袋、多人终局装等锚点与救援秒数。",
+        "攻略推荐不能证明内部实现；官方补丁未写死的数值不得当作公式引用。"
+      ],
+      "verification": {
+        "status": "留空待证",
+        "level": "n/a",
+        "note": "逐项标注为留空/待证，禁止在后续工单当作已证实事实引用。"
+      },
+      "reusableCases": [
+        "004 检索结果必须显式展示失败路线与验证状态，遇到留空项不得越级断言。",
+        "002/003 的「不得因静态检查通过而宣称真实游戏行为已验证」约束示例。"
+      ],
+      "sources": [
+        ".scratch/endless-rift-roadmap/research/002-tower-mechanics.md#L152-L160"
+      ],
+      "ticketRefs": [
+        "002",
+        "004"
+      ],
+      "stableIds": []
+    },
+    {
+      "id": "mcd2.spawn.request-spawn",
+      "generation": "mcd2",
+      "title": "二代刷怪子系统与生成接口（ActorSpawnSubsystem.RequestSpawnActorBP）",
+      "demand": "刷怪",
+      "aliases": [
+        "刷怪",
+        "怪物生成",
+        "出生",
+        "生成",
+        "波次",
+        "RequestSpawnActorBP",
+        "ActorSpawnSubsystem",
+        "RequestSpawnActorGroupBP",
+        "SW.Mob"
+      ],
+      "game": "Minecraft Dungeons II（二代）",
+      "version": "1.2.2.0（NeoRuneExtended.Sdk 1.2.0）",
+      "locator": {
+        "type": "离线索引",
+        "how": "003 §3.1 刷怪域：稳定标识 mcd2:type:/Script/SWCoreGameplay.ActorSpawnSubsystem 与 mcd2:func:/Script/SWCoreGameplay.ActorSpawnSubsystem#RequestSpawnActorBP；C# 绑定 UE.SWCoreGameplay.UActorSpawnSubsystem"
+      },
+      "failureRoutes": [
+        "OnActorSpawned / OnConstructedActorSpawnFailed 仅为 name_only（反射存在、C# 未暴露），不能直接订阅，需 ResponseInterfaceObject + 超时兜底。",
+        "RequestSpawnActorBP 失败回调不暴露详细错误码（028 已记）。",
+        "RequestSpawnActorGroupBP 仅 binding_callable，尚未在裂隙项目实机验证。",
+        "生成失败曾直接进入停止状态且场地未释放；0.4.6 以 8 秒生成超时、迟到回调单独清理与重复回调去重兜底（014/028）。"
+      ],
+      "verification": {
+        "status": "实机已验证",
+        "level": "live_verified",
+        "note": "StageF 0.7.0 26/26 Zombie、BossProbe 0.1.1/0.4.4 实机生成 SW.Mob.Zombie、SW.Mob.Witch.Type3；失败回调细节与剩余成员分级见 note 与覆写表。"
+      },
+      "reusableCases": [
+        "028 独立刷怪与逐个核对结果（RiftWaveDirector.cs、RGSP046）。",
+        "029 首批差异化敌群 / 030 第八房独立首领。",
+        "064 刷怪视听反馈（NS_GenericMobSpawn / Wwise 音效）。"
+      ],
+      "sources": [
+        ".scratch/endless-rift-roadmap/research/003-mcd2-index.md#L71-L80",
+        ".scratch/endless-rift-roadmap/evidence/046-validation.md#L17-L19",
+        "probes/RiftBossProbe-0.4.6/RiftWaveDirector.cs#L170-L190"
+      ],
+      "ticketRefs": [
+        "003",
+        "028",
+        "029",
+        "030",
+        "064"
+      ],
+      "stableIds": [
+        "mcd2:type:/Script/SWCoreGameplay.ActorSpawnSubsystem",
+        "mcd2:func:/Script/SWCoreGameplay.ActorSpawnSubsystem#RequestSpawnActorBP",
+        "mcd2:func:/Script/SWCoreGameplay.ActorSpawnSubsystem#RequestSpawnActorGroupBP",
+        "mcd2:prop:/Script/SWCoreGameplay.ActorSpawnSubsystem#OnActorSpawned",
+        "mcd2:prop:/Script/SWCoreGameplay.ActorSpawnSubsystem#OnConstructedActorSpawnFailed"
+      ]
+    },
+    {
+      "id": "mcd2.spawn.audio-cue",
+      "generation": "mcd2",
+      "title": "刷怪视听反馈（GameplayCue 预警光圈、Niagara 爆发、Wwise 音效）",
+      "demand": "刷怪音效",
+      "aliases": [
+        "刷怪音效",
+        "出生特效",
+        "特效",
+        "音效",
+        "预警光圈",
+        "Niagara",
+        "GameplayCue",
+        "NS_GenericMobSpawn",
+        "Wwise",
+        "SpiceWood"
+      ],
+      "game": "Minecraft Dungeons II（二代）",
+      "version": "1.2.2.0（NeoRuneExtended.Sdk 1.2.0）",
+      "locator": {
+        "type": "离线索引",
+        "how": "003 §3.1 视听特效接口行 + stageG-042 §三：ExecuteGameplayCueOnActor / SpawnSystemAtLocation / PostEventAtLocation 及对应资产稳定标识"
+      },
+      "failureRoutes": [
+        "0.4.6 ModActor.cs 刷怪音效路径写成 SpiceWood（大写 W），磁盘规范为小写 Spicewood，打包/跨层查表有风险（交 064）。",
+        "ExecuteGameplayCueOnActor / SpawnSystemAtLocation / PostEventAtLocation 均仅 binding_callable，实机视听效果未验收。"
+      ],
+      "verification": {
+        "status": "离线核查·待实机",
+        "level": "binding_callable",
+        "note": "0.4.2–0.4.6 离线编译与审计通过，实机特效/音效专项验收待 064。"
+      },
+      "reusableCases": [
+        "064 刷怪、击杀、强化和传送反馈。",
+        "stageG-042 §三：脚底预警光圈 Cue / 通用爆发粒子 / 原版 Wwise 音效调用样例。"
+      ],
+      "sources": [
+        ".scratch/endless-rift-roadmap/research/003-mcd2-index.md#L71-L80",
+        "STAGE-G-NEXT/original/STAGE-G-HANDOFF/research/stageG-042-navmesh-gear-spawnvfx.md#L36-L40",
+        ".scratch/endless-rift-roadmap/evidence/046-validation.md#L17-L19"
+      ],
+      "ticketRefs": [
+        "003",
+        "064"
+      ],
+      "stableIds": [
+        "mcd2:func:/Script/GameplayAbilities.GameplayCueFunctionLibrary#ExecuteGameplayCueOnActor",
+        "mcd2:func:/Script/Niagara.NiagaraFunctionLibrary#SpawnSystemAtLocation",
+        "mcd2:func:/Script/MSAudioRuntime.MSAudioStatics#PostEventAtLocation",
+        "mcd2:asset:/Game/Spicewood/FX/Mob/NS_GenericMobSpawn",
+        "mcd2:asset:/Game/Spicewood/Audio/Wwise/Events/Spicewood/Mobs/Mob_spawn/Spawn/sfx_mob_spawn_medium_Play"
+      ]
+    },
+    {
+      "id": "mcd2.inventory.snapshot",
+      "generation": "mcd2",
+      "title": "二代背包与装备槽（快照、临时穿戴、护符槽与清理）",
+      "demand": "背包",
+      "aliases": [
+        "背包",
+        "装备",
+        "快照",
+        "护符槽",
+        "InventoryManagerComponent",
+        "GetEquippedItems",
+        "GetAllItems",
+        "SpawnAndEquipItem",
+        "EquipItem",
+        "TrySalvageItems"
+      ],
+      "game": "Minecraft Dungeons II（二代）",
+      "version": "1.2.2.0（NeoRuneExtended.Sdk 1.2.0）",
+      "locator": {
+        "type": "离线索引",
+        "how": "003 §3.2 背包与装备槽表：稳定标识 mcd2:type:/Script/InventorySystem.InventoryManagerComponent、mcd2:func:/Script/Dungeons.ActorUtil#SpawnAndEquipItem、mcd2:func:/Script/InventorySystem.InventoryHelperLibrary#TrySalvageItems 等"
+      },
+      "failureRoutes": [
+        "GetEnchantmentEffect 与 OnInventoryChanged 仅 name_only，C# 不可直接调用或订阅。",
+        "0.4.3 对宠物护符未自动绑定 Talisman.Slot1..3，需显式 EquipItem 与 SetItemStackCount(0) 清零。",
+        "TrySalvageItems 会附带产出绿宝石，需配合 007/015 核验零净变化。",
+        "GetEquippedItems 跨真实重启的 SessionUID 稳定性待实机核查。",
+        "完整离场还原与零污染闭环待 006/007/015 实机确认。"
+      ],
+      "verification": {
+        "status": "实机已验证",
+        "level": "live_verified",
+        "note": "仅组件获取、GetEquippedItems/GetAllItems 快照与 SpawnAndEquipItem 临时发装为 live_verified；换装/清理/堆叠清零等接口为 binding_callable。"
+      },
+      "reusableCases": [
+        "005/006 基线与恢复（RiftArmory.cs / RiftBaseline.cs）。",
+        "009 异常恢复与角色归属校验。",
+        "007 消除绿宝石净变化。"
+      ],
+      "sources": [
+        ".scratch/endless-rift-roadmap/research/003-mcd2-index.md#L82-L91",
+        ".scratch/endless-rift-roadmap/evidence/046-validation.md#L3-L7",
+        ".scratch/endless-rift-roadmap/evidence/046-validation.md#L21-L27",
+        "probes/RiftBossProbe-0.4.6/RiftArmory.cs#L35-L45"
+      ],
+      "ticketRefs": [
+        "003",
+        "005",
+        "006",
+        "007",
+        "009"
+      ],
+      "stableIds": [
+        "mcd2:type:/Script/InventorySystem.InventoryManagerComponent",
+        "mcd2:func:/Script/InventorySystem.InventoryManagerComponent#GetEquippedItems",
+        "mcd2:func:/Script/InventorySystem.InventoryManagerComponent#GetAllItems",
+        "mcd2:func:/Script/InventorySystem.InventoryManagerComponent#EquipItem",
+        "mcd2:func:/Script/InventorySystem.InventoryManagerComponent#UnequipItemFromSlot",
+        "mcd2:func:/Script/InventorySystem.InventoryManagerComponent#SetItemStackCount",
+        "mcd2:func:/Script/InventorySystem.InventoryManagerComponent#UpgradeItemPower",
+        "mcd2:func:/Script/Dungeons.ActorUtil#SpawnAndEquipItem",
+        "mcd2:func:/Script/InventorySystem.InventoryHelperLibrary#TrySalvageItems",
+        "mcd2:func:/Script/InventorySystem.InventoryManagerComponent#GetEnchantmentEffect",
+        "mcd2:prop:/Script/InventorySystem.InventoryManagerComponent#OnInventoryChanged"
+      ]
+    },
+    {
+      "id": "mcd2.inventory.emerald",
+      "generation": "mcd2",
+      "title": "二代绿宝石与货币隔离（分解产绿宝石、堆叠清零、余额只读校正）",
+      "demand": "绿宝石",
+      "aliases": [
+        "绿宝石",
+        "货币",
+        "余额",
+        "分解",
+        "TrySalvageItems",
+        "SetItemStackCount",
+        "零净变化"
+      ],
+      "game": "Minecraft Dungeons II（二代）",
+      "version": "1.2.2.0（NeoRuneExtended.Sdk 1.2.0）",
+      "locator": {
+        "type": "离线索引",
+        "how": "003 §3.2 换装与清理接口行（TrySalvageItems 产绿宝石、SetItemStackCount 清零）+ 046「006、007、009、010 角色隔离」段"
+      },
+      "failureRoutes": [
+        "TrySalvageItems 会附带产出绿宝石；余额未知或不可读时不得写零，只在校验活动角色与基线后校正已知余额。",
+        "重复执行恢复不得增加或扣减货币；重进后已有成功还原记录时仅比较，不反复覆盖余额。",
+        "禁用永久印记收支和局内统计持久化（010）。"
+      ],
+      "verification": {
+        "status": "离线核查·待实机",
+        "level": "binding_callable",
+        "note": "0.4.6 离线模拟覆盖 0、500 与不可读余额；真机待 007/015 确认。"
+      },
+      "reusableCases": [
+        "007 消除绿宝石净变化：退出、清理完成、重进三次核对均等于入场基线。",
+        "015 实机验证离场与隔离。"
+      ],
+      "sources": [
+        ".scratch/endless-rift-roadmap/research/003-mcd2-index.md#L82-L91",
+        ".scratch/endless-rift-roadmap/evidence/046-validation.md#L21-L27"
+      ],
+      "ticketRefs": [
+        "003",
+        "007",
+        "010",
+        "015"
+      ],
+      "stableIds": [
+        "mcd2:type:/Script/InventorySystem.InventoryManagerComponent",
+        "mcd2:func:/Script/InventorySystem.InventoryHelperLibrary#TrySalvageItems",
+        "mcd2:func:/Script/InventorySystem.InventoryManagerComponent#SetItemStackCount"
+      ]
+    },
+    {
+      "id": "mcd2.lighting.dimension",
+      "generation": "mcd2",
+      "title": "二代维度光照与裂隙深渊背景（BlendableLightingVolume、三层深渊材质、后处理暗角）",
+      "demand": "光照",
+      "aliases": [
+        "光照",
+        "天空盒",
+        "裂隙背景",
+        "深渊",
+        "BlendableLightingVolume",
+        "MI_RiftPortal",
+        "MI_RiftFog",
+        "M_SolidColour_Unlit",
+        "暗角"
+      ],
+      "game": "Minecraft Dungeons II（二代）",
+      "version": "1.2.2.0（NeoRuneExtended.Sdk 1.2.0）",
+      "locator": {
+        "type": "离线索引",
+        "how": "003 §3.3 维度光照与深渊背景表 + stageG-044-dimension-isolation：mcd2:type:/Script/WorldLightRig.BlendableLightingVolume 与三层材质资产稳定标识"
+      },
+      "failureRoutes": [
+        "0.4.4 单次入房采样（light1/void7）不能证明全程观感与回城光照复原，不越级标 live_verified，待 011/055 实机。",
+        "禁止 ULevelStreaming.SetShouldBeVisible(false)（WorldPartition 每帧覆盖并拆毁主世界物理/任务 Actor）；禁止 OpenLevel。",
+        "水平远移 400,000+ 会触发 World Partition 卸载主世界并超出 NavMesh 边界。"
+      ],
+      "verification": {
+        "status": "离线核查·待实机",
+        "level": "binding_callable",
+        "note": "光照体与深渊材质标接口可调用；单次采样不能证明全程观感与回城复原。"
+      },
+      "reusableCases": [
+        "011 修复回城空白（退出销毁即还原 SW.Lighting.Overworld）。",
+        "055 裂隙背景与光照修整。",
+        "stageG-044-dimension-isolation §二：0.4.4 三层零碰撞深渊包围盒。"
+      ],
+      "sources": [
+        ".scratch/endless-rift-roadmap/research/003-mcd2-index.md#L93-L102",
+        "STAGE-G-NEXT/original/STAGE-G-HANDOFF/research/stageG-044-dimension-isolation.md#L11-L23"
+      ],
+      "ticketRefs": [
+        "003",
+        "011",
+        "055"
+      ],
+      "stableIds": [
+        "mcd2:type:/Script/WorldLightRig.BlendableLightingVolume",
+        "mcd2:prop:/Script/WorldLightRig.BlendableLightingVolume#AreaPreset",
+        "mcd2:type:/Script/WorldLightRig.AreaLightPresets",
+        "mcd2:type:/Script/Engine.PostProcessVolume",
+        "mcd2:asset:/Game/Spicewood/Materials/Master/M_SolidColour_Unlit",
+        "mcd2:asset:/Game/Spicewood/Art/Blueprints/Rift/Materials/MI_RiftPortal",
+        "mcd2:asset:/Game/Spicewood/Art/Blueprints/Rift/Materials/MI_RiftFog",
+        "mcd2:asset:/Engine/BasicShapes/Cube"
+      ]
+    },
+    {
+      "id": "mcd2.dimension.killzone-return",
+      "generation": "mcd2",
+      "title": "二代维度切换与坠落重生（无 OpenLevel；KillBlockVolume → GA_HandleKillzone → KnownSafePositions 安全点；相机瞬切）",
+      "demand": "回城",
+      "aliases": [
+        "回城",
+        "坠落",
+        "重生",
+        "安全点",
+        "KillZ",
+        "KillBlockVolume",
+        "HandleKillzone",
+        "KnownSafePositions",
+        "相机",
+        "维度切换"
+      ],
+      "game": "Minecraft Dungeons II（二代）",
+      "version": "1.2.2.0（NeoRuneExtended.Sdk 1.2.0）",
+      "locator": {
+        "type": "文献核查",
+        "how": "stageG-native-dimension-and-killzone §一~§四：原生维度切换、相机瞬切 3 步、KillZ 根因、KillBlockVolume/HandleKillzone/KnownSafePositions 坠落重生链路"
+      },
+      "failureRoutes": [
+        "Z=-18000 低于世界 KillZ，刷出的敌人（含 1000HP Boss）256ms 内被 FellOutOfWorld 瞬杀。",
+        "全游戏无独立筛界 .umap；UProceduralAreaMissionSubsystem / UWorldTeleportHandlerSubsystem 等在 1.2.2.0 反射面均无暴露函数，UDoorTeleportationSubsystem 仅内部 Overlap 回调无 Teleport() 入口。",
+        "瞬移后相机从高处缓慢插值下坠：CameraSpringArm 启用 bEnableCameraLag，PreviousDesiredLoc 滞留旧坐标。",
+        "Z=+18000 超出原点导航体顶面 +6900cm（见 mcd2.nav.navmesh-bounds）；远距 (-600000,-600000) 超出导航边界。"
+      ],
+      "verification": {
+        "status": "离线核查·待实机",
+        "level": "binding_callable",
+        "note": "原生接口与反射边界经离线核查；维度/回城行为仍需实机确认。"
+      },
+      "reusableCases": [
+        "011 回城空白：RGRT046 ground/move/land/cam/light/cue 分项 + 五次自动尝试后退出重试。",
+        "025/026 导航与边界。",
+        "stageG-native §四：移除空气墙，进房写入 KnownSafePositions，双层原版触发。"
+      ],
+      "sources": [
+        "STAGE-G-NEXT/original/STAGE-G-HANDOFF/research/stageG-native-dimension-and-killzone.md#L11-L26",
+        "STAGE-G-NEXT/original/STAGE-G-HANDOFF/research/stageG-native-dimension-and-killzone.md#L29-L36",
+        "STAGE-G-NEXT/original/STAGE-G-HANDOFF/research/stageG-native-dimension-and-killzone.md#L39-L44",
+        "STAGE-G-NEXT/original/STAGE-G-HANDOFF/research/stageG-native-dimension-and-killzone.md#L47-L58"
+      ],
+      "ticketRefs": [
+        "011",
+        "025",
+        "026"
+      ],
+      "stableIds": []
+    },
+    {
+      "id": "mcd2.nav.navmesh-bounds",
+      "generation": "mcd2",
+      "title": "二代 NavMesh 导航边界与绕墙根因（Z=+9500 原点导航体、Dynamic RecastNavMesh、navMeshReady 交还原版 StateTree）",
+      "demand": "绕墙",
+      "aliases": [
+        "绕墙",
+        "卡墙",
+        "寻路",
+        "导航",
+        "NavMesh",
+        "撞墙",
+        "绕障",
+        "MoveToActor",
+        "StateTree",
+        "navMeshReady",
+        "绕角"
+      ],
+      "game": "Minecraft Dungeons II（二代）",
+      "version": "1.2.2.0（NeoRuneExtended.Sdk 1.2.0）",
+      "locator": {
+        "type": "源码检查",
+        "how": "stageG-044-ai-navmesh-collision-balance §一/§二（导航体范围、Z=+9500、Dynamic RecastNavMesh、navMeshReady 交还原版 StateTree）+ stageG-042 §一 + 0.4.6 ModActor.cs TickEnemyAiMovement"
+      },
+      "failureRoutes": [
+        "0.4.3 房间放 Z=+18000 超出导航体顶面 +6900cm，K2_ProjectPointToNavigation 恒假，TickEnemyAiMovement 每 0.55s 调 MoveToActor(bUsePathfinding:false) 直线撞墙并打断 StateTree。",
+        "流送坐标 (-600000,-600000,+18000) 距原点 848,528 UU，超出 Overworld 导航边界与 InvokersMaximumDistanceFromSeed 限制（RiftCircuit8 站桩根因）。",
+        "0.4.4 起：Z=+9500、ARecastNavMesh RuntimeGeneration=Dynamic、bRebuildAtRuntime=true；navMeshReady 后必须 100% 交还原版 StateTree，仅 NavMesh 未就绪时用 2D 绕角兜底（兜底不抢控制）。",
+        "0.4.6 遥测：RGNAV046 记录 start/readyMs/changes/native/orders/det/rescue，区分首帧 nav0 与全程不可用。"
+      ],
+      "verification": {
+        "status": "离线核查·待实机",
+        "level": "n/a",
+        "note": "根因来自离线解码与源码核查；0.4.6 离线仿真通过，真机绕障与卡墙时长待 025/026 实测。"
+      },
+      "reusableCases": [
+        "025 持续追踪导航与卡墙（RGNAV046）。",
+        "026 修复近战绕障与远程后撤（同一石柱两侧检验近战/远程/蜘蛛）。",
+        "013 贴边怪物回中（0.4.5 FindLanding，RGBD045/046）。"
+      ],
+      "sources": [
+        "STAGE-G-NEXT/original/STAGE-G-HANDOFF/research/stageG-044-ai-navmesh-collision-balance.md#L7-L16",
+        "STAGE-G-NEXT/original/STAGE-G-HANDOFF/research/stageG-042-navmesh-gear-spawnvfx.md#L8-L17",
+        ".scratch/endless-rift-roadmap/evidence/046-validation.md#L13-L15",
+        "probes/RiftBossProbe-0.4.6/ModActor.cs#L1882-L1905",
+        "probes/RiftBossProbe-0.4.6/RiftArenaBuilder.cs#L293-L300"
+      ],
+      "ticketRefs": [
+        "025",
+        "026",
+        "013"
+      ],
+      "stableIds": []
+    },
+    {
+      "id": "mcd2.cover.projectile",
+      "generation": "mcd2",
+      "title": "掩体挡箭、挡网与防跳墙（ECC_GameTraceChannel9、Overlap 事件与 420cm 高度）",
+      "demand": "掩体",
+      "aliases": [
+        "掩体",
+        "挡箭",
+        "蛛网",
+        "投射物",
+        "跳墙",
+        "碰撞",
+        "ECC_GameTraceChannel9",
+        "SetGenerateOverlapEvents",
+        "CanCharacterStepUpOn"
+      ],
+      "game": "Minecraft Dungeons II（二代）",
+      "version": "1.2.2.0（NeoRuneExtended.Sdk 1.2.0）",
+      "locator": {
+        "type": "源码检查",
+        "how": "stageG-044-ai-navmesh-collision-balance §三：BP_Projectile / BP_SpiderWebProj 通道与 Overlap 行为、JumpZVelocity/MaxStepHeight、修复清单"
+      },
+      "failureRoutes": [
+        "BP_Projectile（含骷髅箭）与 BP_SpiderWebProj 的 ObjectType=ECC_GameTraceChannel9(22)，对 WorldStatic 走 ECR_Overlap（蛛网对 WorldDynamic 为 ECR_Ignore），而 AStaticMeshActor 默认 bGenerateOverlapEvents=false，导致全部穿墙。",
+        "BP_PlayerCharacter JumpZVelocity=1440cm/s、MaxStepHeight=110cm，玩家可登顶 370~420cm。",
+        "修复：ECC_WorldStatic + 全通道 ECR_Block + SetGenerateOverlapEvents(true)，掩体升至 420cm + CanCharacterStepUpOn=ECB_No + WalkableSlope_Unwalkable。"
+      ],
+      "verification": {
+        "status": "离线核查·待实机",
+        "level": "n/a",
+        "note": "离线解码与源码核查；实机挡箭/挡网/防跳墙待 027 验收。"
+      },
+      "reusableCases": [
+        "027 掩体挡箭、挡网与防跳墙（同一石柱两侧分别检验近战、远程与蜘蛛）。",
+        "RiftArenaBuilder.cs 掩体挂 UDungeonsNavModifierComponent(UNavArea_Null) 挖空导航。"
+      ],
+      "sources": [
+        "STAGE-G-NEXT/original/STAGE-G-HANDOFF/research/stageG-044-ai-navmesh-collision-balance.md#L18-L21",
+        "probes/RiftBossProbe-0.4.6/RiftArenaBuilder.cs#L100-L130"
+      ],
+      "ticketRefs": [
+        "027"
+      ],
+      "stableIds": []
+    },
+    {
+      "id": "mcd2.balance.health-scaling",
+      "generation": "mcd2",
+      "title": "二代原版怪物基础血量与威胁等级缩放（HealthMax 而非 MaxHealth，R1→R7 平滑递增）",
+      "demand": "血量",
+      "aliases": [
+        "血量",
+        "生命",
+        "难度",
+        "缩放",
+        "威胁等级",
+        "HealthMax",
+        "ATR_Health",
+        "伤害",
+        "120HP"
+      ],
+      "game": "Minecraft Dungeons II（二代）",
+      "version": "1.2.2.0（NeoRuneExtended.Sdk 1.2.0）",
+      "locator": {
+        "type": "源码检查",
+        "how": "stageG-044-ai-navmesh-collision-balance §四（ATR_Health.HealthMax、CT_GlobalDifficultySettings 缩放）+ stageG-native §五（HealthMax 写入顺序）"
+      },
+      "failureRoutes": [
+        "ATR_Health 上限属性名是 HealthMax（不是 MaxHealth）；必须先 SetNumericAttributeBase(HealthMax) 再设 Health，否则被 PreAttributeBaseChange 钳回原版小怪默认值（8/12/20）。",
+        "写死 120 HP 会覆盖原版血量：Skeleton 7 / Zombie 8 / Spider 15 / Creeper 17 / Pillager 20 / Vindicator 25 / Witch(Type2) 460 / Witch.Type3 1000~1200，玩家 100 HP。",
+        "TL1=1.00× … TL20=2.78×（CT_GlobalDifficultySettings）；R1=1.00× → R7=2.25× 为当前项目标定，实机待测。"
+      ],
+      "verification": {
+        "status": "离线核查·待实机",
+        "level": "n/a",
+        "note": "原版数值来自离线解码；按房倍率与实机手感待 029/030 验证。"
+      },
+      "reusableCases": [
+        "029 首批差异化敌群。",
+        "030 第八房独立首领。",
+        "stageG-044 §四：开局降回基础 3 件白装 + 1.0× 攻击倍率，通过局内选卡与铁匠成长。"
+      ],
+      "sources": [
+        "STAGE-G-NEXT/original/STAGE-G-HANDOFF/research/stageG-044-ai-navmesh-collision-balance.md#L23-L26",
+        "STAGE-G-NEXT/original/STAGE-G-HANDOFF/research/stageG-native-dimension-and-killzone.md#L61-L64"
+      ],
+      "ticketRefs": [
+        "029",
+        "030"
+      ],
+      "stableIds": []
+    },
+    {
+      "id": "mcd2.loot.native-drops-isolation",
+      "generation": "mcd2",
+      "title": "二代原版怪物掉落隔离（仅裂隙归属怪物阻止装备/绿宝石进入主世界经济）",
+      "demand": "掉落",
+      "aliases": [
+        "掉落",
+        "原版掉落",
+        "怪物掉落",
+        "装备掉落",
+        "绿宝石掉落",
+        "掉落隔离",
+        "XPYieldMultiplier",
+        "主世界对照"
+      ],
+      "game": "Minecraft Dungeons II（二代）· 无尽裂隙 Mod",
+      "version": "1.2.2.0 / Mod 0.4.6（工单 008 待认领）",
+      "locator": {
+        "type": "文献核查",
+        "how": "008 工单交付目标与验收 + 046「006、007、009、010 角色隔离」段（XPYieldMultiplier 仅对本局生成的敌人）+ 002 §四迁移对照"
+      },
+      "failureRoutes": [
+        "无安全拦截能力时必须报告缺口，不能用全图清物品代替（008 验收）。",
+        "0.4.6 仅尝试对本局生成的敌人设置 XPYieldMultiplier，未重写任务、等级和经验；独立阻止原版装备与绿宝石掉落另见 008，尚未实现或实机。",
+        "主世界对照怪必须保持原行为；裂隙碎片独立结算。",
+        "XPYieldMultiplier 是否影响掉落表未经实机证实；需检查测试角色的掉落、附魔属性与任务。"
+      ],
+      "verification": {
+        "status": "离线核查·待实机",
+        "level": "n/a",
+        "note": "008 待认领；046 仅离线模拟与约束说明；不得宣称已隔离原版掉落。"
+      },
+      "reusableCases": [
+        "008 隔离原版怪物掉落（普通怪、首领、召唤物各验一次，检查死亡点、自动拾取与背包变化）。",
+        "015 实机验证离场与隔离。",
+        "002 §四：局内切断常规装备与绿宝石掉落是零污染最干净范式。"
+      ],
+      "sources": [
+        ".scratch/endless-rift-roadmap/issues/008-loot-isolation.md#L15-L25",
+        ".scratch/endless-rift-roadmap/evidence/046-validation.md#L21-L27",
+        ".scratch/endless-rift-roadmap/research/002-tower-mechanics.md#L145-L145"
+      ],
+      "ticketRefs": [
+        "008",
+        "015",
+        "007"
+      ],
+      "stableIds": []
+    },
+    {
+      "id": "mcd2.search.index",
+      "generation": "mcd2",
+      "title": "二代 1.2.2.0 接口与资产索引工具（Mcd2Index 稳定标识、三级证据与跨版本差异）",
+      "demand": "索引",
+      "aliases": [
+        "索引",
+        "扫描",
+        "接口",
+        "资产",
+        "版本差异",
+        "Mcd2Index",
+        "稳定标识",
+        "name_only",
+        "binding_callable",
+        "live_verified"
+      ],
+      "game": "Minecraft Dungeons II（二代）",
+      "version": "1.2.2.0（NeoRuneExtended.Sdk 1.2.0；对照 1.1.2.0 / NeoRune.Sdk 1.0.0）",
+      "locator": {
+        "type": "离线索引",
+        "how": "003 §一/§二/§五 + tools/Mcd2Index/scan.mjs 与 test-index.mjs：mcd2:type/func/prop/sdk/asset 稳定标识与三级证据分级"
+      },
+      "failureRoutes": [
+        "检出 2 个缺失主 .uasset 的孤立 .ubulk（ForestA1 与 Generic 下 SM_Campfire），编目时不可直接引用。",
+        "检出 4 个 .ushaderbytecode 非 UE 逻辑资产（着色器缓存）。",
+        "1.1.2.0 无解包资产，diff 如实输出 skipped_one_side_missing_assets。",
+        "0.4.6 ModActor.cs 刷怪音效路径 SpiceWood 大小写与磁盘规范 Spicewood 不一致（交 064）。"
+      ],
+      "verification": {
+        "status": "离线核查·已证实",
+        "level": "n/a",
+        "note": "重复扫描 overallHash 一致（e66d5b19…），test-index.mjs 断言通过；未启动游戏。"
+      },
+      "reusableCases": [
+        "004 中文需求检索工具的知识来源。",
+        "050 按地貌编目二代场景资产（需本机解包资产目录）。",
+        "061 发布包自动校验（可复用稳定标识与哈希思路）。"
+      ],
+      "sources": [
+        ".scratch/endless-rift-roadmap/research/003-mcd2-index.md#L16-L63",
+        ".scratch/endless-rift-roadmap/evidence/003-game-index.md#L13-L33"
+      ],
+      "ticketRefs": [
+        "003",
+        "004",
+        "050",
+        "064"
+      ],
+      "stableIds": []
+    },
+    {
+      "id": "mod.return.blank-world",
+      "generation": "mod",
+      "title": "回城空白修复（0.4.6 锚点 + 落点双重校验，RGRT046 分项与 5 次自动重试）",
+      "demand": "回城",
+      "aliases": [
+        "回城",
+        "回城空白",
+        "主世界空白",
+        "退出裂隙",
+        "传送失败",
+        "RGRT046",
+        "落点",
+        "相机重置",
+        "返回锚点"
+      ],
+      "game": "Endless Rift Mod · RiftBossProbe",
+      "version": "0.4.6（当前测试版 0.4.5）",
+      "locator": {
+        "type": "源码检查",
+        "how": "probes/RiftBossProbe-0.4.6/ModActor.cs 的 TryReturn 与 RGRT046 遥测（ground/move/land/cam/light/cue）+ evidence/046「011 回城」段"
+      },
+      "failureRoutes": [
+        "0.4.4 报告回城主世界空白；0.4.5 离线复核明确「不证明 011 回城空白已修复」。",
+        "模拟缺地面和传送被拒绝两条路径；五次自动尝试后可通过退出重试；传送失败保留场地与重试入口。",
+        "RGRT046 的 ground/move/land/cam/light/cue 分项用于区分位置故障与渲染故障；环境恢复与渲染仍需实机确认。",
+        "回城未完成时禁止开始下一轮或重置（源码提示「请先完成回城」）。"
+      ],
+      "verification": {
+        "status": "离线核查·待实机",
+        "level": "n/a",
+        "note": "0.4.6 离线仿真通过；011 状态 playtest 待玩家实机。"
+      },
+      "reusableCases": [
+        "011 修复回城空白（主动退出及战斗结束各复测一次，能行走且无遮罩、黑屏或坠落）。",
+        "015 实机验证离场与隔离。",
+        "055 裂隙背景与光照修整（回城光照复原）。"
+      ],
+      "sources": [
+        ".scratch/endless-rift-roadmap/evidence/046-validation.md#L9-L11",
+        "probes/RiftBossProbe-0.4.6/ModActor.cs#L2310-L2340",
+        "probes/RiftBossProbe-0.4.6/ModActor.cs#L2273-L2295",
+        ".scratch/endless-rift-roadmap/evidence/045-arena.md#L13-L13"
+      ],
+      "ticketRefs": [
+        "011",
+        "015",
+        "055"
+      ],
+      "stableIds": []
+    },
+    {
+      "id": "mod.nav.pathfinding",
+      "generation": "mod",
+      "title": "0.4.6 近战绕障与远程后撤（navMeshReady 交还原版 StateTree，未就绪时 2D 绕角兜底）",
+      "demand": "绕墙",
+      "aliases": [
+        "绕墙",
+        "卡墙",
+        "绕障",
+        "绕角",
+        "后撤",
+        "远程后撤",
+        "近战绕障",
+        "兜底",
+        "RGNAV046",
+        "贴边",
+        "回拉",
+        "FindLanding"
+      ],
+      "game": "Endless Rift Mod · RiftBossProbe",
+      "version": "0.4.6（当前测试版 0.4.5）",
+      "locator": {
+        "type": "源码检查",
+        "how": "probes/RiftBossProbe-0.4.6/ModActor.cs TickEnemyAiMovement 与 RiftArenaBuilder.TryComputeDetourWaypoint + evidence/046「025 导航」段"
+      },
+      "failureRoutes": [
+        "0.4.4 及以前怪物直线撞墙或卡墙（见 mcd2.nav.navmesh-bounds）；0.4.5 固定 1750 半径把 X=1760 仍在地板内的点强制回拉（013，已修待试玩）。",
+        "兜底只在 navMeshReady=false 时生效；就绪后兜底不得抢控制（026 验收）。",
+        "0.4.6 遥测：RGNAV046 每房记录 start/readyMs/changes/native/orders/det/rescue；RGBD046 记救援原因；避免逐帧日志膨胀。"
+      ],
+      "verification": {
+        "status": "离线核查·待实机",
+        "level": "n/a",
+        "note": "0.4.6 离线仿真通过；025 状态 playtest，026 等待 025。"
+      },
+      "reusableCases": [
+        "025 持续追踪导航与卡墙。",
+        "026 修复近战绕障与远程后撤（同一石柱两侧分别检验近战、远程与蜘蛛）。",
+        "013 修复贴边怪物回中（0.4.5 FindLanding）。"
+      ],
+      "sources": [
+        "probes/RiftBossProbe-0.4.6/ModActor.cs#L1803-L1905",
+        "probes/RiftBossProbe-0.4.6/RiftArenaBuilder.cs#L293-L345",
+        ".scratch/endless-rift-roadmap/evidence/046-validation.md#L13-L15",
+        ".scratch/endless-rift-roadmap/evidence/045-arena.md#L9-L11"
+      ],
+      "ticketRefs": [
+        "025",
+        "026",
+        "013"
+      ],
+      "stableIds": []
+    },
+    {
+      "id": "mod.arena.walls",
+      "generation": "mod",
+      "title": "白模房石墙、贴边回拉与越界救援（0.4.5 按实际尺寸检查四侧，FindLanding 避开掩体）",
+      "demand": "围墙",
+      "aliases": [
+        "围墙",
+        "石墙",
+        "边界",
+        "越界",
+        "贴边",
+        "回中",
+        "FindLanding",
+        "RGBD045",
+        "RGBD046",
+        "TickArenaContainment"
+      ],
+      "game": "Endless Rift Mod · RiftBossProbe",
+      "version": "0.4.5 / 0.4.6",
+      "locator": {
+        "type": "源码检查",
+        "how": "probes/RiftBossProbe-0.4.6/RiftArenaBuilder.cs BuildRoom/FindLanding + ModActor.TickArenaContainment + evidence/045 修复前后表"
+      },
+      "failureRoutes": [
+        "旧版首房缺少完整 X 方向石墙；旧 1750 半径把普通房 X=1760（仍在地板内）强制回拉。",
+        "未覆盖真实引擎碰撞、实际掉落、边角追击与真实角色胶囊；012/013 保持待试玩。",
+        "RGBD045/046 标记记录异常坠落或水平越界与救援原因。"
+      ],
+      "verification": {
+        "status": "离线核查·待实机",
+        "level": "n/a",
+        "note": "0.4.5 八房离线检查通过；012/013 状态 playtest。"
+      },
+      "reusableCases": [
+        "012 白模房四周加石墙。",
+        "013 修复贴边怪物回中（普通房距中心 1760 且仍在地板上的测试点不触发回拉）。",
+        "027 掩体防跳墙。"
+      ],
+      "sources": [
+        ".scratch/endless-rift-roadmap/evidence/045-arena.md#L7-L11",
+        "probes/RiftBossProbe-0.4.6/RiftArenaBuilder.cs#L346-L390",
+        "probes/RiftBossProbe-0.4.6/ModActor.cs#L2206-L2260"
+      ],
+      "ticketRefs": [
+        "012",
+        "013",
+        "027"
+      ],
+      "stableIds": []
+    },
+    {
+      "id": "mod.battle.timeout",
+      "generation": "mod",
+      "title": "普通战斗与测试超时分离（跨 120 秒仍可战斗，未杀敌超时不记胜利）",
+      "demand": "超时",
+      "aliases": [
+        "超时",
+        "战斗超时",
+        "120秒",
+        "测试超时",
+        "生成超时",
+        "迟到回调",
+        "奖励最多一次"
+      ],
+      "game": "Endless Rift Mod · RiftBossProbe",
+      "version": "0.4.5 / 0.4.6",
+      "locator": {
+        "type": "源码检查",
+        "how": "evidence/045 修复前后表（014 行）+ evidence/046「028 波次」段 + RiftWaveDirector.cs RGSP046 记录"
+      },
+      "failureRoutes": [
+        "0.4.4 第七房保留怪物，120 秒时提前停止。",
+        "未杀敌的超时不得记作胜利；保留生成失败与人工终止出口；旧探针超时与日后限时挑战（042）互不干扰。",
+        "生成失败曾直接进入停止状态且场地未释放；0.4.6 增加 8 秒生成超时、迟到回调单独清理与重复回调去重。"
+      ],
+      "verification": {
+        "status": "离线核查·待实机",
+        "level": "n/a",
+        "note": "0.4.5 离线 119/120/121/125 秒断言通过；014 状态 playtest。"
+      },
+      "reusableCases": [
+        "014 分离普通战斗与测试超时。",
+        "028 独立刷怪与逐个核对结果（RGSP046 按关次、波次、槽位记录 request/ok/failed/timeout/cancel/retry-witch）。",
+        "042 限时挑战与专用布怪。"
+      ],
+      "sources": [
+        ".scratch/endless-rift-roadmap/evidence/045-arena.md#L7-L13",
+        ".scratch/endless-rift-roadmap/evidence/046-validation.md#L17-L19",
+        "probes/RiftBossProbe-0.4.6/RiftWaveDirector.cs#L25-L45"
+      ],
+      "ticketRefs": [
+        "014",
+        "028",
+        "042"
+      ],
+      "stableIds": []
+    },
+    {
+      "id": "mod.isolation.gear-emerald",
+      "generation": "mod",
+      "title": "角色隔离、基线差异与异常恢复（UID 登记、三护符槽清零、只清理本局来源物品）",
+      "demand": "隔离",
+      "aliases": [
+        "隔离",
+        "恢复",
+        "基线",
+        "临时物品",
+        "原装",
+        "角色归属",
+        "零带回",
+        "绿宝石净变化",
+        "UID",
+        "RiftGearRecovery"
+      ],
+      "game": "Endless Rift Mod · RiftBossProbe",
+      "version": "0.4.6",
+      "locator": {
+        "type": "源码检查",
+        "how": "probes/RiftBossProbe-0.4.6/RiftArmory.cs 与 RiftBaseline.cs（RGDIFF046）+ evidence/046「006、007、009、010 角色隔离」段"
+      },
+      "failureRoutes": [
+        "仅登记同步发放前后唯一匹配的新增 UID 与类型，不分解、不推断其他物品归属；不按名字删除。",
+        "发放完成但日志未落盘时断电、异步入包、跨进程 UID 重排仍可能留下未知物品或阻止进入；保留差异供核查。",
+        "余额未知时不写零；重进后已有成功还原记录时仅比较，不反复覆盖余额。",
+        "禁用永久印记收支和局内统计持久化；未重写任务、等级和经验。",
+        "真实引擎与真机闭环未验证：005/006/007/009/010 仅离线，真机仍需按 006/007/015 验收。"
+      ],
+      "verification": {
+        "status": "离线核查·待实机",
+        "level": "n/a",
+        "note": "0.4.6 离线模拟通过（500→503 单项差异、同名不同 UID、三护符槽、丢失属性、拒绝移除重试、更换角色 ID 等）。"
+      },
+      "reusableCases": [
+        "005 记录入场基线与退出差异。",
+        "006 恢复原装并清除临时物品。",
+        "007 消除绿宝石净变化。",
+        "009 异常恢复与角色归属校验。",
+        "015 实机验证离场与隔离。"
+      ],
+      "sources": [
+        ".scratch/endless-rift-roadmap/evidence/046-validation.md#L3-L7",
+        ".scratch/endless-rift-roadmap/evidence/046-validation.md#L21-L27",
+        "probes/RiftBossProbe-0.4.6/RiftArmory.cs#L35-L45",
+        "probes/RiftBossProbe-0.4.6/RiftArmory.cs#L570-L585",
+        "probes/RiftBossProbe-0.4.6/RiftBaseline.cs#L200-L214"
+      ],
+      "ticketRefs": [
+        "005",
+        "006",
+        "007",
+        "009",
+        "010",
+        "015"
+      ],
+      "stableIds": []
+    }
+  ]
+}

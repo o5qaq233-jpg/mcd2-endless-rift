@@ -54,7 +54,7 @@
 |[048 积木式地图编辑](issues/048-block-editor.md)|[017](issues/017-lab-room.md)|[017](issues/017-lab-room.md)|[049](issues/049-map-roundtrip.md)、[051](issues/051-asset-picker.md)|
 |[049 保护人工精修并合并 AI 更新](issues/049-map-roundtrip.md)|[048](issues/048-block-editor.md)|[048](issues/048-block-editor.md)|[053](issues/053-forest.md)、[054](issues/054-jungle.md)|
 |[050 按地貌编目二代场景资产](issues/050-asset-catalog.md)|[003](issues/003-game-index.md)|—|[051](issues/051-asset-picker.md)|
-|[051 中文方块选择器](issues/051-asset-picker.md)|[048](issues/048-block-editor.md)、[050](issues/050-asset-catalog.md)|[048](issues/048-block-editor.md)、[050](issues/050-asset-catalog.md)|[053](issues/053-forest.md)、[054](issues/054-jungle.md)|
+|[051 中文方块选择器](issues/051-asset-picker.md)|[048](issues/048-block-editor.md)、[050](issues/050-asset-catalog.md)|[048](issues/048-block-editor.md)|[053](issues/053-forest.md)、[054](issues/054-jungle.md)|
 |[052 大小房与通路检查](issues/052-map-scale.md)|[021](issues/021-shared-rules.md)|—|[053](issues/053-forest.md)、[054](issues/054-jungle.md)|
 |[053 完整森林主题房](issues/053-forest.md)|[049](issues/049-map-roundtrip.md)、[051](issues/051-asset-picker.md)、[052](issues/052-map-scale.md)|[049](issues/049-map-roundtrip.md)、[051](issues/051-asset-picker.md)、[052](issues/052-map-scale.md)|—|
 |[054 完整丛林主题房](issues/054-jungle.md)|[049](issues/049-map-roundtrip.md)、[051](issues/051-asset-picker.md)、[052](issues/052-map-scale.md)|[049](issues/049-map-roundtrip.md)、[051](issues/051-asset-picker.md)、[052](issues/052-map-scale.md)|—|

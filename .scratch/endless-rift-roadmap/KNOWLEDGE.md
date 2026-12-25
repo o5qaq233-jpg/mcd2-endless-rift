@@ -22,8 +22,9 @@
 
 - [一代 Tower 机制核查报告（002）](research/002-tower-mechanics.md) · [002 核查摘要](evidence/002-tower-evidence.md) · [一代 Tower 前期研究与仓库核查](../../STAGE-G-NEXT/original/STAGE-G-HANDOFF/research/TOWER-SYSTEM-RESEARCH.md) · [原设计总览](../../STAGE-G-NEXT/original/STAGE-G-HANDOFF/handoff/original-plan-v1.1/00-START.md) · [奖励与行业参考](../../STAGE-G-NEXT/original/STAGE-G-HANDOFF/handoff/original-plan-v1.1/03-奖励商店与地图推进.md)
 - [二代 1.2.2.0 接口与资产索引指南（003）](research/003-mcd2-index.md) · [003 索引验证](evidence/003-game-index.md) · [1.2.2.0 扫描清单](catalog/mcd2-1.2.2.0-manifest.json) · [三域定位样例](catalog/mcd2-1.2.2.0-examples.json) · [1.1.2.0→1.2.2.0 差异](catalog/mcd2-diff-1.1.2.0-to-1.2.2.0.json) · [证据分层表](catalog/mcd2-evidence-overlay.json)
+- [两代知识库中文需求检索指南（004）](research/004-knowledge-search.md) · [004 检索验证](evidence/004-knowledge-search.md) · [条目源](catalog/knowledge-entries.json) · [检索索引](catalog/knowledge-index.json) · 命令行 `node tools/KnowledgeSearch/knowledge.mjs search <中文词>`：25 条按代际（一代 9 / 二代 11 / Mod 5）区分，每条带定位方式、失败路线、验证状态与可复用案例；新增条目后 `build` 重建、`check` 检测失效引用。
 - 一代资料包含官方补丁说明、社区规范词条与逆向审计线索，002 已按版本与可信度逐项分级并标注 7 处证据空白（攻略推荐不能证明内部实现）。
-- 二代 1.2.2.0 已通过 `tools/Mcd2Index/scan.mjs` 建立可重复离线扫描、三级证据标注与跨版本差异链路；002 与 003 已就绪，可解锁 004（中文检索）与 050（按地貌编目场景资产）。
+- 二代 1.2.2.0 已通过 `tools/Mcd2Index/scan.mjs` 建立可重复离线扫描、三级证据标注与跨版本差异链路；002 与 003 已就绪，004（中文检索）已完成，可解锁 050（按地貌编目场景资产）。
 
 ## 角色与返回
 
@@ -42,6 +43,8 @@
 [UE 5.6 白模工程](../../stageG017/Whitebox/RiftLab.uproject) · [八房数据](../../stageG017/Whitebox/rift_circuit_8rooms.json) · [生成及通路检查脚本](../../stageG017/Whitebox/generate_8room_whitebox.py)
 
 旧白模可作数据样本。运行前检查脚本写入目标，避免覆盖人工地图。AI 生成和用户精修使用同一版本的数据，保留稳定标识、锁定和冲突预览。与实机比较时记录同一场景、种子、血量、攻击、碰撞和死亡事件。
+
+[二代场景资产按地貌编目（050）](research/050-asset-catalog.md) · [050 编目验证](evidence/050-asset-catalog.md) · [场景资产元数据](catalog/mcd2-scene-assets.json) · 工具 `tools/AssetCatalog/catalog.mjs`：2,477 条（block 304 / kit 413 / decor 1,494 / material 263 / unknown 3；森林 306、丛林 30；可放置 2,061 / 待实测 414 / 不可用 2；尺寸与碰撞保留 unknown）。编目依赖本机 `.local` 完整索引，换机先重跑 `scan.mjs scan`；LushT1→jungle 为推断映射。
 
 ## 玩法
 
@@ -73,3 +76,5 @@
 |背包、装备槽、护符槽、分解、绿宝石|MCD2 1.2.2.0|`mcd2:type:/Script/InventorySystem.InventoryManagerComponent` / `UActorUtil#SpawnAndEquipItem` / `TrySalvageItems` / `SetItemStackCount`|[003 索引指南](research/003-mcd2-index.md) · [三域样例](catalog/mcd2-1.2.2.0-examples.json)|入房读快照与 `SpawnAndEquipItem` 已实机；清理/复原接口可调用；`GetEnchantmentEffect`/`OnInventoryChanged` 仅名称|`TrySalvageItems` 会产绿宝石；宠物护符需显式 `EquipItem` 与 `SetItemStackCount(0)`；退图零污染待 006/007/015 实机|[003](issues/003-game-index.md)、[006](issues/006-gear-restore.md)、[007](issues/007-emerald-balance.md)|
 |维度光照、天空盒、深渊包围盒|MCD2 1.2.2.0|`mcd2:type:/Script/WorldLightRig.BlendableLightingVolume` / `#AreaPreset` / `MI_RiftPortal` / `MI_RiftFog` / `M_SolidColour_Unlit`|[003 索引指南](research/003-mcd2-index.md) · [三域样例](catalog/mcd2-1.2.2.0-examples.json)|`World.Spawn`/`Cube` 已实机；光照体与深渊材质标接口可调用（0.4.4 仅录得 `light1`/`void7` 采样）|单次入房采样不能证明全程观感与回城光照复原，待 011/055 实机验收|[003](issues/003-game-index.md)、[011](issues/011-return-world.md)、[055](issues/055-rift-sky.md)|
 |二代全量扫描与版本差异|MCD2 1.1.2.0→1.2.2.0|`tools/Mcd2Index/scan.mjs` / `ReflectBindings`|[1.2.2.0 清单](catalog/mcd2-1.2.2.0-manifest.json) · [版本差异](catalog/mcd2-diff-1.1.2.0-to-1.2.2.0.json)|离线可重复验证（SHA-256 一致）|检出 2 个缺失主 `.uasset` 的孤立 `SM_Campfire.ubulk` 与 4 个 `.ushaderbytecode`；不提交原始资产与二进制|[003](issues/003-game-index.md)、[004](issues/004-knowledge-search.md)、[050](issues/050-asset-catalog.md)|
+|中文需求检索、别名查询、掉落/回城/绕墙|一代 1.12.0.0–1.17.0.0 / 二代 1.2.2.0 / Mod 0.4.x|`tools/KnowledgeSearch/knowledge.mjs` / `knowledge-entries.json`|[004 检索指南](research/004-knowledge-search.md) · [004 检索验证](evidence/004-knowledge-search.md)|离线可重复验证（`build`/`check`/`test-search`）|25 条人工核实摘要，未覆盖主题需按格式补充；仅子串匹配不做中文分词，别名需显式登记|[004](issues/004-knowledge-search.md)、[008](issues/008-loot-isolation.md)、[011](issues/011-return-world.md)、[026](issues/026-pathfinding.md)|
+|场景资产、方块、组合件、装饰、材质、森林、丛林|MCD2 1.2.2.0|`tools/AssetCatalog/catalog.mjs` / `mcd2-scene-assets.json`|[050 编目指南](research/050-asset-catalog.md) · [050 编目验证](evidence/050-asset-catalog.md)|离线可重复验证（`build`/`check`/`test-catalog`，依赖本机 `.local` 完整索引）|仅元数据不含原始资产；LushT1→jungle 为推断；尺寸/碰撞保留 unknown；`SM_Campfire` 孤立 `.ubulk` 不可引用|[050](issues/050-asset-catalog.md)、[051](issues/051-asset-picker.md)、[053](issues/053-forest.md)、[054](issues/054-jungle.md)|
