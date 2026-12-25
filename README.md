@@ -4,6 +4,12 @@
 
 **从 [中文任务看板](.scratch/endless-rift-roadmap/TASKBOARD.md) 开始** · [协作说明](.scratch/endless-rift-roadmap/README.md) · [当前规则](.scratch/endless-rift-roadmap/ROADMAP.md) · [模型分配](.scratch/endless-rift-roadmap/MODEL-ROUTING.md) · [资料与资产索引](.scratch/endless-rift-roadmap/KNOWLEDGE.md) · [阻塞关系](.scratch/endless-rift-roadmap/DEPENDENCIES.md)
 
+## 当前测试版 0.4.5
+
+[源码](probes/RiftBossProbe-0.4.5/) · [复测清单](release/RiftBossProbe-0.4.5/LIVE-VERIFY-CHECKLIST.md) · [离线验证](.scratch/endless-rift-roadmap/evidence/045-arena.md)
+
+已处理围墙、贴边回拉和普通战斗超时，待玩家实机确认。仅限测试角色。主世界空白及装备、货币隔离风险仍在。
+
 ## 给新接手的 AI
 
 1. 先看[版本和资料可用性](.scratch/endless-rift-roadmap/KNOWLEDGE.md)。已归档 [0.4.4 源码](probes/RiftBossProbe-0.4.4/) 和 [复现指引](ARCHIVE-044.md)。开发前请核对工作副本与实际安装版本。

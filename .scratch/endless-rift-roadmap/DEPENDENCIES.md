@@ -17,7 +17,7 @@
 |[011 修复回城空白](issues/011-return-world.md)|—|—|[015](issues/015-isolation-check.md)|
 |[012 白模房四周加石墙](issues/012-stone-walls.md)|—|—|[015](issues/015-isolation-check.md)|
 |[013 修复贴边怪物回中](issues/013-enemy-bounds.md)|—|—|[015](issues/015-isolation-check.md)|
-|[014 分离普通战斗与测试超时](issues/014-battle-timeout.md)|[001](issues/001-live-telemetry.md)|[001](issues/001-live-telemetry.md)|[015](issues/015-isolation-check.md)|
+|[014 分离普通战斗与测试超时](issues/014-battle-timeout.md)|[001](issues/001-live-telemetry.md)|—|[015](issues/015-isolation-check.md)|
 |[015 实机验证离场与隔离](issues/015-isolation-check.md)|[006](issues/006-gear-restore.md)、[007](issues/007-emerald-balance.md)、[008](issues/008-loot-isolation.md)、[009](issues/009-recovery.md)、[010](issues/010-progress-isolation.md)、[011](issues/011-return-world.md)、[012](issues/012-stone-walls.md)、[013](issues/013-enemy-bounds.md)、[014](issues/014-battle-timeout.md)|[006](issues/006-gear-restore.md)、[007](issues/007-emerald-balance.md)、[008](issues/008-loot-isolation.md)、[009](issues/009-recovery.md)、[010](issues/010-progress-isolation.md)、[011](issues/011-return-world.md)、[012](issues/012-stone-walls.md)、[013](issues/013-enemy-bounds.md)、[014](issues/014-battle-timeout.md)|[060](issues/060-run-verification.md)|
 |[016 验证 RiftLab 运行环境](issues/016-lab-feasibility.md)|—|—|[017](issues/017-lab-room.md)、[021](issues/021-shared-rules.md)|
 |[017 独立窗口走动与碰撞](issues/017-lab-room.md)|[016](issues/016-lab-feasibility.md)|[016](issues/016-lab-feasibility.md)|[018](issues/018-lab-boss.md)、[048](issues/048-block-editor.md)|
@@ -28,7 +28,7 @@
 |[022 AI 指定试玩状态](issues/022-test-director.md)|[018](issues/018-lab-boss.md)|[018](issues/018-lab-boss.md)|—|
 |[023 对比试玩与二代实机](issues/023-parity-check.md)|[018](issues/018-lab-boss.md)、[021](issues/021-shared-rules.md)|[018](issues/018-lab-boss.md)、[021](issues/021-shared-rules.md)|—|
 |[024 一键复现常用场景](issues/024-scenario-library.md)|[018](issues/018-lab-boss.md)|[018](issues/018-lab-boss.md)|—|
-|[025 持续追踪导航与卡墙](issues/025-nav-trace.md)|[001](issues/001-live-telemetry.md)|[001](issues/001-live-telemetry.md)|[026](issues/026-pathfinding.md)|
+|[025 持续追踪导航与卡墙](issues/025-nav-trace.md)|[001](issues/001-live-telemetry.md)|—|[026](issues/026-pathfinding.md)|
 |[026 修复近战绕障与远程后撤](issues/026-pathfinding.md)|[025](issues/025-nav-trace.md)|[025](issues/025-nav-trace.md)|[060](issues/060-run-verification.md)|
 |[027 掩体挡箭、挡网与防跳墙](issues/027-cover.md)|—|—|[060](issues/060-run-verification.md)|
 |[028 独立刷怪与逐个核对结果](issues/028-wave-director.md)|—|—|[029](issues/029-enemy-roster.md)、[030](issues/030-final-boss.md)、[042](issues/042-challenge.md)、[064](issues/064-combat-feedback.md)|

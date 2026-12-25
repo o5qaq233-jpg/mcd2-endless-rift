@@ -7,7 +7,7 @@
 - Model　C3 / Codex · GPT-6.2-Sol（Medium）
 - 备选　D1 / Workbuddy · DeepSeek-V4.1-Flash (1214)（High）
 - 分配依据　适合范围明确的工程实现与测试
-- Status　in-progress
+- Status　playtest
 - 负责人　Codex
 - 验证　二代实机
 - Blocked by　None
@@ -28,6 +28,6 @@
 
 范围仅限本单交付。发现额外问题时记录关联编号，避免捎带修改其他功能。
 
-- 复现入口与版本　待补
-- 变更和验证证据　待补
-- 玩家反馈、风险及知识库更新　待补
+- 复现入口与版本　[0.4.5 短测清单](../../../release/RiftBossProbe-0.4.5/LIVE-VERIFY-CHECKLIST.md)
+- 变更和验证证据　[0.4.5 离线复现与验证记录](../evidence/045-arena.md)
+- 玩家反馈、风险及知识库更新　待测试角色实机确认。回城空白和资产残留仍独立跟踪。

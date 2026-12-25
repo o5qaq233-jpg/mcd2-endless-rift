@@ -2,13 +2,13 @@
 
 [入口](README.md) · [依赖表](DEPENDENCIES.md) · [模型](MODEL-ROUTING.md) · [资料](KNOWLEDGE.md)
 
-共 64 张，已完成 0 张。当前可认领 13 张，等待前置 48 张。
+共 64 张，已完成 1 张。当前可认领 14 张，等待前置 46 张。
 
 ## 可立即认领
 
 |优先级|总数|当前可认领|
 |---|---:|---|
-|P0|16|[002](issues/002-tower-evidence.md)、[003](issues/003-game-index.md)、[005](issues/005-character-baseline.md)、[008](issues/008-loot-isolation.md)、[011](issues/011-return-world.md)|
+|P0|16|[002](issues/002-tower-evidence.md)、[003](issues/003-game-index.md)、[005](issues/005-character-baseline.md)、[008](issues/008-loot-isolation.md)、[011](issues/011-return-world.md)、[025](issues/025-nav-trace.md)|
 |P1|39|[016](issues/016-lab-feasibility.md)、[027](issues/027-cover.md)、[028](issues/028-wave-director.md)、[031](issues/031-card-engine.md)、[038](issues/038-branching.md)、[045](issues/045-pad-loadout.md)|
 |P2|8|[055](issues/055-rift-sky.md)、[057](issues/057-hud.md)|
 |P3|1|—|
@@ -18,16 +18,16 @@
 |平台|可立即认领|
 |---|---|
 |Antigravity|[002](issues/002-tower-evidence.md)、[003](issues/003-game-index.md)、[008](issues/008-loot-isolation.md)、[055](issues/055-rift-sky.md)、[057](issues/057-hud.md)|
-|Codex|[005](issues/005-character-baseline.md)、[011](issues/011-return-world.md)、[016](issues/016-lab-feasibility.md)、[027](issues/027-cover.md)、[028](issues/028-wave-director.md)、[031](issues/031-card-engine.md)、[038](issues/038-branching.md)、[045](issues/045-pad-loadout.md)|
+|Codex|[005](issues/005-character-baseline.md)、[011](issues/011-return-world.md)、[016](issues/016-lab-feasibility.md)、[025](issues/025-nav-trace.md)、[027](issues/027-cover.md)、[028](issues/028-wave-director.md)、[031](issues/031-card-engine.md)、[038](issues/038-branching.md)、[045](issues/045-pad-loadout.md)|
 |Workbuddy · DeepSeek|—|
 
-待玩家试玩　—
+待玩家试玩　[012](issues/012-stone-walls.md)、[013](issues/013-enemy-bounds.md)、[014](issues/014-battle-timeout.md)
 
 ## 模块进展
 
 |模块|已完成 / 总数|
 |---|---:|
-|A · 游戏研究与知识库|0 / 4|
+|A · 游戏研究与知识库|1 / 4|
 |B · 角色隔离与稳定性|0 / 11|
 |C · RiftLab 独立试玩|0 / 9|
 |D · 战斗与寻路|0 / 6|
@@ -42,7 +42,7 @@
 
 |工单|优先级|模型|状态|负责人|验证|未完成前置|
 |---|---|---|---|---|---|---|
-|[001 重建 0.4.4 实机时间线](issues/001-live-telemetry.md)|P0|C2|开发中|Codex|离线核查|—|
+|[001 重建 0.4.4 实机时间线](issues/001-live-telemetry.md)|P0|C2|已完成|Codex|离线核查|—|
 |[002 一代 Tower 机制核查](issues/002-tower-evidence.md)|P0|A1|待认领|待认领|离线核查|—|
 |[003 建立二代接口与资产索引](issues/003-game-index.md)|P0|A1|待认领|待认领|离线核查|—|
 |[004 按中文需求查两代知识库](issues/004-knowledge-search.md)|P0|D1|等待前置|待认领|离线核查|[002](issues/002-tower-evidence.md)、[003](issues/003-game-index.md)|
@@ -58,9 +58,9 @@
 |[009 异常恢复与角色归属校验](issues/009-recovery.md)|P0|C1|等待前置|待认领|离线核查|[005](issues/005-character-baseline.md)|
 |[010 隔离永久成长与主线](issues/010-progress-isolation.md)|P0|C2|等待前置|待认领|二代实机|[005](issues/005-character-baseline.md)|
 |[011 修复回城空白](issues/011-return-world.md)|P0|C1|待认领|待认领|二代实机|—|
-|[012 白模房四周加石墙](issues/012-stone-walls.md)|P0|C3|开发中|Codex|二代实机|—|
-|[013 修复贴边怪物回中](issues/013-enemy-bounds.md)|P0|C3|开发中|Codex|二代实机|—|
-|[014 分离普通战斗与测试超时](issues/014-battle-timeout.md)|P0|C2|等待前置|待认领|二代实机|[001](issues/001-live-telemetry.md)|
+|[012 白模房四周加石墙](issues/012-stone-walls.md)|P0|C3|待试玩|Codex|二代实机|—|
+|[013 修复贴边怪物回中](issues/013-enemy-bounds.md)|P0|C3|待试玩|Codex|二代实机|—|
+|[014 分离普通战斗与测试超时](issues/014-battle-timeout.md)|P0|C2|待试玩|Codex|二代实机|—|
 |[015 实机验证离场与隔离](issues/015-isolation-check.md)|P0|A2|等待前置|待认领|二代实机|[006](issues/006-gear-restore.md)、[007](issues/007-emerald-balance.md)、[008](issues/008-loot-isolation.md)、[009](issues/009-recovery.md)、[010](issues/010-progress-isolation.md)、[011](issues/011-return-world.md)、[012](issues/012-stone-walls.md)、[013](issues/013-enemy-bounds.md)、[014](issues/014-battle-timeout.md)|
 
 ## C · RiftLab 独立试玩
@@ -81,7 +81,7 @@
 
 |工单|优先级|模型|状态|负责人|验证|未完成前置|
 |---|---|---|---|---|---|---|
-|[025 持续追踪导航与卡墙](issues/025-nav-trace.md)|P0|C2|等待前置|待认领|二代实机|[001](issues/001-live-telemetry.md)|
+|[025 持续追踪导航与卡墙](issues/025-nav-trace.md)|P0|C2|待认领|待认领|二代实机|—|
 |[026 修复近战绕障与远程后撤](issues/026-pathfinding.md)|P1|C1|等待前置|待认领|二代实机|[025](issues/025-nav-trace.md)|
 |[027 掩体挡箭、挡网与防跳墙](issues/027-cover.md)|P1|C2|待认领|待认领|二代实机|—|
 |[028 独立刷怪与逐个核对结果](issues/028-wave-director.md)|P1|C2|待认领|待认领|离线核查|—|
