@@ -4,7 +4,7 @@
 
 ## 版本与可用性
 
-[0.4.6 开发验证](evidence/046-validation.md) · [UE 与轻量环境实测](evidence/016-runtime.md) · [共享数据](../../tools/RiftLab/scene.json) · [卡池](../../tools/RiftLab/cards.json)
+[0.4.6 开发验证](evidence/046-validation.md) · [0.4.7 掉落隔离/差异敌群/第八房首领离线验证](evidence/047-loot-roster-boss.md) · [UE 与轻量环境实测](evidence/016-runtime.md) · [共享数据](../../tools/RiftLab/scene.json) · [卡池](../../tools/RiftLab/cards.json)
 
 [0.4.4 脱敏时间线](evidence/001-session-044.md) · [0.4.5 离线验证与实机缺口](evidence/045-arena.md)
 
@@ -78,3 +78,6 @@
 |二代全量扫描与版本差异|MCD2 1.1.2.0→1.2.2.0|`tools/Mcd2Index/scan.mjs` / `ReflectBindings`|[1.2.2.0 清单](catalog/mcd2-1.2.2.0-manifest.json) · [版本差异](catalog/mcd2-diff-1.1.2.0-to-1.2.2.0.json)|离线可重复验证（SHA-256 一致）|检出 2 个缺失主 `.uasset` 的孤立 `SM_Campfire.ubulk` 与 4 个 `.ushaderbytecode`；不提交原始资产与二进制|[003](issues/003-game-index.md)、[004](issues/004-knowledge-search.md)、[050](issues/050-asset-catalog.md)|
 |中文需求检索、别名查询、掉落/回城/绕墙|一代 1.12.0.0–1.17.0.0 / 二代 1.2.2.0 / Mod 0.4.x|`tools/KnowledgeSearch/knowledge.mjs` / `knowledge-entries.json`|[004 检索指南](research/004-knowledge-search.md) · [004 检索验证](evidence/004-knowledge-search.md)|离线可重复验证（`build`/`check`/`test-search`）|25 条人工核实摘要，未覆盖主题需按格式补充；仅子串匹配不做中文分词，别名需显式登记|[004](issues/004-knowledge-search.md)、[008](issues/008-loot-isolation.md)、[011](issues/011-return-world.md)、[026](issues/026-pathfinding.md)|
 |场景资产、方块、组合件、装饰、材质、森林、丛林|MCD2 1.2.2.0|`tools/AssetCatalog/catalog.mjs` / `mcd2-scene-assets.json`|[050 编目指南](research/050-asset-catalog.md) · [050 编目验证](evidence/050-asset-catalog.md)|离线可重复验证（`build`/`check`/`test-catalog`，依赖本机 `.local` 完整索引）|仅元数据不含原始资产；LushT1→jungle 为推断；尺寸/碰撞保留 unknown；`SM_Campfire` 孤立 `.ubulk` 不可引用|[050](issues/050-asset-catalog.md)、[051](issues/051-asset-picker.md)、[053](issues/053-forest.md)、[054](issues/054-jungle.md)|
+|裂隙掉落隔离、死亡点拾取、缺口审计|MCD2 1.2.2.0 / Mod 0.4.7|`ULootDropComponent#TearDownComponent` / `UGA_DropItem` / `UWalkPickupComponent` / `RiftLootGuard` (`RGLOT047`)|[047 证据报告](evidence/047-loot-roster-boss.md) · `probes/RiftBossProbe-0.4.7/RiftLootGuard.cs`|接口可调用 + 离线 8 房仿真通过（待实机）|严禁全图清物；保留灵魂与战斗消耗品；若存在绕过地面拾取的 C++ 绿宝石直发，实机由 `RGLOT047` 显式报错|[008](issues/008-loot-isolation.md)|
+|差异化敌群编组、标签核验与出生安全校验|MCD2 1.2.2.0 / Mod 0.4.7|`SW_Mob_*.uasset`（13 核实怪池）/ `RiftEnemyRoster` (`RGROS047`)|[047 证据报告](evidence/047-loot-roster-boss.md) · `probes/RiftBossProbe-0.4.7/RiftEnemyRoster.cs`|资产存在核实 + 离线 8 房仿真通过（待实机）|无效标签在刷怪入口拦为 `invalid-tag`；0.4.4 玩家未见 R5–R8 系 R3/R7 提前结束所致，非标签缺失；实机碰撞待验|[029](issues/029-enemy-roster.md)|
+|第八房独立首领、技能核验、宠物保护与单次结算|MCD2 1.2.2.0 / Mod 0.4.7|`SW.Mob.SupremeEvoker` (`BP_Illager_SupremeEvoker_C`) / `RiftFinalBoss` (`RGBOSS047`)|[047 证据报告](evidence/047-loot-roster-boss.md) · `probes/RiftBossProbe-0.4.7/RiftFinalBoss.cs`|资产存在核实 + 离线 8 房仿真通过（待实机）|失败或 8s 超时安全降级 `SW.Mob.Witch.Type3` 且锁定 `tpass0`；排除走位 GAS 能力；显式保护玩家狼/铁傀儡宠物|[030](issues/030-final-boss.md)|

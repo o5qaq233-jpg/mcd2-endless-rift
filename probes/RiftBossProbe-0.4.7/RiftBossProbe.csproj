@@ -1,0 +1,11 @@
+<Project Sdk="NeoRuneExtended.Sdk/1.2.0">
+  <PropertyGroup>
+    <NeoRuneInstall>false</NeoRuneInstall>
+    <NeoRuneLiveTuning>false</NeoRuneLiveTuning>
+    <NeoRuneModName>RiftBossProbe</NeoRuneModName>
+    <NeoRuneModTitle>Endless Rift 0.4.7</NeoRuneModTitle>
+    <Version>0.4.7</Version>
+    <NeoRuneModDescription>Endless Rift 0.4.7: Rift-scoped mob/boss/summon loot isolation (008), verified 1.2.2.0 differentiated normal/risk enemy rosters with overlap/wall/cover-safe spawn validation (029), and dedicated Room 8 SupremeEvoker final boss skill tracking, explicit fallback labeling, single-settlement lock and summon/hazard cleanup (030).</NeoRuneModDescription>
+    <NuGetAudit>false</NuGetAudit>
+  </PropertyGroup>
+</Project>

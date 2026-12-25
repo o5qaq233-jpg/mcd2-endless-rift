@@ -2,14 +2,14 @@
 
 [入口](README.md) · [依赖表](DEPENDENCIES.md) · [模型](MODEL-ROUTING.md) · [资料](KNOWLEDGE.md)
 
-共 64 张，已完成 10 张。当前可认领 7 张，等待前置 34 张。
+共 64 张，已完成 10 张。当前可认领 4 张，等待前置 34 张。
 
 ## 可立即认领
 
 |优先级|总数|当前可认领|
 |---|---:|---|
-|P0|16|[008](issues/008-loot-isolation.md)|
-|P1|39|[017](issues/017-lab-room.md)、[029](issues/029-enemy-roster.md)、[030](issues/030-final-boss.md)|
+|P0|16|—|
+|P1|39|[017](issues/017-lab-room.md)|
 |P2|8|[055](issues/055-rift-sky.md)、[057](issues/057-hud.md)、[064](issues/064-combat-feedback.md)|
 |P3|1|—|
 
@@ -17,11 +17,11 @@
 
 |平台|可立即认领|
 |---|---|
-|Antigravity|[008](issues/008-loot-isolation.md)、[017](issues/017-lab-room.md)、[029](issues/029-enemy-roster.md)、[030](issues/030-final-boss.md)、[055](issues/055-rift-sky.md)、[057](issues/057-hud.md)、[064](issues/064-combat-feedback.md)|
+|Antigravity|[017](issues/017-lab-room.md)、[055](issues/055-rift-sky.md)、[057](issues/057-hud.md)、[064](issues/064-combat-feedback.md)|
 |Codex|—|
 |Workbuddy · DeepSeek|—|
 
-待玩家试玩　[006](issues/006-gear-restore.md)、[007](issues/007-emerald-balance.md)、[010](issues/010-progress-isolation.md)、[011](issues/011-return-world.md)、[012](issues/012-stone-walls.md)、[013](issues/013-enemy-bounds.md)、[014](issues/014-battle-timeout.md)、[025](issues/025-nav-trace.md)、[027](issues/027-cover.md)、[031](issues/031-card-engine.md)、[038](issues/038-branching.md)、[045](issues/045-pad-loadout.md)、[052](issues/052-map-scale.md)
+待玩家试玩　[006](issues/006-gear-restore.md)、[007](issues/007-emerald-balance.md)、[008](issues/008-loot-isolation.md)、[010](issues/010-progress-isolation.md)、[011](issues/011-return-world.md)、[012](issues/012-stone-walls.md)、[013](issues/013-enemy-bounds.md)、[014](issues/014-battle-timeout.md)、[025](issues/025-nav-trace.md)、[027](issues/027-cover.md)、[029](issues/029-enemy-roster.md)、[030](issues/030-final-boss.md)、[031](issues/031-card-engine.md)、[038](issues/038-branching.md)、[045](issues/045-pad-loadout.md)、[052](issues/052-map-scale.md)
 
 ## 模块进展
 
@@ -54,7 +54,7 @@
 |[005 记录入场基线与退出差异](issues/005-character-baseline.md)|P0|C2|已完成|Codex|离线核查|—|
 |[006 恢复原装并清除临时物品](issues/006-gear-restore.md)|P0|C1|待试玩|Codex|二代实机|—|
 |[007 消除绿宝石净变化](issues/007-emerald-balance.md)|P0|C2|待试玩|Codex|二代实机|—|
-|[008 隔离原版怪物掉落](issues/008-loot-isolation.md)|P0|A1|待认领|待认领|二代实机|—|
+|[008 隔离原版怪物掉落](issues/008-loot-isolation.md)|P0|A1|待试玩|Antigravity|二代实机|—|
 |[009 异常恢复与角色归属校验](issues/009-recovery.md)|P0|C1|已完成|Codex|离线核查|—|
 |[010 隔离永久成长与主线](issues/010-progress-isolation.md)|P0|C2|待试玩|Codex|二代实机|—|
 |[011 修复回城空白](issues/011-return-world.md)|P0|C1|待试玩|Codex|二代实机|—|
@@ -85,8 +85,8 @@
 |[026 修复近战绕障与远程后撤](issues/026-pathfinding.md)|P1|C1|等待前置|待认领|二代实机|[025](issues/025-nav-trace.md)|
 |[027 掩体挡箭、挡网与防跳墙](issues/027-cover.md)|P1|C2|待试玩|Codex|二代实机|—|
 |[028 独立刷怪与逐个核对结果](issues/028-wave-director.md)|P1|C2|已完成|Codex|离线核查|—|
-|[029 首批差异化敌群](issues/029-enemy-roster.md)|P1|A3|待认领|待认领|二代实机|—|
-|[030 第八房独立首领](issues/030-final-boss.md)|P1|A1|待认领|待认领|二代实机|—|
+|[029 首批差异化敌群](issues/029-enemy-roster.md)|P1|A3|待试玩|Antigravity|二代实机|—|
+|[030 第八房独立首领](issues/030-final-boss.md)|P1|A1|待试玩|Antigravity|二代实机|—|
 
 ## E · 构筑与装备
 
