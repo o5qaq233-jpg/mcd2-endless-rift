@@ -1,0 +1,1 @@
+const scenario={"version":1,"seed":4617,"map":{"version":1,"id":"R1-EmberGate","size":[3600,2800],"wall":[120,520],"cover":[[-950,-540,200,200,440],[-950,540,200,200,440],[700,0,220,460,420]],"exit":[1480,0]},"hero":{"pos":[-1480,0],"hp":100,"weapon":"training-axe","speed":560},"target":{"pos":[0,0],"hp":1},"reward":{"normal":1,"risk":2,"boss":2}}

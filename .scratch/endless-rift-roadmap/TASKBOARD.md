@@ -2,14 +2,14 @@
 
 [入口](README.md) · [依赖表](DEPENDENCIES.md) · [模型](MODEL-ROUTING.md) · [资料](KNOWLEDGE.md)
 
-共 64 张，已完成 6 张。当前可认领 8 张，等待前置 37 张。
+共 64 张，已完成 7 张。当前可认领 9 张，等待前置 35 张。
 
 ## 可立即认领
 
 |优先级|总数|当前可认领|
 |---|---:|---|
 |P0|16|[004](issues/004-knowledge-search.md)、[008](issues/008-loot-isolation.md)|
-|P1|39|[029](issues/029-enemy-roster.md)、[030](issues/030-final-boss.md)、[050](issues/050-asset-catalog.md)|
+|P1|39|[017](issues/017-lab-room.md)、[029](issues/029-enemy-roster.md)、[030](issues/030-final-boss.md)、[050](issues/050-asset-catalog.md)|
 |P2|8|[055](issues/055-rift-sky.md)、[057](issues/057-hud.md)、[064](issues/064-combat-feedback.md)|
 |P3|1|—|
 
@@ -17,7 +17,7 @@
 
 |平台|可立即认领|
 |---|---|
-|Antigravity|[008](issues/008-loot-isolation.md)、[029](issues/029-enemy-roster.md)、[030](issues/030-final-boss.md)、[055](issues/055-rift-sky.md)、[057](issues/057-hud.md)、[064](issues/064-combat-feedback.md)|
+|Antigravity|[008](issues/008-loot-isolation.md)、[017](issues/017-lab-room.md)、[029](issues/029-enemy-roster.md)、[030](issues/030-final-boss.md)、[055](issues/055-rift-sky.md)、[057](issues/057-hud.md)、[064](issues/064-combat-feedback.md)|
 |Codex|—|
 |Workbuddy · DeepSeek|[004](issues/004-knowledge-search.md)、[050](issues/050-asset-catalog.md)|
 
@@ -29,7 +29,7 @@
 |---|---:|
 |A · 游戏研究与知识库|3 / 4|
 |B · 角色隔离与稳定性|2 / 11|
-|C · RiftLab 独立试玩|0 / 9|
+|C · RiftLab 独立试玩|1 / 9|
 |D · 战斗与寻路|1 / 6|
 |E · 构筑与装备|0 / 7|
 |F · 探索与循环|0 / 7|
@@ -67,12 +67,12 @@
 
 |工单|优先级|模型|状态|负责人|验证|未完成前置|
 |---|---|---|---|---|---|---|
-|[016 验证 RiftLab 运行环境](issues/016-lab-feasibility.md)|P1|C1|开发中|Codex|离线核查|—|
-|[017 独立窗口走动与碰撞](issues/017-lab-room.md)|P1|A1|等待前置|待认领|独立试玩|[016](issues/016-lab-feasibility.md)|
+|[016 验证 RiftLab 运行环境](issues/016-lab-feasibility.md)|P1|C1|已完成|Codex|离线核查|—|
+|[017 独立窗口走动与碰撞](issues/017-lab-room.md)|P1|A1|待认领|待认领|独立试玩|—|
 |[018 一键试玩残血 Boss](issues/018-lab-boss.md)|P1|C2|等待前置|待认领|独立试玩|[017](issues/017-lab-room.md)|
 |[019 地图和数值即时生效](issues/019-lab-live-data.md)|P1|C2|等待前置|待认领|独立试玩|[018](issues/018-lab-boss.md)|
 |[020 代码变更后恢复测试起点](issues/020-lab-reload.md)|P1|C1|等待前置|待认领|独立试玩|[018](issues/018-lab-boss.md)|
-|[021 打通地图与首条共享规则](issues/021-shared-rules.md)|P1|C1|等待前置|待认领|离线核查|[016](issues/016-lab-feasibility.md)|
+|[021 打通地图与首条共享规则](issues/021-shared-rules.md)|P1|C1|开发中|Codex|离线核查|—|
 |[022 AI 指定试玩状态](issues/022-test-director.md)|P1|C3|等待前置|待认领|独立试玩|[018](issues/018-lab-boss.md)|
 |[023 对比试玩与二代实机](issues/023-parity-check.md)|P1|A2|等待前置|待认领|二代实机|[018](issues/018-lab-boss.md)、[021](issues/021-shared-rules.md)|
 |[024 一键复现常用场景](issues/024-scenario-library.md)|P1|D1|等待前置|待认领|独立试玩|[018](issues/018-lab-boss.md)|

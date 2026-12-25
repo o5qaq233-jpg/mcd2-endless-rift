@@ -20,11 +20,11 @@
 |[014 分离普通战斗与测试超时](issues/014-battle-timeout.md)|[001](issues/001-live-telemetry.md)|—|[015](issues/015-isolation-check.md)|
 |[015 实机验证离场与隔离](issues/015-isolation-check.md)|[006](issues/006-gear-restore.md)、[007](issues/007-emerald-balance.md)、[008](issues/008-loot-isolation.md)、[009](issues/009-recovery.md)、[010](issues/010-progress-isolation.md)、[011](issues/011-return-world.md)、[012](issues/012-stone-walls.md)、[013](issues/013-enemy-bounds.md)、[014](issues/014-battle-timeout.md)|[006](issues/006-gear-restore.md)、[007](issues/007-emerald-balance.md)、[008](issues/008-loot-isolation.md)、[010](issues/010-progress-isolation.md)、[011](issues/011-return-world.md)、[012](issues/012-stone-walls.md)、[013](issues/013-enemy-bounds.md)、[014](issues/014-battle-timeout.md)|[060](issues/060-run-verification.md)|
 |[016 验证 RiftLab 运行环境](issues/016-lab-feasibility.md)|—|—|[017](issues/017-lab-room.md)、[021](issues/021-shared-rules.md)|
-|[017 独立窗口走动与碰撞](issues/017-lab-room.md)|[016](issues/016-lab-feasibility.md)|[016](issues/016-lab-feasibility.md)|[018](issues/018-lab-boss.md)、[048](issues/048-block-editor.md)|
+|[017 独立窗口走动与碰撞](issues/017-lab-room.md)|[016](issues/016-lab-feasibility.md)|—|[018](issues/018-lab-boss.md)、[048](issues/048-block-editor.md)|
 |[018 一键试玩残血 Boss](issues/018-lab-boss.md)|[017](issues/017-lab-room.md)|[017](issues/017-lab-room.md)|[019](issues/019-lab-live-data.md)、[020](issues/020-lab-reload.md)、[022](issues/022-test-director.md)、[023](issues/023-parity-check.md)、[024](issues/024-scenario-library.md)|
 |[019 地图和数值即时生效](issues/019-lab-live-data.md)|[018](issues/018-lab-boss.md)|[018](issues/018-lab-boss.md)|—|
 |[020 代码变更后恢复测试起点](issues/020-lab-reload.md)|[018](issues/018-lab-boss.md)|[018](issues/018-lab-boss.md)|—|
-|[021 打通地图与首条共享规则](issues/021-shared-rules.md)|[016](issues/016-lab-feasibility.md)|[016](issues/016-lab-feasibility.md)|[023](issues/023-parity-check.md)、[052](issues/052-map-scale.md)|
+|[021 打通地图与首条共享规则](issues/021-shared-rules.md)|[016](issues/016-lab-feasibility.md)|—|[023](issues/023-parity-check.md)、[052](issues/052-map-scale.md)|
 |[022 AI 指定试玩状态](issues/022-test-director.md)|[018](issues/018-lab-boss.md)|[018](issues/018-lab-boss.md)|—|
 |[023 对比试玩与二代实机](issues/023-parity-check.md)|[018](issues/018-lab-boss.md)、[021](issues/021-shared-rules.md)|[018](issues/018-lab-boss.md)、[021](issues/021-shared-rules.md)|—|
 |[024 一键复现常用场景](issues/024-scenario-library.md)|[018](issues/018-lab-boss.md)|[018](issues/018-lab-boss.md)|—|

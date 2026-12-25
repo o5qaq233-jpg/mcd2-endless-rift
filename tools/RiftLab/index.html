@@ -1,0 +1,30 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>无尽裂隙 · 一号房实验台</title>
+<style>*{box-sizing:border-box}body{background:#10151b;color:#d9e5e6;font:16px/1.7 system-ui;margin:4vh auto;width:min(95vw,1020px)}main{display:grid;grid-template-columns:2.4fr 1fr;gap:20px}aside{background:#1b242e;padding:22px;border-radius:14px}canvas{width:100%}h1{margin:.15em 0 .6em}small,output{color:#6ee0bc}input,button{width:100%;accent-color:#60c6ac}button{background:#62ddbc;border:0;color:#0a2121;padding:12px;font:bold 16px system-ui;border-radius:7px;cursor:pointer}p{color:#aabccc;font-size:14px}@media(max-width:680px){main{display:block}}</style>
+<small>RIFT LAB　 /　01　　离线模拟</small><h1>余烬之门</h1><main><canvas width="1000" height="800" id="view"></canvas><aside>
+<b>碰撞与状态试验</b><p>用 WASD 移动蓝色标记。金色标记为测试目标。调整掩体后可立即试走。</p>
+<label>掩体偏移　<output id="y"></output><input type="range" min="-960" max="960" step="10" id="wall"></label>
+<label>目标生命　<output id="h"></output><input type="range" min="1" max="100" id="hp"></label>
+<p id="pos"></p><button id="reset">重置场景　R</button><p>仅验证位置和碰撞。这里没有二代战斗、掉落或存档。</p></aside></main>
+<script src="runner.js"></script><script src="scene.js"></script><script>
+const el=id=>document.getElementById(id),ctx=el('view').getContext('2d'),keys=new Set()
+let room,last=performance.now()
+function reset(){room=createRoom(scenario);el('wall').value=room.s.map.cover[2][1];el('hp').value=room.s.target.hp;keys.clear()}
+el('reset').onclick=reset
+el('wall').oninput=e=>{const block=room.s.map.cover[2],old=block[1];block[1]=+e.target.value;if(!room.free(room.s.hero.pos)){block[1]=old;e.target.value=old}}
+el('hp').oninput=e=>room.s.target.hp=+e.target.value
+onkeydown=e=>{keys.add(e.code);if(e.code==='KeyR')reset()};onkeyup=e=>keys.delete(e.code);onblur=()=>keys.clear()
+function frame(t){
+ room.move(keys.has('KeyD')-keys.has('KeyA'),keys.has('KeyS')-keys.has('KeyW'),(t-last)/1000);last=t
+ const {map,hero,target}=room.s
+ ctx.setTransform(.25,0,0,.25,500,400);ctx.fillStyle='#10151b';ctx.fillRect(-2000,-1600,4000,3200)
+ function box([x,y,w,d],color){ctx.fillStyle=color;ctx.fillRect(x-w/2,y-d/2,w,d)}
+ box([0,0,...map.size],'#24313d')
+ for(let i=-1700;i<=1700;i+=100)box([i,0,2,2800],'#314150')
+ for(let j=-1300;j<=1300;j+=100)box([0,j,3600,2],'#314150')
+ for(const b of room.walls)box(b,'#526371')
+ for(const b of map.cover)box(b,'#948b81')
+ for(const [obj,color] of [[hero,'#7cd7ff'],[target,'#ffc478']]){ctx.fillStyle=color;ctx.beginPath();ctx.arc(...obj.pos,55,0,Math.PI*2);ctx.fill()}
+ el('y').value=map.cover[2][1]+' cm';el('h').value=target.hp;el('pos').textContent='坐标　'+hero.pos.map(Math.round).join(' , ')+'　cm'
+ requestAnimationFrame(frame)
+}
+reset();requestAnimationFrame(frame)</script></html>
