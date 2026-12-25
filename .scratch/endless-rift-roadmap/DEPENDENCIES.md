@@ -7,7 +7,7 @@
 |[001 重建 0.4.4 实机时间线](issues/001-live-telemetry.md)|—|—|[014](issues/014-battle-timeout.md)、[025](issues/025-nav-trace.md)|
 |[002 一代 Tower 机制核查](issues/002-tower-evidence.md)|—|—|[004](issues/004-knowledge-search.md)|
 |[003 建立二代接口与资产索引](issues/003-game-index.md)|—|—|[004](issues/004-knowledge-search.md)、[050](issues/050-asset-catalog.md)|
-|[004 按中文需求查两代知识库](issues/004-knowledge-search.md)|[002](issues/002-tower-evidence.md)、[003](issues/003-game-index.md)|[002](issues/002-tower-evidence.md)、[003](issues/003-game-index.md)|—|
+|[004 按中文需求查两代知识库](issues/004-knowledge-search.md)|[002](issues/002-tower-evidence.md)、[003](issues/003-game-index.md)|—|—|
 |[005 记录入场基线与退出差异](issues/005-character-baseline.md)|—|—|[006](issues/006-gear-restore.md)、[007](issues/007-emerald-balance.md)、[009](issues/009-recovery.md)、[010](issues/010-progress-isolation.md)|
 |[006 恢复原装并清除临时物品](issues/006-gear-restore.md)|[005](issues/005-character-baseline.md)|—|[015](issues/015-isolation-check.md)、[037](issues/037-gear-choice.md)|
 |[007 消除绿宝石净变化](issues/007-emerald-balance.md)|[005](issues/005-character-baseline.md)|—|[015](issues/015-isolation-check.md)|
@@ -53,7 +53,7 @@
 |[047 分支与弹窗手柄返回](issues/047-pad-routes.md)|[038](issues/038-branching.md)、[045](issues/045-pad-loadout.md)|[038](issues/038-branching.md)、[045](issues/045-pad-loadout.md)|[060](issues/060-run-verification.md)|
 |[048 积木式地图编辑](issues/048-block-editor.md)|[017](issues/017-lab-room.md)|[017](issues/017-lab-room.md)|[049](issues/049-map-roundtrip.md)、[051](issues/051-asset-picker.md)|
 |[049 保护人工精修并合并 AI 更新](issues/049-map-roundtrip.md)|[048](issues/048-block-editor.md)|[048](issues/048-block-editor.md)|[053](issues/053-forest.md)、[054](issues/054-jungle.md)|
-|[050 按地貌编目二代场景资产](issues/050-asset-catalog.md)|[003](issues/003-game-index.md)|[003](issues/003-game-index.md)|[051](issues/051-asset-picker.md)|
+|[050 按地貌编目二代场景资产](issues/050-asset-catalog.md)|[003](issues/003-game-index.md)|—|[051](issues/051-asset-picker.md)|
 |[051 中文方块选择器](issues/051-asset-picker.md)|[048](issues/048-block-editor.md)、[050](issues/050-asset-catalog.md)|[048](issues/048-block-editor.md)、[050](issues/050-asset-catalog.md)|[053](issues/053-forest.md)、[054](issues/054-jungle.md)|
 |[052 大小房与通路检查](issues/052-map-scale.md)|[021](issues/021-shared-rules.md)|[021](issues/021-shared-rules.md)|[053](issues/053-forest.md)、[054](issues/054-jungle.md)|
 |[053 完整森林主题房](issues/053-forest.md)|[049](issues/049-map-roundtrip.md)、[051](issues/051-asset-picker.md)、[052](issues/052-map-scale.md)|[049](issues/049-map-roundtrip.md)、[051](issues/051-asset-picker.md)、[052](issues/052-map-scale.md)|—|

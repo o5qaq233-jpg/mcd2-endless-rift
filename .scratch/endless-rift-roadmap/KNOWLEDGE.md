@@ -18,9 +18,10 @@
 
 ## 知识库
 
-- [一代 Tower 研究与仓库核查](../../STAGE-G-NEXT/original/STAGE-G-HANDOFF/research/TOWER-SYSTEM-RESEARCH.md) · [原设计总览](../../STAGE-G-NEXT/original/STAGE-G-HANDOFF/handoff/original-plan-v1.1/00-START.md) · [奖励与行业参考](../../STAGE-G-NEXT/original/STAGE-G-HANDOFF/handoff/original-plan-v1.1/03-奖励商店与地图推进.md)
-- 一代资料包含社区还原线索、攻略数据和官方行为描述。逐项核实掉落等问题，攻略推荐不能证明内部实现。
-- 二代先核对 SDK 提供的类型、绑定及版本，再回查对应资产和实测行为。002–004 负责补齐检索链路，050 负责可用资产目录。
+- [一代 Tower 机制核查报告（002）](research/002-tower-mechanics.md) · [002 核查摘要](evidence/002-tower-evidence.md) · [一代 Tower 前期研究与仓库核查](../../STAGE-G-NEXT/original/STAGE-G-HANDOFF/research/TOWER-SYSTEM-RESEARCH.md) · [原设计总览](../../STAGE-G-NEXT/original/STAGE-G-HANDOFF/handoff/original-plan-v1.1/00-START.md) · [奖励与行业参考](../../STAGE-G-NEXT/original/STAGE-G-HANDOFF/handoff/original-plan-v1.1/03-奖励商店与地图推进.md)
+- [二代 1.2.2.0 接口与资产索引指南（003）](research/003-mcd2-index.md) · [003 索引验证](evidence/003-game-index.md) · [1.2.2.0 扫描清单](catalog/mcd2-1.2.2.0-manifest.json) · [三域定位样例](catalog/mcd2-1.2.2.0-examples.json) · [1.1.2.0→1.2.2.0 差异](catalog/mcd2-diff-1.1.2.0-to-1.2.2.0.json) · [证据分层表](catalog/mcd2-evidence-overlay.json)
+- 一代资料包含官方补丁说明、社区规范词条与逆向审计线索，002 已按版本与可信度逐项分级并标注 7 处证据空白（攻略推荐不能证明内部实现）。
+- 二代 1.2.2.0 已通过 `tools/Mcd2Index/scan.mjs` 建立可重复离线扫描、三级证据标注与跨版本差异链路；002 与 003 已就绪，可解锁 004（中文检索）与 050（按地貌编目场景资产）。
 
 ## 角色与返回
 
@@ -65,3 +66,8 @@
 |怪物回中、越界|Mod 0.4.4|TickArenaContainment|本机 ModActor|源码检查|固定半径误判，修复待实测|[013](issues/013-enemy-bounds.md)|
 |首领奖励、印记|Mod 0.4.4|SealBossPayout|本机 ModActor|源码检查|现阶段应隔离永久收益|[010](issues/010-progress-isolation.md)|
 |地图、白模|RiftLab 旧工程|rift_circuit_8rooms|上方八房数据|离线样本|与当前运行时尚需对齐|[021](issues/021-shared-rules.md)|
+|一代高塔、起手、选装、商人、掉落、绿宝石、结算|MCD1 1.12.0.0–1.17.0.0|The Tower / Powersmith / Uniquesmith / Gildsmith / towerInfo|[002 核查报告](research/002-tower-mechanics.md)|官方 + 社区 + 逆向派生（按条分级）|常规零绿宝石、仅终局带出 1 件；7 项底层公式/词条/Piggy Bank 冲突留空待证；曾出 `MCD-6961`/`MCD-7178` 隔离事故|[002](issues/002-tower-evidence.md)、[004](issues/004-knowledge-search.md)、[008](issues/008-loot-isolation.md)|
+|刷怪、怪物生成、出生特效|MCD2 1.2.2.0|`mcd2:type:/Script/SWCoreGameplay.ActorSpawnSubsystem` / `#RequestSpawnActorBP` / `NS_GenericMobSpawn` / `BP_Witch`|[003 索引指南](research/003-mcd2-index.md) · [三域样例](catalog/mcd2-1.2.2.0-examples.json)|`RequestSpawnActorBP`/`BP_Witch` 已实机验证；`OnActorSpawned` 仅名称；VFX/SFX 接口可调用|失败回调无详细错误码；0.4.6 `ModActor.cs` 刷怪音效路径 `SpiceWood` 与磁盘规范 `Spicewood` 大小写不一致（交 064）|[003](issues/003-game-index.md)、[028](issues/028-wave-director.md)、[064](issues/064-combat-feedback.md)|
+|背包、装备槽、护符槽、分解、绿宝石|MCD2 1.2.2.0|`mcd2:type:/Script/InventorySystem.InventoryManagerComponent` / `UActorUtil#SpawnAndEquipItem` / `TrySalvageItems` / `SetItemStackCount`|[003 索引指南](research/003-mcd2-index.md) · [三域样例](catalog/mcd2-1.2.2.0-examples.json)|入房读快照与 `SpawnAndEquipItem` 已实机；清理/复原接口可调用；`GetEnchantmentEffect`/`OnInventoryChanged` 仅名称|`TrySalvageItems` 会产绿宝石；宠物护符需显式 `EquipItem` 与 `SetItemStackCount(0)`；退图零污染待 006/007/015 实机|[003](issues/003-game-index.md)、[006](issues/006-gear-restore.md)、[007](issues/007-emerald-balance.md)|
+|维度光照、天空盒、深渊包围盒|MCD2 1.2.2.0|`mcd2:type:/Script/WorldLightRig.BlendableLightingVolume` / `#AreaPreset` / `MI_RiftPortal` / `MI_RiftFog` / `M_SolidColour_Unlit`|[003 索引指南](research/003-mcd2-index.md) · [三域样例](catalog/mcd2-1.2.2.0-examples.json)|`World.Spawn`/`Cube` 已实机；光照体与深渊材质标接口可调用（0.4.4 仅录得 `light1`/`void7` 采样）|单次入房采样不能证明全程观感与回城光照复原，待 011/055 实机验收|[003](issues/003-game-index.md)、[011](issues/011-return-world.md)、[055](issues/055-rift-sky.md)|
+|二代全量扫描与版本差异|MCD2 1.1.2.0→1.2.2.0|`tools/Mcd2Index/scan.mjs` / `ReflectBindings`|[1.2.2.0 清单](catalog/mcd2-1.2.2.0-manifest.json) · [版本差异](catalog/mcd2-diff-1.1.2.0-to-1.2.2.0.json)|离线可重复验证（SHA-256 一致）|检出 2 个缺失主 `.uasset` 的孤立 `SM_Campfire.ubulk` 与 4 个 `.ushaderbytecode`；不提交原始资产与二进制|[003](issues/003-game-index.md)、[004](issues/004-knowledge-search.md)、[050](issues/050-asset-catalog.md)|

@@ -27,6 +27,7 @@ stageG017/Whitebox/Build/
 # ---- Ephemeral Test Sandboxes & Local Logs ----
 tests/mock*/
 evidence/*.png
+.scratch/endless-rift-roadmap/catalog/.local/
 *.log
 *.tmp
 
