@@ -7,8 +7,8 @@
 - Model　C1 / Codex · GPT-6.3-Astra（High）
 - 备选　A1 / Antigravity · Gemini 4 Neon（High）
 - 分配依据　适合高风险状态恢复、原生接口或跨环境疑难问题
-- Status　ready-for-agent
-- 负责人　待认领
+- Status　in-progress
+- 负责人　Codex
 - 验证　离线核查
 - Blocked by　None
 

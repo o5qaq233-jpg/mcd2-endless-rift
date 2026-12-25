@@ -2,14 +2,14 @@
 
 [入口](README.md) · [依赖表](DEPENDENCIES.md) · [模型](MODEL-ROUTING.md) · [资料](KNOWLEDGE.md)
 
-共 64 张，已完成 1 张。当前可认领 14 张，等待前置 46 张。
+共 64 张，已完成 1 张。当前可认领 5 张，等待前置 46 张。
 
 ## 可立即认领
 
 |优先级|总数|当前可认领|
 |---|---:|---|
-|P0|16|[002](issues/002-tower-evidence.md)、[003](issues/003-game-index.md)、[005](issues/005-character-baseline.md)、[008](issues/008-loot-isolation.md)、[011](issues/011-return-world.md)、[025](issues/025-nav-trace.md)|
-|P1|39|[016](issues/016-lab-feasibility.md)、[027](issues/027-cover.md)、[028](issues/028-wave-director.md)、[031](issues/031-card-engine.md)、[038](issues/038-branching.md)、[045](issues/045-pad-loadout.md)|
+|P0|16|[002](issues/002-tower-evidence.md)、[003](issues/003-game-index.md)、[008](issues/008-loot-isolation.md)|
+|P1|39|—|
 |P2|8|[055](issues/055-rift-sky.md)、[057](issues/057-hud.md)|
 |P3|1|—|
 
@@ -18,7 +18,7 @@
 |平台|可立即认领|
 |---|---|
 |Antigravity|[002](issues/002-tower-evidence.md)、[003](issues/003-game-index.md)、[008](issues/008-loot-isolation.md)、[055](issues/055-rift-sky.md)、[057](issues/057-hud.md)|
-|Codex|[005](issues/005-character-baseline.md)、[011](issues/011-return-world.md)、[016](issues/016-lab-feasibility.md)、[025](issues/025-nav-trace.md)、[027](issues/027-cover.md)、[028](issues/028-wave-director.md)、[031](issues/031-card-engine.md)、[038](issues/038-branching.md)、[045](issues/045-pad-loadout.md)|
+|Codex|—|
 |Workbuddy · DeepSeek|—|
 
 待玩家试玩　[012](issues/012-stone-walls.md)、[013](issues/013-enemy-bounds.md)、[014](issues/014-battle-timeout.md)
@@ -51,13 +51,13 @@
 
 |工单|优先级|模型|状态|负责人|验证|未完成前置|
 |---|---|---|---|---|---|---|
-|[005 记录入场基线与退出差异](issues/005-character-baseline.md)|P0|C2|待认领|待认领|离线核查|—|
+|[005 记录入场基线与退出差异](issues/005-character-baseline.md)|P0|C2|开发中|Codex|离线核查|—|
 |[006 恢复原装并清除临时物品](issues/006-gear-restore.md)|P0|C1|等待前置|待认领|二代实机|[005](issues/005-character-baseline.md)|
 |[007 消除绿宝石净变化](issues/007-emerald-balance.md)|P0|C2|等待前置|待认领|二代实机|[005](issues/005-character-baseline.md)|
 |[008 隔离原版怪物掉落](issues/008-loot-isolation.md)|P0|A1|待认领|待认领|二代实机|—|
 |[009 异常恢复与角色归属校验](issues/009-recovery.md)|P0|C1|等待前置|待认领|离线核查|[005](issues/005-character-baseline.md)|
 |[010 隔离永久成长与主线](issues/010-progress-isolation.md)|P0|C2|等待前置|待认领|二代实机|[005](issues/005-character-baseline.md)|
-|[011 修复回城空白](issues/011-return-world.md)|P0|C1|待认领|待认领|二代实机|—|
+|[011 修复回城空白](issues/011-return-world.md)|P0|C1|开发中|Codex|二代实机|—|
 |[012 白模房四周加石墙](issues/012-stone-walls.md)|P0|C3|待试玩|Codex|二代实机|—|
 |[013 修复贴边怪物回中](issues/013-enemy-bounds.md)|P0|C3|待试玩|Codex|二代实机|—|
 |[014 分离普通战斗与测试超时](issues/014-battle-timeout.md)|P0|C2|待试玩|Codex|二代实机|—|
@@ -67,7 +67,7 @@
 
 |工单|优先级|模型|状态|负责人|验证|未完成前置|
 |---|---|---|---|---|---|---|
-|[016 验证 RiftLab 运行环境](issues/016-lab-feasibility.md)|P1|C1|待认领|待认领|离线核查|—|
+|[016 验证 RiftLab 运行环境](issues/016-lab-feasibility.md)|P1|C1|开发中|Codex|离线核查|—|
 |[017 独立窗口走动与碰撞](issues/017-lab-room.md)|P1|A1|等待前置|待认领|独立试玩|[016](issues/016-lab-feasibility.md)|
 |[018 一键试玩残血 Boss](issues/018-lab-boss.md)|P1|C2|等待前置|待认领|独立试玩|[017](issues/017-lab-room.md)|
 |[019 地图和数值即时生效](issues/019-lab-live-data.md)|P1|C2|等待前置|待认领|独立试玩|[018](issues/018-lab-boss.md)|
@@ -81,10 +81,10 @@
 
 |工单|优先级|模型|状态|负责人|验证|未完成前置|
 |---|---|---|---|---|---|---|
-|[025 持续追踪导航与卡墙](issues/025-nav-trace.md)|P0|C2|待认领|待认领|二代实机|—|
+|[025 持续追踪导航与卡墙](issues/025-nav-trace.md)|P0|C2|开发中|Codex|二代实机|—|
 |[026 修复近战绕障与远程后撤](issues/026-pathfinding.md)|P1|C1|等待前置|待认领|二代实机|[025](issues/025-nav-trace.md)|
-|[027 掩体挡箭、挡网与防跳墙](issues/027-cover.md)|P1|C2|待认领|待认领|二代实机|—|
-|[028 独立刷怪与逐个核对结果](issues/028-wave-director.md)|P1|C2|待认领|待认领|离线核查|—|
+|[027 掩体挡箭、挡网与防跳墙](issues/027-cover.md)|P1|C2|开发中|Codex|二代实机|—|
+|[028 独立刷怪与逐个核对结果](issues/028-wave-director.md)|P1|C2|开发中|Codex|离线核查|—|
 |[029 首批差异化敌群](issues/029-enemy-roster.md)|P1|A3|等待前置|待认领|二代实机|[028](issues/028-wave-director.md)|
 |[030 第八房独立首领](issues/030-final-boss.md)|P1|A1|等待前置|待认领|二代实机|[028](issues/028-wave-director.md)|
 
@@ -92,7 +92,7 @@
 
 |工单|优先级|模型|状态|负责人|验证|未完成前置|
 |---|---|---|---|---|---|---|
-|[031 配置化三选一](issues/031-card-engine.md)|P1|C2|待认领|待认领|二代实机|—|
+|[031 配置化三选一](issues/031-card-engine.md)|P1|C2|开发中|Codex|二代实机|—|
 |[032 抽卡去重、适配与重抽](issues/032-card-draw.md)|P1|D1|等待前置|待认领|二代实机|[031](issues/031-card-engine.md)|
 |[033 近战构筑首组机制](issues/033-melee.md)|P1|C3|等待前置|待认领|二代实机|[031](issues/031-card-engine.md)|
 |[034 远程穿透与分裂](issues/034-ranged.md)|P1|C2|等待前置|待认领|二代实机|[031](issues/031-card-engine.md)|
@@ -104,7 +104,7 @@
 
 |工单|优先级|模型|状态|负责人|验证|未完成前置|
 |---|---|---|---|---|---|---|
-|[038 只展示当前可选路线](issues/038-branching.md)|P1|C2|待认领|待认领|二代实机|—|
+|[038 只展示当前可选路线](issues/038-branching.md)|P1|C2|开发中|Codex|二代实机|—|
 |[039 局内碎片商店](issues/039-merchant.md)|P1|C3|等待前置|待认领|二代实机|[038](issues/038-branching.md)|
 |[040 铁匠改造局内装备](issues/040-smith.md)|P1|C2|等待前置|待认领|二代实机|[037](issues/037-gear-choice.md)、[039](issues/039-merchant.md)|
 |[041 首批随机事件](issues/041-events.md)|P1|D1|等待前置|待认领|二代实机|[038](issues/038-branching.md)|
@@ -116,7 +116,7 @@
 
 |工单|优先级|模型|状态|负责人|验证|未完成前置|
 |---|---|---|---|---|---|---|
-|[045 开局选装手柄导航](issues/045-pad-loadout.md)|P1|C2|待认领|待认领|二代实机|—|
+|[045 开局选装手柄导航](issues/045-pad-loadout.md)|P1|C2|开发中|Codex|二代实机|—|
 |[046 奖励和装备比较手柄操作](issues/046-pad-rewards.md)|P1|C3|等待前置|待认领|二代实机|[045](issues/045-pad-loadout.md)|
 |[047 分支与弹窗手柄返回](issues/047-pad-routes.md)|P1|C3|等待前置|待认领|二代实机|[038](issues/038-branching.md)、[045](issues/045-pad-loadout.md)|
 

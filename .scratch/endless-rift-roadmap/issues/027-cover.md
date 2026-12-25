@@ -7,8 +7,8 @@
 - Model　C2 / Codex · GPT-6.2-Sol（High）
 - 备选　A1 / Antigravity · Gemini 4 Neon（High）
 - 分配依据　适合需要串联多处调用与验证的核心逻辑
-- Status　ready-for-agent
-- 负责人　待认领
+- Status　in-progress
+- 负责人　Codex
 - 验证　二代实机
 - Blocked by　None
 
