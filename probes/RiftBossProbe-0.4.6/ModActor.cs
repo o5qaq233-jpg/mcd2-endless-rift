@@ -543,6 +543,8 @@ public partial class ModActor : AActor, IModSettings
         state = LoadoutWait;
         stateText = "LOADOUT UI - choose preset or Direct Enter";
         activeMenu = GameUI.Open(this, GameLayers.InGameMenu, Unreal.ClassOf<RiftLoadoutMenu>());
+        var loadout = activeMenu as RiftLoadoutMenu;
+        if (loadout != null) loadout.EnsureFocus(World.PlayerController(this));
         UpdateHud();
     }
 
@@ -568,6 +570,7 @@ public partial class ModActor : AActor, IModSettings
 
     public void ConfirmLoadoutFromUi(string mode, string preset)
     {
+        if (state != LoadoutWait) return;
         activeMenu = null;
         loadoutMenuPending = false;
         startMode = mode;
@@ -578,6 +581,7 @@ public partial class ModActor : AActor, IModSettings
 
     public void CancelLoadoutUi()
     {
+        if (state != LoadoutWait) return;
         activeMenu = null;
         loadoutMenuPending = false;
         if (state == LoadoutWait)
@@ -1355,7 +1359,7 @@ public partial class ModActor : AActor, IModSettings
     float RoomEntryX(int room)
     {
         int slot = RoomSlotInSector(room);
-        if (slot == 1) return -1480f;
+        if (slot == 1) return RiftArenaBuilder.EntryX;
         if (slot == 2) return 2920f;
         if (slot == 3) return 7320f;
         if (slot == 4) return 11720f;
@@ -2360,7 +2364,7 @@ public partial class ModActor : AActor, IModSettings
                 bossKills++;
                 totalBossKillsEver++;
                 virtualScore += 500;
-                shards += 2;
+                shards += ClearShards(true, false);
                 SealBossPayout();
                 OpenCardOffer(true);
             }
@@ -2369,7 +2373,7 @@ public partial class ModActor : AActor, IModSettings
                 normalKills++;
                 totalNormalKillsEver++;
                 virtualScore += 100;
-                shards += (chosenDoor == 1 && doorRightRisk) ? 2 : 1;
+                shards += ClearShards(false, chosenDoor == 1 && doorRightRisk);
                 OpenCardOffer(false);
             }
             WriteLedgerMarker();
@@ -3560,6 +3564,8 @@ public partial class ModActor : AActor, IModSettings
         }
         if (state == LoadoutWait || state == RewardWait)
         {
+            var loadout = activeMenu as RiftLoadoutMenu;
+            if (state == LoadoutWait && loadout != null && UKismetSystemLibrary.IsValid(loadout)) loadout.EnsureFocus(World.PlayerController(this));
             return;
         }
         if (state == PreflightState)

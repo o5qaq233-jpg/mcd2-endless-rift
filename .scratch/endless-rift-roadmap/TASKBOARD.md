@@ -2,7 +2,7 @@
 
 [入口](README.md) · [依赖表](DEPENDENCIES.md) · [模型](MODEL-ROUTING.md) · [资料](KNOWLEDGE.md)
 
-共 64 张，已完成 7 张。当前可认领 9 张，等待前置 35 张。
+共 64 张，已完成 8 张。当前可认领 9 张，等待前置 34 张。
 
 ## 可立即认领
 
@@ -21,7 +21,7 @@
 |Codex|—|
 |Workbuddy · DeepSeek|[004](issues/004-knowledge-search.md)、[050](issues/050-asset-catalog.md)|
 
-待玩家试玩　[006](issues/006-gear-restore.md)、[007](issues/007-emerald-balance.md)、[010](issues/010-progress-isolation.md)、[011](issues/011-return-world.md)、[012](issues/012-stone-walls.md)、[013](issues/013-enemy-bounds.md)、[014](issues/014-battle-timeout.md)、[025](issues/025-nav-trace.md)
+待玩家试玩　[006](issues/006-gear-restore.md)、[007](issues/007-emerald-balance.md)、[010](issues/010-progress-isolation.md)、[011](issues/011-return-world.md)、[012](issues/012-stone-walls.md)、[013](issues/013-enemy-bounds.md)、[014](issues/014-battle-timeout.md)、[025](issues/025-nav-trace.md)、[027](issues/027-cover.md)、[045](issues/045-pad-loadout.md)
 
 ## 模块进展
 
@@ -29,7 +29,7 @@
 |---|---:|
 |A · 游戏研究与知识库|3 / 4|
 |B · 角色隔离与稳定性|2 / 11|
-|C · RiftLab 独立试玩|1 / 9|
+|C · RiftLab 独立试玩|2 / 9|
 |D · 战斗与寻路|1 / 6|
 |E · 构筑与装备|0 / 7|
 |F · 探索与循环|0 / 7|
@@ -72,9 +72,9 @@
 |[018 一键试玩残血 Boss](issues/018-lab-boss.md)|P1|C2|等待前置|待认领|独立试玩|[017](issues/017-lab-room.md)|
 |[019 地图和数值即时生效](issues/019-lab-live-data.md)|P1|C2|等待前置|待认领|独立试玩|[018](issues/018-lab-boss.md)|
 |[020 代码变更后恢复测试起点](issues/020-lab-reload.md)|P1|C1|等待前置|待认领|独立试玩|[018](issues/018-lab-boss.md)|
-|[021 打通地图与首条共享规则](issues/021-shared-rules.md)|P1|C1|开发中|Codex|离线核查|—|
+|[021 打通地图与首条共享规则](issues/021-shared-rules.md)|P1|C1|已完成|Codex|离线核查|—|
 |[022 AI 指定试玩状态](issues/022-test-director.md)|P1|C3|等待前置|待认领|独立试玩|[018](issues/018-lab-boss.md)|
-|[023 对比试玩与二代实机](issues/023-parity-check.md)|P1|A2|等待前置|待认领|二代实机|[018](issues/018-lab-boss.md)、[021](issues/021-shared-rules.md)|
+|[023 对比试玩与二代实机](issues/023-parity-check.md)|P1|A2|等待前置|待认领|二代实机|[018](issues/018-lab-boss.md)|
 |[024 一键复现常用场景](issues/024-scenario-library.md)|P1|D1|等待前置|待认领|独立试玩|[018](issues/018-lab-boss.md)|
 
 ## D · 战斗与寻路
@@ -83,7 +83,7 @@
 |---|---|---|---|---|---|---|
 |[025 持续追踪导航与卡墙](issues/025-nav-trace.md)|P0|C2|待试玩|Codex|二代实机|—|
 |[026 修复近战绕障与远程后撤](issues/026-pathfinding.md)|P1|C1|等待前置|待认领|二代实机|[025](issues/025-nav-trace.md)|
-|[027 掩体挡箭、挡网与防跳墙](issues/027-cover.md)|P1|C2|开发中|Codex|二代实机|—|
+|[027 掩体挡箭、挡网与防跳墙](issues/027-cover.md)|P1|C2|待试玩|Codex|二代实机|—|
 |[028 独立刷怪与逐个核对结果](issues/028-wave-director.md)|P1|C2|已完成|Codex|离线核查|—|
 |[029 首批差异化敌群](issues/029-enemy-roster.md)|P1|A3|待认领|待认领|二代实机|—|
 |[030 第八房独立首领](issues/030-final-boss.md)|P1|A1|待认领|待认领|二代实机|—|
@@ -116,7 +116,7 @@
 
 |工单|优先级|模型|状态|负责人|验证|未完成前置|
 |---|---|---|---|---|---|---|
-|[045 开局选装手柄导航](issues/045-pad-loadout.md)|P1|C2|开发中|Codex|二代实机|—|
+|[045 开局选装手柄导航](issues/045-pad-loadout.md)|P1|C2|待试玩|Codex|二代实机|—|
 |[046 奖励和装备比较手柄操作](issues/046-pad-rewards.md)|P1|C3|等待前置|待认领|二代实机|[045](issues/045-pad-loadout.md)|
 |[047 分支与弹窗手柄返回](issues/047-pad-routes.md)|P1|C3|等待前置|待认领|二代实机|[038](issues/038-branching.md)、[045](issues/045-pad-loadout.md)|
 
@@ -128,7 +128,7 @@
 |[049 保护人工精修并合并 AI 更新](issues/049-map-roundtrip.md)|P1|C2|等待前置|待认领|独立试玩|[048](issues/048-block-editor.md)|
 |[050 按地貌编目二代场景资产](issues/050-asset-catalog.md)|P1|D1|待认领|待认领|离线核查|—|
 |[051 中文方块选择器](issues/051-asset-picker.md)|P1|A3|等待前置|待认领|独立试玩|[048](issues/048-block-editor.md)、[050](issues/050-asset-catalog.md)|
-|[052 大小房与通路检查](issues/052-map-scale.md)|P1|C2|等待前置|待认领|二代实机|[021](issues/021-shared-rules.md)|
+|[052 大小房与通路检查](issues/052-map-scale.md)|P1|C2|开发中|Codex|二代实机|—|
 |[053 完整森林主题房](issues/053-forest.md)|P2|A1|等待前置|待认领|二代实机|[049](issues/049-map-roundtrip.md)、[051](issues/051-asset-picker.md)、[052](issues/052-map-scale.md)|
 |[054 完整丛林主题房](issues/054-jungle.md)|P2|A1|等待前置|待认领|二代实机|[049](issues/049-map-roundtrip.md)、[051](issues/051-asset-picker.md)、[052](issues/052-map-scale.md)|
 

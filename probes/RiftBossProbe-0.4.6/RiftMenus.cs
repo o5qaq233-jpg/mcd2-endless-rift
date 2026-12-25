@@ -17,6 +17,39 @@ public class RiftLoadoutMenu : ModMenu
     public const float CardWidth = 252f;
     public const float CardHeight = 336f;
 
+    List<UButton> controls;
+    UButton remembered;
+
+    public void EnsureFocus(APlayerController pc)
+    {
+        if (pc == null || controls == null || controls.Count == 0) return;
+        foreach (var button in controls)
+        {
+            if (button.HasUserFocus(pc)) { remembered = button; return; }
+        }
+        if (remembered == null) remembered = controls[0];
+        remembered.SetUserFocus(pc);
+    }
+
+    void LinkControls(UButton cancel)
+    {
+        int n = controls.Count;
+        if (n == 0 || cancel == null) return;
+        cancel.IsFocusable = true;
+        for (int i=0; i<n; i++)
+        {
+            var button = controls[i];
+            button.IsFocusable = true;
+            button.SetNavigationRuleExplicit(EUINavigation.Left, controls[(i+n-1)%n]);
+            button.SetNavigationRuleExplicit(EUINavigation.Right, controls[(i+1)%n]);
+            button.SetNavigationRuleExplicit(EUINavigation.Down, cancel);
+            button.SetNavigationRuleExplicit(EUINavigation.Up, cancel);
+        }
+        cancel.SetNavigationRuleExplicit(EUINavigation.Up, controls[0]);
+        cancel.SetNavigationRuleExplicit(EUINavigation.Down, controls[0]);
+        controls.Add(cancel);
+    }
+
     ModActor FindMod()
     {
         List<AActor> list;
@@ -85,6 +118,8 @@ public class RiftLoadoutMenu : ModMenu
         AddV(rootCol, Ui.Text(tree, "《无尽裂隙》选择开局流派卡牌（0.4.6）", 34, Ui.Color(0.92f, 0.78f, 1.0f, 1f)), 8f, EHorizontalAlignment.HAlign_Center);
         AddV(rootCol, Ui.Text(tree, sub, 18, Ui.Color(0.82f, 0.88f, 0.96f, 1f)), 22f, EHorizontalAlignment.HAlign_Center);
 
+        controls = new List<UButton>();
+        remembered = null;
         var cardRow = Ui.Row(tree);
         if (cardRow != null)
         {
@@ -99,7 +134,7 @@ public class RiftLoadoutMenu : ModMenu
                 Ui.Color(1.0f, 0.56f, 0.48f, 1f),
                 Ui.Color(0.58f, 0.18f, 0.15f, 1f),
                 out bVan), 14f);
-            if (bVan != null) bVan.OnClicked += PickVanguard;
+            if (bVan != null) { controls.Add(bVan); bVan.OnClicked += PickVanguard; }
 
             UButton bRan;
             AddH(cardRow, BuildLoadoutCard(
@@ -112,7 +147,7 @@ public class RiftLoadoutMenu : ModMenu
                 Ui.Color(0.46f, 0.94f, 0.62f, 1f),
                 Ui.Color(0.16f, 0.44f, 0.25f, 1f),
                 out bRan), 14f);
-            if (bRan != null) bRan.OnClicked += PickRanger;
+            if (bRan != null) { controls.Add(bRan); bRan.OnClicked += PickRanger; }
 
             UButton bSto;
             AddH(cardRow, BuildLoadoutCard(
@@ -125,7 +160,7 @@ public class RiftLoadoutMenu : ModMenu
                 Ui.Color(0.50f, 0.80f, 1.0f, 1f),
                 Ui.Color(0.18f, 0.34f, 0.60f, 1f),
                 out bSto), 14f);
-            if (bSto != null) bSto.OnClicked += PickStorm;
+            if (bSto != null) { controls.Add(bSto); bSto.OnClicked += PickStorm; }
 
             UButton bKee;
             AddH(cardRow, BuildLoadoutCard(
@@ -138,7 +173,7 @@ public class RiftLoadoutMenu : ModMenu
                 Ui.Color(1.0f, 0.82f, 0.42f, 1f),
                 Ui.Color(0.48f, 0.35f, 0.12f, 1f),
                 out bKee), 14f);
-            if (bKee != null) bKee.OnClicked += PickKeeper;
+            if (bKee != null) { controls.Add(bKee); bKee.OnClicked += PickKeeper; }
 
             UButton bCop;
             AddH(cardRow, BuildLoadoutCard(
@@ -151,7 +186,7 @@ public class RiftLoadoutMenu : ModMenu
                 Ui.Color(0.78f, 0.82f, 0.92f, 1f),
                 Ui.Color(0.28f, 0.30f, 0.42f, 1f),
                 out bCop), 0f);
-            if (bCop != null) bCop.OnClicked += PickCopy;
+            if (bCop != null) { controls.Add(bCop); bCop.OnClicked += PickCopy; }
 
             AddV(rootCol, cardRow, 22f, EHorizontalAlignment.HAlign_Center);
         }
@@ -161,6 +196,7 @@ public class RiftLoadoutMenu : ModMenu
         {
             bCancel.SetBackgroundColor(Ui.Color(0.14f, 0.14f, 0.18f, 1f));
             bCancel.OnClicked += CancelMenu;
+            LinkControls(bCancel);
             var cancelBox = UGameplayStatics.SpawnObject(Unreal.ClassOf<USizeBox>(), tree) as USizeBox;
             if (cancelBox != null)
             {

@@ -20,7 +20,7 @@ namespace RiftBossProbe;
 ///    below the kill volume. Stone walls enclose the slab; HandleKillzone remains a fallback.
 /// 4) Records obstacle AABBs for 2D detour waypoint pathing if NavMesh tiles are ever still rebuilding.
 /// </summary>
-public class RiftArenaBuilder : UObject
+public partial class RiftArenaBuilder : UObject
 {
     public List<AActor> SpawnedActors;
     public List<double> ObsMinX;
@@ -415,11 +415,20 @@ public class RiftArenaBuilder : UObject
         if (floor == null) return false;
 
         // 2. Entry platform marker on the west side (flush with floor)
-        double entryOffX = roomSlot == 8 ? -2280.0 : (roomSlot == 4 ? -1980.0 : -1480.0);
+        double entryOffX = roomSlot == 8 ? -2280.0 : (roomSlot == 4 ? -1980.0 : (roomSlot == 1 ? EntryX : -1480.0));
         SpawnPlayBlock(ctx, cubeMesh, pillarMat, centerX + entryOffX, centerY, floorZ - 44.0, 420.0, 520.0, 100.0, false);
 
         // Keep the inner faces flush with the slab. The long sides cap both corners.
         var stone = matStone != null ? matStone : matBase;
+        if (roomSlot == 1)
+        {
+            if (!BuildSharedRoom(ctx, cubeMesh, stone, pillarMat, centerX, centerY, floorZ))
+            {
+                ClearArena();
+                return false;
+            }
+        }
+        else
         for (int side = -1; side <= 1; side += 2)
         {
             var end = SpawnPlayBlock(ctx, cubeMesh, stone, centerX + side * (halfW + 60.0), centerY, floorZ + 260.0, 120.0, d, 520.0, true);
@@ -440,14 +449,7 @@ public class RiftArenaBuilder : UObject
         SpawnPlayBlock(ctx, cubeMesh, pillarMat, centerX + cx, centerY + cy, floorZ + 210.0, 160.0, 160.0, 420.0, true);
 
         // 4. Distinct tactical cover/architecture (>=420cm tall so unjumpable & blocks arrows/spider webs!)
-        if (roomSlot == 1)
-        {
-            // R1-EmberGate: Twin tall entry gate pillars + far monolith cover wall
-            SpawnPlayBlock(ctx, cubeMesh, pillarMat, centerX - 950.0, centerY - 540.0, floorZ + 220.0, 200.0, 200.0, 440.0, true);
-            SpawnPlayBlock(ctx, cubeMesh, pillarMat, centerX - 950.0, centerY + 540.0, floorZ + 220.0, 200.0, 200.0, 440.0, true);
-            SpawnPlayBlock(ctx, cubeMesh, pillarMat, centerX + 700.0, centerY, floorZ + 210.0, 220.0, 460.0, 420.0, true);
-        }
-        else if (roomSlot == 2)
+        if (roomSlot == 2)
         {
             // R2-AshChannel: Tall flanking cover walls creating a central tactical corridor
             SpawnPlayBlock(ctx, cubeMesh, pillarMat, centerX - 100.0, centerY - 720.0, floorZ + 210.0, 760.0, 180.0, 420.0, true);

@@ -26,7 +26,7 @@
 |[020 代码变更后恢复测试起点](issues/020-lab-reload.md)|[018](issues/018-lab-boss.md)|[018](issues/018-lab-boss.md)|—|
 |[021 打通地图与首条共享规则](issues/021-shared-rules.md)|[016](issues/016-lab-feasibility.md)|—|[023](issues/023-parity-check.md)、[052](issues/052-map-scale.md)|
 |[022 AI 指定试玩状态](issues/022-test-director.md)|[018](issues/018-lab-boss.md)|[018](issues/018-lab-boss.md)|—|
-|[023 对比试玩与二代实机](issues/023-parity-check.md)|[018](issues/018-lab-boss.md)、[021](issues/021-shared-rules.md)|[018](issues/018-lab-boss.md)、[021](issues/021-shared-rules.md)|—|
+|[023 对比试玩与二代实机](issues/023-parity-check.md)|[018](issues/018-lab-boss.md)、[021](issues/021-shared-rules.md)|[018](issues/018-lab-boss.md)|—|
 |[024 一键复现常用场景](issues/024-scenario-library.md)|[018](issues/018-lab-boss.md)|[018](issues/018-lab-boss.md)|—|
 |[025 持续追踪导航与卡墙](issues/025-nav-trace.md)|[001](issues/001-live-telemetry.md)|—|[026](issues/026-pathfinding.md)|
 |[026 修复近战绕障与远程后撤](issues/026-pathfinding.md)|[025](issues/025-nav-trace.md)|[025](issues/025-nav-trace.md)|[060](issues/060-run-verification.md)|
@@ -55,7 +55,7 @@
 |[049 保护人工精修并合并 AI 更新](issues/049-map-roundtrip.md)|[048](issues/048-block-editor.md)|[048](issues/048-block-editor.md)|[053](issues/053-forest.md)、[054](issues/054-jungle.md)|
 |[050 按地貌编目二代场景资产](issues/050-asset-catalog.md)|[003](issues/003-game-index.md)|—|[051](issues/051-asset-picker.md)|
 |[051 中文方块选择器](issues/051-asset-picker.md)|[048](issues/048-block-editor.md)、[050](issues/050-asset-catalog.md)|[048](issues/048-block-editor.md)、[050](issues/050-asset-catalog.md)|[053](issues/053-forest.md)、[054](issues/054-jungle.md)|
-|[052 大小房与通路检查](issues/052-map-scale.md)|[021](issues/021-shared-rules.md)|[021](issues/021-shared-rules.md)|[053](issues/053-forest.md)、[054](issues/054-jungle.md)|
+|[052 大小房与通路检查](issues/052-map-scale.md)|[021](issues/021-shared-rules.md)|—|[053](issues/053-forest.md)、[054](issues/054-jungle.md)|
 |[053 完整森林主题房](issues/053-forest.md)|[049](issues/049-map-roundtrip.md)、[051](issues/051-asset-picker.md)、[052](issues/052-map-scale.md)|[049](issues/049-map-roundtrip.md)、[051](issues/051-asset-picker.md)、[052](issues/052-map-scale.md)|—|
 |[054 完整丛林主题房](issues/054-jungle.md)|[049](issues/049-map-roundtrip.md)、[051](issues/051-asset-picker.md)、[052](issues/052-map-scale.md)|[049](issues/049-map-roundtrip.md)、[051](issues/051-asset-picker.md)、[052](issues/052-map-scale.md)|—|
 |[055 裂隙背景与光照修整](issues/055-rift-sky.md)|—|—|—|

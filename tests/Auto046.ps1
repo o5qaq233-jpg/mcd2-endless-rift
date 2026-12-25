@@ -6,6 +6,7 @@ $srcMenus = Get-Content -LiteralPath "$PSScriptRoot/../probes/RiftBossProbe-0.4.
 $src = $srcArena + "`n" + $srcArmory + "`n" + $srcMod + "`n" + $srcMenus
 $src += "`n" + (Get-Content -LiteralPath "$PSScriptRoot/../probes/RiftBossProbe-0.4.6/RiftWaveDirector.cs" -Raw -Encoding UTF8)
 $src += "`n" + (Get-Content -LiteralPath "$PSScriptRoot/../probes/RiftBossProbe-0.4.6/RiftBaseline.cs" -Raw -Encoding UTF8)
+$src += "`n" + (Get-Content -LiteralPath "$PSScriptRoot/../probes/RiftBossProbe-0.4.6/RiftSharedRoom.cs" -Raw -Encoding UTF8)
 $src = $src -replace '(?m)^using .*\r?\n', ''
 $src = $src -replace '(?m)^namespace RiftBossProbe;\r?\n', ''
 $src = $src -replace '(?m)^\[ModSetting\..*\]\r?\n', ''
@@ -554,7 +555,15 @@ public class UActorSpawnResponseObjectDelegates
     public ActorSoftClassFuncCall OnFailedSpawn = new ActorSoftClassFuncCall();
 }
 
-public class UWidget : UObject {}
+public enum EUINavigation {Left,Right,Up,Down}
+public class UWidget : UObject {
+ public Dictionary<EUINavigation,UWidget> Nav = new Dictionary<EUINavigation,UWidget>();
+ public static UWidget Focus;
+ public bool IsFocusable;
+ public void SetNavigationRuleExplicit(EUINavigation dir,UWidget target){Nav[dir]=target;}
+ public bool HasUserFocus(APlayerController pc){return Focus==this;}
+ public void SetUserFocus(APlayerController pc){if(IsFocusable) Focus=this;}
+}
 public class UWidgetTree : UObject { public object RootWidget; }
 public class UTextBlock : UWidget
 {
@@ -1000,6 +1009,8 @@ public class AutoCheck
                 trial.AuditBaseline(AutoWorld.Hero,"recovered")==0, "interrupted second grant restores first grant and original slots");
         }
         var inspect = Fresh();
+        Check(inspect.ClearShards(false,false)==1 && inspect.ClearShards(false,true)==2 &&
+              inspect.ClearShards(true,false)==2 && inspect.ClearShards(true,true)==2,"shared clear payouts 1,2,2,2");
         var original = inspect.Snapshot(AutoWorld.Hero);
         Check(original.InventoryKnown && original.Slots.Count == 12 && original.Slots[9] == 103 &&
             original.Slots[10] == 0 && original.Slots[11] == 0, "inventory: twelve slots including empty talismans");
@@ -1049,6 +1060,19 @@ public class AutoCheck
 
         var loadoutMenu = AutoWorld.OpenedMenus.OfType<RiftLoadoutMenu>().FirstOrDefault();
         Check(loadoutMenu != null && loadoutMenu.BuiltWidth >= 1400f && loadoutMenu.HorizontalRowCardCount == 5, "RiftLoadoutMenu shows 5 horizontal cards left-to-right");
+        Check(UWidget.Focus==loadoutMenu.Buttons[0],"default first loadout focus");
+        var reached=new HashSet<UWidget>();
+        for(int i=0;i<5;i++) {
+            var current=UWidget.Focus; reached.Add(current);
+            Check(current.Nav[EUINavigation.Right].Nav[EUINavigation.Left]==current && current.Nav[EUINavigation.Down]==loadoutMenu.Buttons.Last(),"bidirectional loadout navigation and cancel");
+            current.Nav[EUINavigation.Right].SetUserFocus(AutoWorld.PlayerControllerStub);
+        }
+        Check(reached.Count==5 && UWidget.Focus==loadoutMenu.Buttons[0],"five loadout cards reachable");
+        loadoutMenu.Buttons[3].SetUserFocus(AutoWorld.PlayerControllerStub);
+        loadoutMenu.EnsureFocus(AutoWorld.PlayerControllerStub);
+        UWidget.Focus=null;
+        loadoutMenu.EnsureFocus(AutoWorld.PlayerControllerStub);
+        Check(UWidget.Focus==loadoutMenu.Buttons[3],"restore last focused button after focus loss");
         loadoutMenu.Buttons.First(b => b.Label.Contains("守望者")).OnClicked.Click();
 
         double[] expectedEntryX = { 0, -1480, 2920, 7320, 11720, 17120, 21520, 25920, 30320 };
@@ -1071,6 +1095,27 @@ public class AutoCheck
             var coverBlocks = liveBlocks.Where(b => b.StaticMeshComponent.CanCharacterStepUpOn == ECanBeCharacterBase.ECB_No).ToList();
             double hw = room == 8 ? 2600 : room == 4 ? 2300 : 1800;
             double hd = room == 8 ? 2000 : room == 4 ? 1800 : 1400;
+            if(room==1) {
+                foreach(var row in new[]{new[]{-1860,0,120,2800,520},new[]{0,-1460,3840,120,520},new[]{1860,0,120,2800,520},
+                        new[]{0,1460,3840,120,520},new[]{-950,-540,200,200,440},new[]{-950,540,200,200,440},new[]{700,0,220,460,420}})
+                    Check(coverBlocks.Count(b=> Math.Abs(b.Location.X-row[0])<1 && Math.Abs(b.Location.Y-row[1])<1 &&
+                        Math.Abs(b.Location.Z-9500-row[4]/2)<1 && Math.Abs(b.Scale3D.X*100-row[2])<1 &&
+                        Math.Abs(b.Scale3D.Y*100-row[3])<1 && Math.Abs(b.Scale3D.Z*100-row[4])<1)==1, "shared collider "+row[0]+","+row[1]);
+                foreach(int radius in new[]{3,16}) {
+                    foreach(int slope in new[]{0,1,2}) {
+                        bool blocked=false;
+                        for(int x=300;x<=1100;x+=4) {
+                            double y=slope==2?400:(x-700)*slope*0.5;
+                            if(coverBlocks.Any(b=>Math.Abs(x-b.Location.X)<=b.Scale3D.X*50+radius &&
+                                Math.Abs(y-b.Location.Y)<=b.Scale3D.Y*50+radius &&
+                                Math.Abs(9630-b.Location.Z)<=b.Scale3D.Z*50+radius)) blocked=true;
+                        }
+                        Check(blocked==(slope!=2),"R1 simulated ray radius "+radius+" route "+slope);
+                    }
+                }
+                Check(coverBlocks.All(b=>b.Location.Z+b.Scale3D.Z*50>=9920 && b.StaticMeshComponent.CanCharacterStepUpOn==ECanBeCharacterBase.ECB_No),
+                    "geometry only: wall and corner top above step envelope");
+            }
             double center = expectedEntryX[room] + hw - 320;
             foreach (int side in new[] { -1, 1 })
             {
