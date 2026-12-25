@@ -7,7 +7,7 @@
 - Model　C2 / Codex · GPT-6.2-Sol（High）
 - 备选　A1 / Antigravity · Gemini 4 Neon（High）
 - 分配依据　适合需要串联多处调用与验证的核心逻辑
-- Status　in-progress
+- Status　playtest
 - 负责人　Codex
 - 验证　二代实机
 - Blocked by　[001 重建 0.4.4 实机时间线](001-live-telemetry.md)
@@ -28,6 +28,6 @@
 
 范围仅限本单交付。发现额外问题时记录关联编号，避免捎带修改其他功能。
 
-- 复现入口与版本　待补
-- 变更和验证证据　待补
-- 玩家反馈、风险及知识库更新　待补
+- 复现入口与版本　[验证记录](../evidence/046-validation.md)
+- 变更和验证证据　按房重置，记录导航首次可用时间、变化、疑似卡墙位置和兜底指令。
+- 剩余风险　需玩家在测试角色实测。未将离线结果等同于真实游戏表现。

@@ -9,11 +9,11 @@
 |[003 建立二代接口与资产索引](issues/003-game-index.md)|—|—|[004](issues/004-knowledge-search.md)、[050](issues/050-asset-catalog.md)|
 |[004 按中文需求查两代知识库](issues/004-knowledge-search.md)|[002](issues/002-tower-evidence.md)、[003](issues/003-game-index.md)|[002](issues/002-tower-evidence.md)、[003](issues/003-game-index.md)|—|
 |[005 记录入场基线与退出差异](issues/005-character-baseline.md)|—|—|[006](issues/006-gear-restore.md)、[007](issues/007-emerald-balance.md)、[009](issues/009-recovery.md)、[010](issues/010-progress-isolation.md)|
-|[006 恢复原装并清除临时物品](issues/006-gear-restore.md)|[005](issues/005-character-baseline.md)|[005](issues/005-character-baseline.md)|[015](issues/015-isolation-check.md)、[037](issues/037-gear-choice.md)|
-|[007 消除绿宝石净变化](issues/007-emerald-balance.md)|[005](issues/005-character-baseline.md)|[005](issues/005-character-baseline.md)|[015](issues/015-isolation-check.md)|
+|[006 恢复原装并清除临时物品](issues/006-gear-restore.md)|[005](issues/005-character-baseline.md)|—|[015](issues/015-isolation-check.md)、[037](issues/037-gear-choice.md)|
+|[007 消除绿宝石净变化](issues/007-emerald-balance.md)|[005](issues/005-character-baseline.md)|—|[015](issues/015-isolation-check.md)|
 |[008 隔离原版怪物掉落](issues/008-loot-isolation.md)|—|—|[015](issues/015-isolation-check.md)|
-|[009 异常恢复与角色归属校验](issues/009-recovery.md)|[005](issues/005-character-baseline.md)|[005](issues/005-character-baseline.md)|[015](issues/015-isolation-check.md)|
-|[010 隔离永久成长与主线](issues/010-progress-isolation.md)|[005](issues/005-character-baseline.md)|[005](issues/005-character-baseline.md)|[015](issues/015-isolation-check.md)|
+|[009 异常恢复与角色归属校验](issues/009-recovery.md)|[005](issues/005-character-baseline.md)|—|[015](issues/015-isolation-check.md)|
+|[010 隔离永久成长与主线](issues/010-progress-isolation.md)|[005](issues/005-character-baseline.md)|—|[015](issues/015-isolation-check.md)|
 |[011 修复回城空白](issues/011-return-world.md)|—|—|[015](issues/015-isolation-check.md)|
 |[012 白模房四周加石墙](issues/012-stone-walls.md)|—|—|[015](issues/015-isolation-check.md)|
 |[013 修复贴边怪物回中](issues/013-enemy-bounds.md)|—|—|[015](issues/015-isolation-check.md)|
@@ -32,8 +32,8 @@
 |[026 修复近战绕障与远程后撤](issues/026-pathfinding.md)|[025](issues/025-nav-trace.md)|[025](issues/025-nav-trace.md)|[060](issues/060-run-verification.md)|
 |[027 掩体挡箭、挡网与防跳墙](issues/027-cover.md)|—|—|[060](issues/060-run-verification.md)|
 |[028 独立刷怪与逐个核对结果](issues/028-wave-director.md)|—|—|[029](issues/029-enemy-roster.md)、[030](issues/030-final-boss.md)、[042](issues/042-challenge.md)、[064](issues/064-combat-feedback.md)|
-|[029 首批差异化敌群](issues/029-enemy-roster.md)|[028](issues/028-wave-director.md)|[028](issues/028-wave-director.md)|[060](issues/060-run-verification.md)|
-|[030 第八房独立首领](issues/030-final-boss.md)|[028](issues/028-wave-director.md)|[028](issues/028-wave-director.md)|[060](issues/060-run-verification.md)|
+|[029 首批差异化敌群](issues/029-enemy-roster.md)|[028](issues/028-wave-director.md)|—|[060](issues/060-run-verification.md)|
+|[030 第八房独立首领](issues/030-final-boss.md)|[028](issues/028-wave-director.md)|—|[060](issues/060-run-verification.md)|
 |[031 配置化三选一](issues/031-card-engine.md)|—|—|[032](issues/032-card-draw.md)、[033](issues/033-melee.md)、[034](issues/034-ranged.md)、[035](issues/035-lightning.md)、[036](issues/036-summons.md)、[037](issues/037-gear-choice.md)|
 |[032 抽卡去重、适配与重抽](issues/032-card-draw.md)|[031](issues/031-card-engine.md)|[031](issues/031-card-engine.md)|[059](issues/059-run-simulation.md)|
 |[033 近战构筑首组机制](issues/033-melee.md)|[031](issues/031-card-engine.md)|[031](issues/031-card-engine.md)|[060](issues/060-run-verification.md)|
@@ -45,7 +45,7 @@
 |[039 局内碎片商店](issues/039-merchant.md)|[038](issues/038-branching.md)|[038](issues/038-branching.md)|[040](issues/040-smith.md)、[059](issues/059-run-simulation.md)|
 |[040 铁匠改造局内装备](issues/040-smith.md)|[037](issues/037-gear-choice.md)、[039](issues/039-merchant.md)|[037](issues/037-gear-choice.md)、[039](issues/039-merchant.md)|—|
 |[041 首批随机事件](issues/041-events.md)|[038](issues/038-branching.md)|[038](issues/038-branching.md)|[059](issues/059-run-simulation.md)|
-|[042 限时挑战与专用布怪](issues/042-challenge.md)|[028](issues/028-wave-director.md)、[038](issues/038-branching.md)|[028](issues/028-wave-director.md)、[038](issues/038-branching.md)|[059](issues/059-run-simulation.md)|
+|[042 限时挑战与专用布怪](issues/042-challenge.md)|[028](issues/028-wave-director.md)、[038](issues/038-branching.md)|[038](issues/038-branching.md)|[059](issues/059-run-simulation.md)|
 |[043 第四房继续与第八房抉择](issues/043-loop-choice.md)|[038](issues/038-branching.md)|[038](issues/038-branching.md)|[044](issues/044-totem.md)、[058](issues/058-summary.md)、[059](issues/059-run-simulation.md)、[062](issues/062-endless.md)|
 |[044 图腾复活与补命试验](issues/044-totem.md)|[043](issues/043-loop-choice.md)|[043](issues/043-loop-choice.md)|—|
 |[045 开局选装手柄导航](issues/045-pad-loadout.md)|—|—|[046](issues/046-pad-rewards.md)、[047](issues/047-pad-routes.md)、[056](issues/056-ui-style.md)|
@@ -67,4 +67,4 @@
 |[061 自动校验发布包与回滚](issues/061-release-check.md)|[060](issues/060-run-verification.md)|[060](issues/060-run-verification.md)|—|
 |[062 多轮无尽难度与性能](issues/062-endless.md)|[043](issues/043-loop-choice.md)|[043](issues/043-loop-choice.md)|—|
 |[063 特殊能力揭示未来路线](issues/063-foresight.md)|[038](issues/038-branching.md)|[038](issues/038-branching.md)|—|
-|[064 刷怪、击杀、强化和传送反馈](issues/064-combat-feedback.md)|[028](issues/028-wave-director.md)|[028](issues/028-wave-director.md)|—|
+|[064 刷怪、击杀、强化和传送反馈](issues/064-combat-feedback.md)|[028](issues/028-wave-director.md)|—|—|
