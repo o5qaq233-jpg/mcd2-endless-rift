@@ -404,17 +404,20 @@ public class RiftRewardMenu : ModMenu
         {
             UButton bdLeft;
             AddH(doorsRow, BuildDoorCard(
-                tree, "左侧裂隙门 · 稳健路线", dLeft, "踏入左门 →",
+                tree, dRight == "" ? "首领裂隙门" : "左侧裂隙门 · 稳健路线", dLeft, "踏入左门 →",
                 Ui.Color(0.08f, 0.18f, 0.26f, 0.96f), Ui.Color(0.45f, 0.86f, 1.0f, 1f), Ui.Color(0.14f, 0.34f, 0.48f, 1f),
                 out bdLeft), 20f);
             if (bdLeft != null) bdLeft.OnClicked += ClickGoLeft;
 
+            if (dRight != "")
+            {
             UButton bdRight;
             AddH(doorsRow, BuildDoorCard(
                 tree, "右侧裂隙门 · 高危高回报", dRight, "踏入右门 →",
                 Ui.Color(0.26f, 0.09f, 0.16f, 0.96f), Ui.Color(1.0f, 0.56f, 0.68f, 1f), Ui.Color(0.48f, 0.18f, 0.28f, 1f),
                 out bdRight), 0f);
             if (bdRight != null) bdRight.OnClicked += ClickGoRight;
+            }
 
             AddV(col, doorsRow, 18f, EHorizontalAlignment.HAlign_Center);
         }

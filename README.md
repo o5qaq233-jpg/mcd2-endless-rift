@@ -4,7 +4,13 @@
 
 **从 [中文任务看板](.scratch/endless-rift-roadmap/TASKBOARD.md) 开始** · [协作说明](.scratch/endless-rift-roadmap/README.md) · [当前规则](.scratch/endless-rift-roadmap/ROADMAP.md) · [模型分配](.scratch/endless-rift-roadmap/MODEL-ROUTING.md) · [资料与资产索引](.scratch/endless-rift-roadmap/KNOWLEDGE.md) · [阻塞关系](.scratch/endless-rift-roadmap/DEPENDENCIES.md)
 
-## 当前测试版 0.4.5
+## 待实机验证的 0.4.6
+
+[源码](probes/RiftBossProbe-0.4.6/) · [试玩清单](release/RiftBossProbe-0.4.6/LIVE-VERIFY-CHECKLIST.md) · [离线证据](.scratch/endless-rift-roadmap/evidence/046-validation.md) · [独立实验台](tools/RiftLab/index.html)
+
+先用测试角色打一房并退出，核对背包、余额和营地。装备和回城尚未通过实机验收。轻量版可在本机打开 HTML 验证碰撞和调整数值，战斗仍需二代。
+
+## 上一测试版 0.4.5
 
 [源码](probes/RiftBossProbe-0.4.5/) · [复测清单](release/RiftBossProbe-0.4.5/LIVE-VERIFY-CHECKLIST.md) · [离线验证](.scratch/endless-rift-roadmap/evidence/045-arena.md)
 

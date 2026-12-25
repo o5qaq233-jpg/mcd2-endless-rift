@@ -7,6 +7,7 @@ $src = $srcArena + "`n" + $srcArmory + "`n" + $srcMod + "`n" + $srcMenus
 $src += "`n" + (Get-Content -LiteralPath "$PSScriptRoot/../probes/RiftBossProbe-0.4.6/RiftWaveDirector.cs" -Raw -Encoding UTF8)
 $src += "`n" + (Get-Content -LiteralPath "$PSScriptRoot/../probes/RiftBossProbe-0.4.6/RiftBaseline.cs" -Raw -Encoding UTF8)
 $src += "`n" + (Get-Content -LiteralPath "$PSScriptRoot/../probes/RiftBossProbe-0.4.6/RiftSharedRoom.cs" -Raw -Encoding UTF8)
+$src += "`n" + (Get-Content -LiteralPath "$PSScriptRoot/../probes/RiftBossProbe-0.4.6/RiftCardPool.cs" -Raw -Encoding UTF8)
 $src = $src -replace '(?m)^using .*\r?\n', ''
 $src = $src -replace '(?m)^namespace RiftBossProbe;\r?\n', ''
 $src = $src -replace '(?m)^\[ModSetting\..*\]\r?\n', ''
@@ -943,6 +944,34 @@ public class TestActor : ModActor
 public class AutoCheck
 {
     static void Check(bool ok, string name) { if (!ok) throw new Exception("FAIL " + name); Console.WriteLine("PASS " + name); }
+    // Sample the actual rebuilt slabs, then flood-fill four-connected centres
+    // with a 65cm clearance. Bounds must be on the same 100cm lattice.
+    static string CheckPath(List<AStaticMeshActor> floors,List<AStaticMeshActor> covers,int startX,int endX,bool barrier)
+    {
+        Func<int,int,bool> open=(x,y)=> {
+            if(barrier && x==0) return false;
+            foreach(int dx in new[]{-65,65})
+                foreach(int dy in new[]{-65,65})
+                    if(!floors.Any(b=>Math.Abs(x+dx-b.Location.X)<=b.Scale3D.X*50+0.01 &&
+                        Math.Abs(y+dy-b.Location.Y)<=b.Scale3D.Y*50+0.01)) return false;
+            return !covers.Any(b=>Math.Abs(x-b.Location.X)<=b.Scale3D.X*50+65 && Math.Abs(y-b.Location.Y)<=b.Scale3D.Y*50+65);
+        };
+        if(!open(startX,0)) return "spawn "+startX+",0";
+        if(!open(endX,0)) return "exit "+endX+",0";
+        var seen=new HashSet<Tuple<int,int>>();
+        var queue=new Queue<Tuple<int,int>>();
+        queue.Enqueue(Tuple.Create(startX,0));
+        while(queue.Count>0) {
+            var pt=queue.Dequeue();
+            if(!seen.Add(pt) || !open(pt.Item1,pt.Item2)) continue;
+            if(pt.Item1==endX && pt.Item2==0) return "";
+            for(int d=-100;d<=100;d+=200){
+                queue.Enqueue(Tuple.Create(pt.Item1+d,pt.Item2));
+                queue.Enqueue(Tuple.Create(pt.Item1,pt.Item2+d));
+            }
+        }
+        return "unreachable "+endX+",0"+(barrier?" separator x=0":"");
+    }
     static T Field<T>(TestActor a, string name)
     {
         var f = typeof(ModActor).GetField(name, System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
@@ -1007,6 +1036,36 @@ public class AutoCheck
             var reloaded = new RiftArmory();
             Check(temp.RiftOwnedUids.Count==1 && reloaded.RecoverIfNeeded(trial,AutoWorld.Hero) &&
                 trial.AuditBaseline(AutoWorld.Hero,"recovered")==0, "interrupted second grant restores first grant and original slots");
+        }
+        {
+            var cardActor=Fresh();
+            var flags=System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic;
+            var type=typeof(ModActor);
+            type.GetField("sessionKey",flags).SetValue(cardActor,"sample-4617");
+            type.GetField("roundNo",flags).SetValue(cardActor,2);
+            var open=type.GetMethod("OpenCardOffer",flags);
+            var deal=type.GetMethod("DealCards",flags);
+            var preview=type.GetMethod("PreviewDoors",flags);
+            Func<string> offers=()=>string.Join("/",Enumerable.Range(1,3).Select(i=>cardActor.GetCardLabel(i)));
+            preview.Invoke(cardActor,new object[]{3});
+            string left=cardActor.GetDoorLabel(0), right=cardActor.GetDoorLabel(1);
+            open.Invoke(cardActor,new object[]{false});
+            string firstOffer=offers();
+            deal.Invoke(cardActor,new object[]{true});
+            Check(firstOffer!=offers(),"reroll alters options");
+            open.Invoke(cardActor,new object[]{false});
+            Check(firstOffer==offers(),"repeat same seed and pool");
+            open.Invoke(cardActor,new object[]{true});
+            Check(offers().Contains("首领战利品") && firstOffer!=offers(),"boss-specific pool");
+            for(int slot=0;slot<3;slot++){
+                open.Invoke(cardActor,new object[]{false});
+                type.GetField("cardChoice"+slot,flags).SetValue(cardActor,"stash");
+                int old=Field<int>(cardActor,"shards");
+                cardActor.OnButtonPressed("PickCard"+(slot+1));
+                Check(Field<int>(cardActor,"shards")==old+3,"stash card independent of slot "+slot);
+            }
+            preview.Invoke(cardActor,new object[]{3});
+            Check(left==cardActor.GetDoorLabel(0)&&right==cardActor.GetDoorLabel(1)&&left!=right,"routes independent of choices");
         }
         var inspect = Fresh();
         Check(inspect.ClearShards(false,false)==1 && inspect.ClearShards(false,true)==2 &&
@@ -1117,8 +1176,30 @@ public class AutoCheck
                     "geometry only: wall and corner top above step envelope");
             }
             double center = expectedEntryX[room] + hw - 320;
+            var slabs=liveBlocks.Where(b=>b.Location.Z==9450 && b.Scale3D.X>10 && b.Scale3D.Z==1).ToList();
+            Check(slabs.Count==(room==2?2:1),"floor slabs R"+room);
+            int from=(int)(center-hw+300), to=(int)(center+hw-300);
+            if(room==2){
+                Check(!slabs.Any(b=>Math.Abs(center+1500-b.Location.X)<b.Scale3D.X*50 && Math.Abs(1100-b.Location.Y)<b.Scale3D.Y*50),"R2 missing corner not covered by floor");
+                Check(CheckPath(slabs,coverBlocks,(int)center-1800,to,false).StartsWith("spawn "),"wall spawn rejected with coordinate");
+                Check(CheckPath(slabs,coverBlocks,from,(int)center+1800,false).StartsWith("exit "),"wall exit rejected with coordinate");
+            }
+            if(room==1) Check(CheckPath(slabs,coverBlocks,from,to,true).Contains("separator x=0"),"sealed passage rejected");
+            string failure=CheckPath(slabs,coverBlocks,from,to,false);
+            Check(failure=="","R"+room+" traversable after correction "+failure);
             foreach (int side in new[] { -1, 1 })
             {
+                if (room==2 && side==1) {
+                    Check(coverBlocks.Any(b=>Math.Abs(b.Location.X-center-1860)<1 && b.Location.Y==-300 && b.Scale3D.Y==22) &&
+                          coverBlocks.Any(b=>Math.Abs(b.Location.Y-1460)<1 && b.Location.X==center-300 && Math.Abs(b.Scale3D.X-32.4)<0.01) &&
+                          coverBlocks.Any(b=>b.Location.X==center+1260 && b.Location.Y==1160) &&
+                          coverBlocks.Any(b=>b.Location.Y==860 && b.Location.X==center+1560),"R2 walls follow recessed corner");
+                    FVector safe;
+                    var builder=Field<RiftArenaBuilder>(a,"arenaBuilder");
+                    Check(builder.FindLanding(new FVector{X=center,Y=0,Z=9596},new FVector{X=center+1550,Y=1150,Z=9450},out safe) &&
+                        !builder.OutsideNotch(safe.X,safe.Y),"R2 no recovery above missing floor");
+                    continue;
+                }
                 Check(coverBlocks.Any(b => Math.Abs((b.Location.X - center) * side - b.Scale3D.X * 50 - hw) < 1 &&
                     Math.Abs(b.Location.Y) < 1 && b.Scale3D.Y * 50 >= hd && b.Scale3D.Z >= 5.2 &&
                     b.StaticMeshComponent.Mat0.AssetPath.Contains("MI_StoneBlock")), "R" + room + " closed stone X edge " + side);
@@ -1176,7 +1257,9 @@ public class AutoCheck
                     first.Location = new FVector { X = center + hw + 400, Y = hd + 100, Z = 9596 };
                     t += 0.25; a.TickAt(t);
                     double rx = first.Location.X - center, ry = first.Location.Y;
-                    Check(rx > hw - 650 && rx < hw && ry > hd - 650 && ry < hd &&
+                    bool nearEdge = room==2 ? ((rx>1600 && ry>650 && ry<740) || (ry>1200 && rx>1050 && rx<1140)) :
+                        (rx>hw-650 && ry>hd-650);
+                    Check(nearEdge && rx < hw && ry < hd &&
                         coverBlocks.All(b => Math.Abs(first.Location.X - b.Location.X) > b.Scale3D.X * 50 + 65 ||
                         Math.Abs(first.Location.Y - b.Location.Y) > b.Scale3D.Y * 50 + 65), "R" + room + " nearby obstacle-free recovery");
                     int rescues = Field<int>(a, "enemyContainmentRescues");
@@ -1243,16 +1326,26 @@ public class AutoCheck
                 int eqBefore = AutoWorld.Hero.InventoryManagerComponent.GetEquippedItems().Count;
                 var rewardMenu = AutoWorld.OpenedMenus.OfType<RiftRewardMenu>().FirstOrDefault();
                 Check(rewardMenu != null && rewardMenu.HorizontalRowCardCount == 3, "R" + room + " RewardMenu shows 3 horizontal cards");
-                rewardMenu.Buttons.First(b => b.Label.StartsWith("选卡 1")).OnClicked.Click();
+                var labels=Enumerable.Range(1,3).Select(i=>a.GetCardLabel(i)).ToList();
+                Check(labels.Distinct().Count()==3 && !labels.Contains(""),"three unique cards");
+                int choice=room==1?1+labels.FindIndex(k=>k.StartsWith("战备")):1;
+                int beforeCards=Field<int>(a,"cardsPickedTotal");
+                rewardMenu.Buttons.First(b => b.Label.StartsWith("选卡 "+choice)).OnClicked.Click();
+                a.OnButtonPressed("PickCard1");
+                Check(Field<int>(a,"cardsPickedTotal")==beforeCards+1,"double click awards one card");
+                Check(a.VisibleDoorCount()==((room==3||room==7)?1:2) && a.GetDoorLabel(0).Contains("碎片") &&
+                    a.GetDoorLabel(2)=="","current route only, single boss gate");
                 if (room == 1)
                 {
                     int eqAfter = AutoWorld.Hero.InventoryManagerComponent.GetEquippedItems().Count;
-                    Check(eqAfter == eqBefore + 1 && AutoWorld.Hero.AbilitySystemComponent.mul > 1.05f, "R1 PickCard1 Tower gear progression granted +1 real entity item (3 -> 4) & smooth damage growth!");
+                    Check(eqAfter == eqBefore + 1 && AutoWorld.Hero.AbilitySystemComponent.mul > 1.05f, "R1 gear card by ID Tower gear progression granted +1 real entity item (3 -> 4) & smooth damage growth!");
                 }
                 var lockedMenu = AutoWorld.OpenedMenus.OfType<RiftRewardMenu>().FirstOrDefault();
                 Check(lockedMenu != null && !lockedMenu.Buttons.Any(b => b.Label.StartsWith("选卡 ")), "R" + room + " card pick locks & removes card buttons");
                 if (room == 2) lockedMenu.Buttons.First(b => b.Label.StartsWith("踏入右门")).OnClicked.Click();
                 else lockedMenu.Buttons.First(b => b.Label.StartsWith("踏入左门")).OnClicked.Click();
+                a.ProceedFromRewardMenu(1);
+                Check(Field<int>(a,"roundNo")==room+1 && Field<int>(a,"chosenDoor")== (room==2?1:0),"route committed once");
             }
             else
             {

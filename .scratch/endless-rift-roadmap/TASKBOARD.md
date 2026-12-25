@@ -21,7 +21,7 @@
 |Codex|—|
 |Workbuddy · DeepSeek|[004](issues/004-knowledge-search.md)、[050](issues/050-asset-catalog.md)|
 
-待玩家试玩　[006](issues/006-gear-restore.md)、[007](issues/007-emerald-balance.md)、[010](issues/010-progress-isolation.md)、[011](issues/011-return-world.md)、[012](issues/012-stone-walls.md)、[013](issues/013-enemy-bounds.md)、[014](issues/014-battle-timeout.md)、[025](issues/025-nav-trace.md)、[027](issues/027-cover.md)、[045](issues/045-pad-loadout.md)
+待玩家试玩　[006](issues/006-gear-restore.md)、[007](issues/007-emerald-balance.md)、[010](issues/010-progress-isolation.md)、[011](issues/011-return-world.md)、[012](issues/012-stone-walls.md)、[013](issues/013-enemy-bounds.md)、[014](issues/014-battle-timeout.md)、[025](issues/025-nav-trace.md)、[027](issues/027-cover.md)、[031](issues/031-card-engine.md)、[038](issues/038-branching.md)、[045](issues/045-pad-loadout.md)、[052](issues/052-map-scale.md)
 
 ## 模块进展
 
@@ -92,7 +92,7 @@
 
 |工单|优先级|模型|状态|负责人|验证|未完成前置|
 |---|---|---|---|---|---|---|
-|[031 配置化三选一](issues/031-card-engine.md)|P1|C2|开发中|Codex|二代实机|—|
+|[031 配置化三选一](issues/031-card-engine.md)|P1|C2|待试玩|Codex|二代实机|—|
 |[032 抽卡去重、适配与重抽](issues/032-card-draw.md)|P1|D1|等待前置|待认领|二代实机|[031](issues/031-card-engine.md)|
 |[033 近战构筑首组机制](issues/033-melee.md)|P1|C3|等待前置|待认领|二代实机|[031](issues/031-card-engine.md)|
 |[034 远程穿透与分裂](issues/034-ranged.md)|P1|C2|等待前置|待认领|二代实机|[031](issues/031-card-engine.md)|
@@ -104,7 +104,7 @@
 
 |工单|优先级|模型|状态|负责人|验证|未完成前置|
 |---|---|---|---|---|---|---|
-|[038 只展示当前可选路线](issues/038-branching.md)|P1|C2|开发中|Codex|二代实机|—|
+|[038 只展示当前可选路线](issues/038-branching.md)|P1|C2|待试玩|Codex|二代实机|—|
 |[039 局内碎片商店](issues/039-merchant.md)|P1|C3|等待前置|待认领|二代实机|[038](issues/038-branching.md)|
 |[040 铁匠改造局内装备](issues/040-smith.md)|P1|C2|等待前置|待认领|二代实机|[037](issues/037-gear-choice.md)、[039](issues/039-merchant.md)|
 |[041 首批随机事件](issues/041-events.md)|P1|D1|等待前置|待认领|二代实机|[038](issues/038-branching.md)|
@@ -128,7 +128,7 @@
 |[049 保护人工精修并合并 AI 更新](issues/049-map-roundtrip.md)|P1|C2|等待前置|待认领|独立试玩|[048](issues/048-block-editor.md)|
 |[050 按地貌编目二代场景资产](issues/050-asset-catalog.md)|P1|D1|待认领|待认领|离线核查|—|
 |[051 中文方块选择器](issues/051-asset-picker.md)|P1|A3|等待前置|待认领|独立试玩|[048](issues/048-block-editor.md)、[050](issues/050-asset-catalog.md)|
-|[052 大小房与通路检查](issues/052-map-scale.md)|P1|C2|开发中|Codex|二代实机|—|
+|[052 大小房与通路检查](issues/052-map-scale.md)|P1|C2|待试玩|Codex|二代实机|—|
 |[053 完整森林主题房](issues/053-forest.md)|P2|A1|等待前置|待认领|二代实机|[049](issues/049-map-roundtrip.md)、[051](issues/051-asset-picker.md)、[052](issues/052-map-scale.md)|
 |[054 完整丛林主题房](issues/054-jungle.md)|P2|A1|等待前置|待认领|二代实机|[049](issues/049-map-roundtrip.md)、[051](issues/051-asset-picker.md)、[052](issues/052-map-scale.md)|
 

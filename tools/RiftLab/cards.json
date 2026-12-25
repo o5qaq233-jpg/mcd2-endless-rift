@@ -1,0 +1,92 @@
+[
+  {
+    "id": "gear",
+    "name": "战备补给",
+    "attack": 8,
+    "heal": 0,
+    "shards": 0,
+    "gear": true,
+    "pool": "normal"
+  },
+  {
+    "id": "edge",
+    "name": "锐利",
+    "attack": 15,
+    "heal": 0,
+    "shards": 0,
+    "gear": false,
+    "pool": "normal"
+  },
+  {
+    "id": "recover",
+    "name": "急救",
+    "attack": 0,
+    "heal": 35,
+    "shards": 0,
+    "gear": false,
+    "pool": "normal"
+  },
+  {
+    "id": "stash",
+    "name": "储备",
+    "attack": 0,
+    "heal": 0,
+    "shards": 3,
+    "gear": false,
+    "pool": "normal"
+  },
+  {
+    "id": "guard",
+    "name": "重整",
+    "attack": 6,
+    "heal": 15,
+    "shards": 0,
+    "gear": false,
+    "pool": "normal"
+  },
+  {
+    "id": "bossgear",
+    "name": "首领战利品",
+    "attack": 15,
+    "heal": 0,
+    "shards": 0,
+    "gear": true,
+    "pool": "boss"
+  },
+  {
+    "id": "strike",
+    "name": "强攻",
+    "attack": 20,
+    "heal": 0,
+    "shards": 0,
+    "gear": false,
+    "pool": "boss"
+  },
+  {
+    "id": "renew",
+    "name": "再生",
+    "attack": 0,
+    "heal": 60,
+    "shards": 0,
+    "gear": false,
+    "pool": "boss"
+  },
+  {
+    "id": "cache",
+    "name": "秘藏",
+    "attack": 0,
+    "heal": 0,
+    "shards": 5,
+    "gear": false,
+    "pool": "boss"
+  },
+  {
+    "id": "resolve",
+    "name": "坚守",
+    "attack": 12,
+    "heal": 25,
+    "shards": 0,
+    "gear": false,
+    "pool": "boss"
+  }
+]

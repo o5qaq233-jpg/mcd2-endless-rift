@@ -5,7 +5,7 @@
     <NeoRuneModName>RiftBossProbe</NeoRuneModName>
     <NeoRuneModTitle>Endless Rift 0.4.6</NeoRuneModTitle>
     <Version>0.4.6</Version>
-    <NeoRuneModDescription>Endless Rift 0.4.6: Native Z=+9500 NavMesh whitebox arena with 3-layer Rift Void Enclosure and official ABlendableLightingVolume dimension isolation, full-room ATR_AIBehavior aggro restoring native StateTree flank/retreat/roam pathing, 420cm unjumpable projectile-blocking cover (Overlap+WorldStatic+NavModifier), and MCD1 Tower starter gear paired with authentic MCD2 vanilla mob HP curve.</NeoRuneModDescription>
+    <NeoRuneModDescription>Endless Rift 0.4.6 test build. Eight rooms, character recovery checks, seeded upgrades, loadout navigation and runtime arena diagnostics. Use a test character only.</NeoRuneModDescription>
     <NuGetAudit>false</NuGetAudit>
   </PropertyGroup>
 </Project>

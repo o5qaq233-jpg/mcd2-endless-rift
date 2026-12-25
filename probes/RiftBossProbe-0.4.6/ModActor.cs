@@ -348,16 +348,9 @@ public partial class ModActor : AActor, IModSettings
 
     string doorLeftBiome = "surface";
     string doorRightBiome = "edge";
-    string doorLeftTile = "/Game/Spicewood/Maps/Procedural/meadow_anchor_002/MW_FIGHT_003";
-    string doorRightTile = "/Game/Spicewood/Maps/Procedural/meadow_anchor_001/OS_MW_ANC_001";
-    string doorLeftMod = "none";
-    string doorRightMod = "none";
     bool doorRightRisk;
     int chosenDoor;
     string activeBiome = "surface";
-    string activeMod = "none";
-    bool belowOffered;
-    bool siftOffered;
 
     bool cardOfferOpen;
     bool cardClaimedThisRoom;
@@ -490,31 +483,48 @@ public partial class ModActor : AActor, IModSettings
         return "碎片：" + Num(shards) + "  |  印记：" + Num(sigils) + "  |  图腾：" + Num(totemCount) + "/1  |  当前倍率：" + HpText(currentAppliedMul) + "x  |  选卡：" + cardSt;
     }
 
-    public string GetCardLabel(int index)
+    string CardAt(int index)
     {
-        string cid = index == 1 ? cardChoice0 : (index == 2 ? cardChoice1 : cardChoice2);
-        if (cid == "SplitArrow35") return "首领战利品：补齐高阶装备槽 + 全伤 +15%";
-        if (cid == "MoveRootStrike") return "疾行缚根（首领卡：全伤 +18%）";
-        if (cid == "BossAttack10") return "弑神锋芒（首领卡：全伤 +20%）";
-        if (cid == "ChainSparkB") return "连锁电弧（重抽首领卡：补槽 + 全伤 +15%）";
-        if (cid == "CounterBreakB") return "破防反击（重抽首领卡：全伤 +18%）";
-        if (cid == "BossAttack10B") return "裂隙霸权（重抽首领卡：全伤 +20%）";
-        if (cid == "GearSwap") return "战备补槽（高塔成长：补1件实体装备 + 攻击 +8%）";
-        if (cid == "SynergyPulse") return "共鸣脉冲（流派构筑：攻击 +12%）";
-        if (cid == "AttackBoost5") return "锐利增幅（纯伤成长：攻击 +15%）";
-        if (cid == "GearSwapB") return "精炼锻造（重抽：补1件实体装备 + 攻击 +8%）";
-        if (cid == "SynergyGuardB") return "律动护壁（重抽：攻击 +12% + 回血20%）";
-        if (cid == "AttackBoost5B") return "狂战印记（重抽：攻击 +15%）";
-        return cid != "" ? cid : "裂隙强化";
+        return index == 1 ? cardChoice0 : (index == 2 ? cardChoice1 : (index == 3 ? cardChoice2 : ""));
+    }
+
+    public string GetCardLabel(int index) { return CardText(CardAt(index)); }
+
+    int PickSeed(string key, int room, int stream)
+    {
+        int value = 17;
+        for (int i=0; i<UKismetStringLibrary.Len(key); i++)
+            value = (value * 131 + UKismetStringLibrary.GetCharacterAsNumber(key, i)) % 65521;
+        return (value + (room % 65521) * 379 + stream * 157) % 65521;
+    }
+
+    void DealCards(bool reroll)
+    {
+        var pool = Pool(cardIsBossOffer);
+        int n = pool.Count;
+        int seed = PickSeed(sessionKey, roundNo, 1);
+        int first = (roundNo == 1 || cardIsBossOffer) ? 0 : seed % n;
+        int stride = (seed % 2 == 0) ? 1 : n-1;
+        if (reroll) first = (first + 3 * stride) % n;
+        int rotate = (seed / 7) % 3;
+        cardChoice0 = pool[(first + rotate * stride) % n];
+        cardChoice1 = pool[(first + ((rotate+1)%3) * stride) % n];
+        cardChoice2 = pool[(first + ((rotate+2)%3) * stride) % n];
+    }
+
+    public int VisibleDoorCount()
+    {
+        if (roundNo >= ActiveRoomLimit()) return 0;
+        return IsBossRoom(roundNo + 1) ? 1 : 2;
     }
 
     public string GetDoorLabel(int side)
     {
-        PrepareDoorsForRoom(roundNo + 1);
-        bool nextBoss = IsBossRoom(roundNo + 1);
-        if (nextBoss) return BiomeLabel(side == 0 ? doorLeftBiome : doorRightBiome) + " · 词缀:" + (side == 0 ? doorLeftMod : doorRightMod) + "（首领战）";
-        if (side == 0) return BiomeLabel(doorLeftBiome) + " · 词缀:" + doorLeftMod + "（2波次常规）";
-        return BiomeLabel(doorRightBiome) + " · 词缀:" + doorRightMod + (doorRightRisk ? "（3波次风险 +1碎片）" : "（2波次常规）");
+        if (side < 0 || side >= VisibleDoorCount()) return "";
+        if (IsBossRoom(roundNo + 1)) return "首领战 · 1 波 · 结算 " + Num(ClearShards(true,false)) + " 碎片";
+        bool risk = side == 1;
+        return BiomeLabel(risk ? doorRightBiome : doorLeftBiome) + (risk ? " · 3 波 · " : " · 2 波 · ") +
+            Num(ClearShards(false, risk)) + " 碎片";
     }
 
     string BiomeLabel(string biome)
@@ -551,7 +561,7 @@ public partial class ModActor : AActor, IModSettings
     void OpenRewardMenuUi()
     {
         CloseActiveMenu();
-        PrepareDoorsForRoom(roundNo + 1);
+        PreviewDoors(roundNo + 1);
         state = RewardWait;
         rewardMenuOpen = true;
         stateText = "REWARD UI - pick 3-card upgrade & next Rift door";
@@ -595,6 +605,8 @@ public partial class ModActor : AActor, IModSettings
 
     public void ProceedFromRewardMenu(int doorChoice)
     {
+        if (state != RewardWait || !rewardMenuOpen || doorChoice < 0 || doorChoice >= VisibleDoorCount()) return;
+        if (!cardClaimedThisRoom) ClaimCard(0);
         activeMenu = null;
         rewardMenuOpen = false;
         chosenDoor = doorChoice == 1 ? 1 : 0;
@@ -1265,81 +1277,27 @@ public partial class ModActor : AActor, IModSettings
     /// Verified 1.2.2.0 native SW.Mob.* wave tables (from local SW_Mob_*.uasset headers).
     /// Normal rooms R1-3 & R5-7 spawn real mob packs; ONLY R4 & R8 spawn Bosses.
     /// </summary>
-    void PrepareDoorsForRoom(int room)
+    // Preview does not alter this room's active theme, difficulty or committed choice.
+    void PreviewDoors(int room)
     {
         int slot = RoomSlotInSector(room);
-        UpdateSectorScaling(room);
-        doorRightRisk = false;
-        if (slot == 1)
+        if (IsBossRoom(room)) { doorLeftBiome = "boss"; doorRightBiome = "none"; return; }
+        doorLeftBiome = slot <= 2 ? "surface" : (slot == 3 ? "edge" : "below");
+        doorRightBiome = slot == 3 ? "below" : (slot >= 6 && bossKills > 0 ? "sift" : "edge");
+        if (slot > 1 && PickSeed(sessionKey, room, 3) % 2 == 1)
         {
-            doorLeftBiome = "surface"; doorRightBiome = "surface";
-            doorLeftMod = "none"; doorRightMod = "none";
-            if (previousOpening == "R1-MeadowFight")
-            {
-                doorLeftTile = "/Game/Spicewood/Maps/Procedural/meadow_anchor_001/OS_MW_ANC_001";
-                doorRightTile = "/Game/Spicewood/Maps/Procedural/meadow_anchor_002/MW_FIGHT_003";
-            }
-            else
-            {
-                doorLeftTile = "/Game/Spicewood/Maps/Procedural/meadow_anchor_002/MW_FIGHT_003";
-                doorRightTile = "/Game/Spicewood/Maps/Procedural/meadow_anchor_001/OS_MW_ANC_001";
-            }
+            string temp = doorLeftBiome;
+            doorLeftBiome = doorRightBiome;
+            doorRightBiome = temp;
         }
-        else if (slot == 2)
-        {
-            doorLeftBiome = "surface"; doorRightBiome = "edge";
-            doorLeftTile = "/Game/Spicewood/Maps/Procedural/meadow_anchor_001/OS_MW_ANC_002";
-            doorRightTile = "/Game/Spicewood/Maps/Procedural/ravines_anchor_001/OS_RA_ANC_005";
-            doorLeftMod = "none"; doorRightMod = "shields"; doorRightRisk = true;
-        }
-        else if (slot == 3)
-        {
-            doorLeftBiome = "edge"; doorRightBiome = "below"; belowOffered = true;
-            doorLeftTile = "/Game/Spicewood/Maps/Procedural/ravines_anchor_001/OS_RA_ANC_006";
-            doorRightTile = "/Game/Spicewood/Maps/Procedural/foresta1_spidercaves/SpiderCaveV2";
-            doorLeftMod = "mist"; doorRightMod = "shields"; doorRightRisk = true;
-        }
-        else if (slot == 4)
-        {
-            doorLeftBiome = "boss"; doorRightBiome = "boss";
-            doorLeftTile = "/Game/Spicewood/Maps/Procedural/meadow_anchor_boss/Meadow_Anchor_Boss";
-            doorRightTile = "/Game/Spicewood/Maps/Procedural/ravines_anchor_boss/BOSS_ANC_RA";
-            doorLeftMod = "shields"; doorRightMod = "reinforcements";
-        }
-        else if (slot == 5)
-        {
-            doorLeftBiome = "below"; doorRightBiome = "edge"; belowOffered = true;
-            doorLeftTile = "/Game/Spicewood/Maps/Procedural/foresta1_spidercaves/SpiderCaveV3";
-            doorRightTile = "/Game/Spicewood/Maps/Procedural/deserta1_icecaves/IceCaveV1";
-            doorLeftMod = "volatile"; doorRightMod = "shields"; doorRightRisk = true;
-        }
-        else if (slot == 6)
-        {
-            doorLeftBiome = bossKills > 0 ? "sift" : "below";
-            if (bossKills > 0) siftOffered = true;
-            doorRightBiome = "edge";
-            doorLeftTile = "/Game/Spicewood/Maps/Procedural/deepdarka1/DDA1_ANC_003";
-            doorRightTile = "/Game/Spicewood/Maps/Procedural/deserta1_icecaves/IceCaveV2";
-            doorLeftMod = "mist"; doorRightMod = "reinforcements"; doorRightRisk = true;
-        }
-        else if (slot == 7)
-        {
-            doorLeftBiome = "below";
-            doorRightBiome = bossKills > 0 ? "sift" : "surface";
-            if (bossKills > 0) siftOffered = true;
-            doorLeftTile = "/Game/Spicewood/Maps/Procedural/deep_dark_anchor_001/DD_ANC_003";
-            doorRightTile = "/Game/Spicewood/Maps/Procedural/DeepDarkA2/DDA2_ANC_002";
-            doorLeftMod = "shields"; doorRightMod = "volatile"; doorRightRisk = true;
-        }
-        else
-        {
-            doorLeftBiome = "boss"; doorRightBiome = "boss";
-            doorLeftTile = "/Game/Spicewood/Maps/Procedural/lush_anchor_boss/Lush_Anchor_Boss";
-            doorRightTile = "/Game/Spicewood/Maps/Procedural/meadow_anchor_boss/Meadow_Anchor_Boss";
-            doorLeftMod = "reinforcements"; doorRightMod = "shields";
-        }
+    }
+
+    void PrepareDoorsForRoom(int room)
+    {
+        PreviewDoors(room);
+        doorRightRisk = !IsBossRoom(room) && RoomSlotInSector(room) != 1;
+        if (!doorRightRisk) chosenDoor = 0;
         activeBiome = chosenDoor == 1 ? doorRightBiome : doorLeftBiome;
-        activeMod = chosenDoor == 1 ? doorRightMod : doorLeftMod;
     }
 
     float RoomCenterX(int room)
@@ -2056,6 +2014,7 @@ public partial class ModActor : AActor, IModSettings
                 if (activeWaveSlotIndices.Contains(candidate)) continue;
                 double cx = centerX + px[candidate];
                 double cy = centerY + py[candidate];
+                if (arenaBuilder != null && !arenaBuilder.ClearLanding(cx, cy)) continue;
                 double dx = cx - hLoc.X;
                 double dy = cy - hLoc.Y;
                 if (dx * dx + dy * dy < 260.0 * 260.0) continue; // Never spawn directly on player's face
@@ -2063,7 +2022,18 @@ public partial class ModActor : AActor, IModSettings
                 break;
             }
         }
-        if (chosenPreset < 0) chosenPreset = pool[slotIdx % pool.Length];
+        if (chosenPreset < 0)
+        {
+            // Relax distance only after exhausting distinct unobstructed anchors.
+            foreach (int candidate in pool)
+            {
+                if (activeWaveSlotIndices.Contains(candidate)) continue;
+                if (arenaBuilder != null && !arenaBuilder.ClearLanding(centerX + px[candidate], centerY + py[candidate])) continue;
+                chosenPreset = candidate;
+                break;
+            }
+            if (chosenPreset < 0) return roomSafeFloorLocation;
+        }
         activeWaveSlotIndices.Add(chosenPreset);
         lastSafeSpawnFloorHits++;
         return new FVector { X = centerX + px[chosenPreset], Y = centerY + py[chosenPreset], Z = floorZ };
@@ -2119,7 +2089,7 @@ public partial class ModActor : AActor, IModSettings
         int voidCnt = arenaBuilder != null ? arenaBuilder.VoidEnclosureBlocksBuilt : 0;
         int obsCnt = arenaBuilder != null ? arenaBuilder.ObstacleCount : 0;
         WriteFile("RGW046_" + sessionKey + "_" + Num(runNumber) + "_r" + Num(room) + "_" + activeMapSource + "_" + (riftMapReady ? "1" : "0") + "_" + (tpOk ? "1" : "0") + ".png");
-        WriteFile("RGDR046_" + sessionKey + "_" + Num(runNumber) + "_r" + Num(room) + "_L" + doorLeftBiome + "-" + doorLeftMod + "_R" + doorRightBiome + "-" + doorRightMod + "_c" + Num(chosenDoor) + ".png");
+        WriteFile("RGDR046_" + sessionKey + "_" + Num(runNumber) + "_r" + Num(room) + "_L" + doorLeftBiome + "-base_R" + doorRightBiome + "-alt" + "_c" + Num(chosenDoor) + ".png");
         WriteFile("RGE046_" + sessionKey + "_" + Num(runNumber) + "_sec" + Num(sectorIndex) + "_r" + Num(room) + "_hp" + Num(sectorHpScalePct) + "_dmg" + Num(sectorDmgScalePct) + "_e" + (endlessMode ? "1" : "0") + ".png");
         WriteFile("RGKZ046_" + sessionKey + "_" + Num(runNumber) + "_r" + Num(room) + "_kz" + Num((int)observedWorldKillZ) + "_cue" + Num(nativeRiftCueCount) + "_snap" + Num(cameraSnapCount) + "_kv" + (hasKv ? "1" : "0") + "_sp" + Num(safePositionsSeedCount) + ".png");
         WriteFile("RGAI046_" + sessionKey + "_" + Num(runNumber) + "_r" + Num(room) + "_nav" + (navMeshReady ? "1" : "0") + "_void" + Num(voidCnt) + "_obs" + Num(obsCnt) + "_light" + (dimensionLightingActive ? "1" : "0") + "_aggro" + Num(aggroConfiguredCount) + "_st" + Num(nativeStateTreeActiveCount) + "_det" + Num(detourOrdersIssued) + ".png");
@@ -2137,54 +2107,23 @@ public partial class ModActor : AActor, IModSettings
         cardClaimedThisRoom = false;
         cardIsBossOffer = bossOffer;
         checkpointStage = "reward";
-        if (bossOffer)
-        {
-            cardChoice0 = "SplitArrow35";
-            cardChoice1 = "MoveRootStrike";
-            cardChoice2 = "BossAttack10";
-        }
-        else
-        {
-            cardChoice0 = "GearSwap";
-            cardChoice1 = "SynergyPulse";
-            cardChoice2 = "AttackBoost5";
-        }
+        DealCards(false);
     }
 
     void ClaimCard(int pick)
     {
+        if (pick < 0 || pick > 3 || (pick > 0 && CardText(CardAt(pick)) == "")) return;
         if (!cardOfferOpen || cardClaimedThisRoom) { Say("本关强化卡已锁定，每关仅限领取 1 张", 4f); return; }
         cardClaimedThisRoom = true;
         cardOfferOpen = false;
         float beforeMul = currentAppliedMul;
         string cardId = "skip";
         string grantedGear = "";
-        var heroNow = World.Player(this) as ABaseCharacter;
-        var arm = EnsureArmory();
-        if (pick == 1)
+        if (pick > 0)
         {
-            cardId = cardChoice0;
+            cardId = CardAt(pick);
             cardsPickedTotal++;
-            powerBonusPct += (cardIsBossOffer ? 15 : 8);
-            if (arm != null && arm.SessionActive && heroNow != null)
-            {
-                grantedGear = arm.GrantNextProgressionGear(this, heroNow);
-            }
-            ApplyRiftCombatBuffs();
-        }
-        else if (pick == 2)
-        {
-            cardId = cardChoice1;
-            cardsPickedTotal++;
-            powerBonusPct += (cardIsBossOffer ? 18 : 12);
-            if (cardChoice1 == "SynergyGuardB") HealHeroPct(0.20f, false);
-            ApplyRiftCombatBuffs();
-        }
-        else if (pick == 3)
-        {
-            cardId = cardChoice2;
-            cardsPickedTotal++;
-            powerBonusPct += (cardIsBossOffer ? 20 : 15);
+            grantedGear = ApplyCard(cardId);
             ApplyRiftCombatBuffs();
         }
         string gearSuffix = grantedGear != "" ? (" + 新装备[" + grantedGear + "]") : "";
@@ -2252,7 +2191,7 @@ public partial class ModActor : AActor, IModSettings
             double edx = fp.X - roomSafeFloorLocation.X;
             double edy = fp.Y - roomSafeFloorLocation.Y;
             bool fallen = fp.Z < roomSafeFloorLocation.Z - 380f;
-            if (fallen || edx < -bounds.HalfWidth || edx > bounds.HalfWidth || edy < -bounds.HalfDepth || edy > bounds.HalfDepth)
+            if (fallen || bounds.OutsideNotch(fp.X, fp.Y) || edx < -bounds.HalfWidth || edx > bounds.HalfWidth || edy < -bounds.HalfDepth || edy > bounds.HalfDepth)
             {
                 FHitResult foeHit;
                 FVector safeFoe;
@@ -3418,8 +3357,6 @@ public partial class ModActor : AActor, IModSettings
         sealedBossCount = 0;
         sealedGroups = 0;
         chosenDoor = 0;
-        belowOffered = false;
-        siftOffered = false;
         cardsPickedTotal = 0;
         waveKillsTotal = 0;
         checkpointStage = "start";
@@ -3457,8 +3394,8 @@ public partial class ModActor : AActor, IModSettings
         if (id == "DirectEnterRift") { startMode = "hero"; selectedPreset = "copy"; RequestRestart(false); return; }
         if (id == "OpenRewardMenu") { if (heroInRiftMap && (state == RewardWait || cardOfferOpen)) OpenRewardMenuUi(); else Say("当前不在过关奖励阶段", 4f); return; }
         if (id == "ToggleEndlessMode") { endlessMode = !endlessMode; Say("无尽模式：" + (endlessMode ? "已开启（最高32关/4区段）" : "标准8关模式"), 5f); UpdateHud(); return; }
-        if (id == "ChooseDoorLeft") { chosenDoor = 0; Say("下一关路线：左门 (" + doorLeftBiome + ")", 4f); UpdateHud(); return; }
-        if (id == "ChooseDoorRight") { chosenDoor = 1; Say("下一关路线：右门 (" + doorRightBiome + ")", 4f); UpdateHud(); return; }
+        if (id == "ChooseDoorLeft") { if (state != RewardWait) return; chosenDoor = 0; Say("下一关路线：左门 (" + doorLeftBiome + ")", 4f); UpdateHud(); return; }
+        if (id == "ChooseDoorRight") { if (state != RewardWait || VisibleDoorCount() < 2) return; chosenDoor = 1; Say("下一关路线：右门 (" + doorRightBiome + ")", 4f); UpdateHud(); return; }
         if (id == "PickCard1") { ClaimCard(1); return; }
         if (id == "PickCard2") { ClaimCard(2); return; }
         if (id == "PickCard3") { ClaimCard(3); return; }
@@ -3512,8 +3449,7 @@ public partial class ModActor : AActor, IModSettings
         {
             if (!cardOfferOpen || cardClaimedThisRoom || shards < 3 || rerollUsedThisRoom) { Say("重抽不可用（碎片不足3或本关已重抽）", 4f); return; }
             shards -= 3; rerollUsedThisRoom = true; merchantUses++;
-            if (cardIsBossOffer) { cardChoice0 = "ChainSparkB"; cardChoice1 = "CounterBreakB"; cardChoice2 = "BossAttack10B"; }
-            else { cardChoice0 = "GearSwapB"; cardChoice1 = "SynergyGuardB"; cardChoice2 = "AttackBoost5B"; }
+            DealCards(true);
             WriteLedgerMarker(); Say("三选一强化卡已重抽！", 5f); UpdateHud(); return;
         }
         if (id == "RefillTotem")

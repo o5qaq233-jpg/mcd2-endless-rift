@@ -4,6 +4,8 @@
 
 ## 版本与可用性
 
+[0.4.6 开发验证](evidence/046-validation.md) · [UE 与轻量环境实测](evidence/016-runtime.md) · [共享数据](../../tools/RiftLab/scene.json) · [卡池](../../tools/RiftLab/cards.json)
+
 [0.4.4 脱敏时间线](evidence/001-session-044.md) · [0.4.5 离线验证与实机缺口](evidence/045-arena.md)
 
 0.4.5 用房间实际尺寸判断矩形边界，FindLanding 选择附近避开掩体的位置。RGBD045 标记记录异常坠落或水平越界。普通战斗不使用旧观察期限，生成等待仍有时限。

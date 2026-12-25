@@ -343,8 +343,17 @@ public partial class RiftArenaBuilder : UObject
     /// - 420cm-520cm unjumpable projectile-blocking tactical cover blocks with NavModifier holes
     /// - 3-layer Rift Void Enclosure completely occluding the Overworld below
     /// </summary>
-    bool ClearLanding(double x, double y)
+    double notchX;
+    double notchY;
+
+    public bool OutsideNotch(double x, double y)
     {
+        return BuiltRoomSlot == 2 && x > notchX && y > notchY;
+    }
+
+    public bool ClearLanding(double x, double y)
+    {
+        if (OutsideNotch(x,y)) return false;
         for (int i = 0; i < ObsMinX.Count; i++)
         {
             if (x >= ObsMinX[i] && x <= ObsMaxX[i] && y >= ObsMinY[i] && y <= ObsMaxY[i]) return false;
@@ -411,8 +420,17 @@ public partial class RiftArenaBuilder : UObject
         BuildVoidEnclosure(ctx, cubeMesh, centerX, centerY, floorZ);
 
         // 1. Primary flat solid floor slab (top surface = floorZ, thickness = 100cm)
-        var floor = SpawnPlayBlock(ctx, cubeMesh, floorMat, centerX, centerY, floorZ - 50.0, w, d, 100.0, false);
-        if (floor == null) return false;
+        // R2 is the union of two slabs. Leave a 600 cm square out of the NE corner.
+        bool cut = roomSlot == 2;
+        notchX = centerX + halfW - 600;
+        notchY = centerY + halfD - 600;
+        double inset = cut ? 600.0 : 0.0;
+        var floor = SpawnPlayBlock(ctx, cubeMesh, floorMat, centerX, centerY - inset * 0.5, floorZ - 50.0, w, d - inset, 100.0, false);
+        if (floor == null || (cut && SpawnPlayBlock(ctx, cubeMesh, floorMat, centerX - 300.0, notchY + 300.0, floorZ - 50.0, w - 600.0, 600.0, 100.0, false) == null))
+        {
+            ClearArena();
+            return false;
+        }
 
         // 2. Entry platform marker on the west side (flush with floor)
         double entryOffX = roomSlot == 8 ? -2280.0 : (roomSlot == 4 ? -1980.0 : (roomSlot == 1 ? EntryX : -1480.0));
@@ -431,13 +449,21 @@ public partial class RiftArenaBuilder : UObject
         else
         for (int side = -1; side <= 1; side += 2)
         {
-            var end = SpawnPlayBlock(ctx, cubeMesh, stone, centerX + side * (halfW + 60.0), centerY, floorZ + 260.0, 120.0, d, 520.0, true);
-            var bank = SpawnPlayBlock(ctx, cubeMesh, stone, centerX, centerY + side * (halfD + 60.0), floorZ + 260.0, w + 240.0, 120.0, 520.0, true);
+            double trim = side > 0 ? inset : 0.0;
+            var end = SpawnPlayBlock(ctx, cubeMesh, stone, centerX + side * (halfW + 60.0), centerY - trim * 0.5, floorZ + 260.0, 120.0, d - trim, 520.0, true);
+            var bank = SpawnPlayBlock(ctx, cubeMesh, stone, centerX - trim * 0.5, centerY + side * (halfD + 60.0), floorZ + 260.0, w + 240.0 - trim, 120.0, 520.0, true);
             if (end == null || bank == null)
             {
                 ClearArena();
                 return false;
             }
+        }
+
+        if (cut && (SpawnPlayBlock(ctx, cubeMesh, stone, notchX + 60.0, notchY + 360.0, floorZ + 260.0, 120.0, 480.0, 520.0, true) == null ||
+            SpawnPlayBlock(ctx, cubeMesh, stone, notchX + 360.0, notchY + 60.0, floorZ + 260.0, 720.0, 120.0, 520.0, true) == null))
+        {
+            ClearArena();
+            return false;
         }
 
         // Corner beacons remain inside the perimeter.
@@ -446,7 +472,7 @@ public partial class RiftArenaBuilder : UObject
         SpawnPlayBlock(ctx, cubeMesh, pillarMat, centerX - cx, centerY - cy, floorZ + 210.0, 160.0, 160.0, 420.0, true);
         SpawnPlayBlock(ctx, cubeMesh, pillarMat, centerX - cx, centerY + cy, floorZ + 210.0, 160.0, 160.0, 420.0, true);
         SpawnPlayBlock(ctx, cubeMesh, pillarMat, centerX + cx, centerY - cy, floorZ + 210.0, 160.0, 160.0, 420.0, true);
-        SpawnPlayBlock(ctx, cubeMesh, pillarMat, centerX + cx, centerY + cy, floorZ + 210.0, 160.0, 160.0, 420.0, true);
+        if (!cut) SpawnPlayBlock(ctx, cubeMesh, pillarMat, centerX + cx, centerY + cy, floorZ + 210.0, 160.0, 160.0, 420.0, true);
 
         // 4. Distinct tactical cover/architecture (>=420cm tall so unjumpable & blocks arrows/spider webs!)
         if (roomSlot == 2)

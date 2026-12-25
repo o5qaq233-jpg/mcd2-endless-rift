@@ -179,7 +179,8 @@ public class RiftArmory : UObject
         if (!ModSave.Load(RecoverySlotName, out rec) || !rec.Active) return false;
         Owner = rec.Owner;
         if (!Matches(ctx, hero) || rec.RiftOwnedUids == null || rec.OwnedTypes == null ||
-            rec.BaselineUids == null || rec.SavedEmeralds < 0f) return false;
+            rec.BaselineUids == null || rec.OriginalSlotTags == null || rec.OriginalSlotUids == null ||
+            rec.OriginalSlotItemTags == null || rec.SavedEmeralds < 0f) return false;
         OwnedTypes = new List<string>(rec.OwnedTypes);
 
         ActiveMode = rec.Mode ?? "recovered";
@@ -441,7 +442,7 @@ public class RiftArmory : UObject
         }
 
         SessionActive = true;
-        if (!SaveRecoveryJournal()) { SessionActive = false; return false; }
+        if (!ValidInventory(start, start, false) || !SaveRecoveryJournal()) { SessionActive = false; return false; }
 
         var allSlots = GetAllEquipmentSlots();
         for (int i = 0; i < allSlots.Count; i++)
@@ -547,9 +548,17 @@ public class RiftArmory : UObject
             if (uid == 0 || start.Items.Contains(uid) || RiftOwnedUids.IndexOf(uid) != i ||
                 (j >= 0 && (restored || now.Tags[j] != OwnedTypes[i] || now.Counts[j] != 1))) return false;
         }
+        if (OriginalSlotTags.Count != OriginalSlotUids.Count || OriginalSlotUids.Count != OriginalSlotItemTags.Count) return false;
+        var names = GetAllEquipmentSlots();
         for (int i = 0; i < 12; i++)
         {
-            if (start.Slots[i] != 0 && !start.Items.Contains(start.Slots[i])) return false;
+            int k = OriginalSlotTags.IndexOf(names[i]);
+            if (start.Slots[i] == 0 && k >= 0) return false;
+            if (start.Slots[i] != 0)
+            {
+                int at = start.Items.IndexOf(start.Slots[i]);
+                if (at < 0 || k < 0 || OriginalSlotUids[k] != start.Slots[i] || OriginalSlotItemTags[k] != start.Tags[at]) return false;
+            }
             if (restored && start.Slots[i] != now.Slots[i]) return false;
         }
         return true;
