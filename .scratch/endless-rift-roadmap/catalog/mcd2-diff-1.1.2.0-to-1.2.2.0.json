@@ -1,0 +1,2317 @@
+{
+  "schemaVersion": 1,
+  "from": {
+    "gameVersion": "1.1.2.0",
+    "sdkPackage": "neorune.sdk/1.0.0",
+    "overallHash": "30134ba358f8f55661129d18ff666c9e0cb5b3512c69be89ba7cfcb0112f150b",
+    "reflectionTypes": 18718,
+    "assets": 0
+  },
+  "to": {
+    "gameVersion": "1.2.2.0",
+    "sdkPackage": "neoruneextended.sdk/1.2.0",
+    "overallHash": "e66d5b192ba03bbcec045381afa1b957d4468431959185dc04b535ef31c71834",
+    "reflectionTypes": 18290,
+    "assets": 50367
+  },
+  "summary": {
+    "typesAdded": 369,
+    "typesRemoved": 797,
+    "typesChanged": 547,
+    "membersAdded": 718,
+    "membersRemoved": 506,
+    "membersChanged": 167,
+    "sdkHelpersAdded": 3,
+    "sdkHelpersRemoved": 1,
+    "sdkHelpersChanged": 2
+  },
+  "samples": {
+    "typesAdded": [
+      {
+        "id": "mcd2:type:/Game/Spicewood/Cues/Characters/Enemies/GCN_OneShotPuff.GCN_OneShotPuff_C",
+        "module": "Other",
+        "kind": "class",
+        "level": "binding_callable"
+      },
+      {
+        "id": "mcd2:type:/Game/Spicewood/FX/_Blueprints/CameraShake/SubtleFlashCameraShake.SubtleFlashCameraShake_C",
+        "module": "Other",
+        "kind": "class",
+        "level": "binding_callable"
+      },
+      {
+        "id": "mcd2:type:/Game/Spicewood/UI/MapMarkers/W_IndoorAreaYouMarker.W_IndoorAreaYouMarker_C",
+        "module": "Other",
+        "kind": "class",
+        "level": "binding_callable"
+      },
+      {
+        "id": "mcd2:type:/OreUI/UI/Typography/TextStyles/Custom_Variants/Style_MapMarker.Style_MapMarker_C",
+        "module": "Other",
+        "kind": "class",
+        "level": "binding_callable"
+      },
+      {
+        "id": "mcd2:type:/R3/Spicewood/Art/Characters/Enemies/Bosses/Athena/VFX/GCN_Athena_Ripple.GCN_Athena_Ripple_C",
+        "module": "Other",
+        "kind": "class",
+        "level": "binding_callable"
+      },
+      {
+        "id": "mcd2:type:/R3/Spicewood/Art/Characters/Enemies/Bosses/Athena/VFX/GCN_CarapaceSpear_Instance.GCN_CarapaceSpear_Instance_C",
+        "module": "Other",
+        "kind": "class",
+        "level": "binding_callable"
+      },
+      {
+        "id": "mcd2:type:/R3/Spicewood/Art/Characters/Enemies/Bosses/CarapaceColossus/GCN_CarapaceSpearsExplosion.GCN_CarapaceSpearsExplosion_C",
+        "module": "Other",
+        "kind": "class",
+        "level": "binding_callable"
+      },
+      {
+        "id": "mcd2:type:/R3/Spicewood/Art/Characters/Enemies/Bosses/CarapaceColossus/GCN_ToxicCloud.GCN_ToxicCloud_C",
+        "module": "Other",
+        "kind": "class",
+        "level": "binding_callable"
+      },
+      {
+        "id": "mcd2:type:/R3/Spicewood/Art/Characters/Enemies/DLC1Exploder/VFX/GCN_Casey_Explosion.GCN_Casey_Explosion_C",
+        "module": "Other",
+        "kind": "class",
+        "level": "binding_callable"
+      },
+      {
+        "id": "mcd2:type:/R3/Spicewood/Art/Characters/Enemies/DLC1Ranged/GCN_Arnold_Projectile_Explosion.GCN_Arnold_Projectile_Explosion_C",
+        "module": "Other",
+        "kind": "class",
+        "level": "binding_callable"
+      },
+      {
+        "id": "mcd2:type:/R3/Spicewood/Art/Characters/Enemies/DLC1Ranged/GCN_Arnold_Projectile_Puddle.GCN_Arnold_Projectile_Puddle_C",
+        "module": "Other",
+        "kind": "class",
+        "level": "binding_callable"
+      },
+      {
+        "id": "mcd2:type:/R3/Spicewood/Art/Characters/Player/Equipment/Artifacts/ArmorStand/VFX/GCN_ArmorStand_Initiate.GCN_ArmorStand_Initiate_C",
+        "module": "Other",
+        "kind": "class",
+        "level": "binding_callable"
+      },
+      {
+        "id": "mcd2:type:/R3/Spicewood/Art/Characters/Player/Equipment/Artifacts/ArmorStand/VFX/GCN_ArmorStand_On_Destruction.GCN_ArmorStand_On_Destruction_C",
+        "module": "Other",
+        "kind": "class",
+        "level": "binding_callable"
+      },
+      {
+        "id": "mcd2:type:/R3/Spicewood/Art/Characters/Player/Equipment/Artifacts/BucketofMite/VFX/GCN_BucketOfMite_Projectile_Impact.GCN_BucketOfMite_Projectile_Impact_C",
+        "module": "Other",
+        "kind": "class",
+        "level": "binding_callable"
+      },
+      {
+        "id": "mcd2:type:/R3/Spicewood/Art/Characters/Player/Equipment/Artifacts/BucketofMite/VFX/GCN_Bucket_Of_Mite_Despawn.GCN_Bucket_Of_Mite_Despawn_C",
+        "module": "Other",
+        "kind": "class",
+        "level": "binding_callable"
+      },
+      {
+        "id": "mcd2:type:/R3/Spicewood/Art/Characters/Player/Equipment/Artifacts/ToxicCane/VFX/GCN_ToxicCaneCloud_Level1.GCN_ToxicCaneCloud_Level1_C",
+        "module": "Other",
+        "kind": "class",
+        "level": "binding_callable"
+      },
+      {
+        "id": "mcd2:type:/R3/Spicewood/Art/Characters/Player/Equipment/Artifacts/ToxicCane/VFX/GCN_ToxicCaneCloud_Level2.GCN_ToxicCaneCloud_Level2_C",
+        "module": "Other",
+        "kind": "class",
+        "level": "binding_callable"
+      },
+      {
+        "id": "mcd2:type:/R3/Spicewood/Art/Characters/Player/Equipment/Artifacts/ToxicCane/VFX/GCN_ToxicCaneCloud_Level3.GCN_ToxicCaneCloud_Level3_C",
+        "module": "Other",
+        "kind": "class",
+        "level": "binding_callable"
+      },
+      {
+        "id": "mcd2:type:/R3/Spicewood/Art/Statuses/Swarmed/GCN_Swarmed.GCN_Swarmed_C",
+        "module": "Other",
+        "kind": "class",
+        "level": "binding_callable"
+      },
+      {
+        "id": "mcd2:type:/R3/Spicewood/Art/Statuses/Taunted/GCN_Taunted.GCN_Taunted_C",
+        "module": "Other",
+        "kind": "class",
+        "level": "binding_callable"
+      },
+      {
+        "id": "mcd2:type:/Script/Achievements.AchievementTriggerVolume",
+        "module": "Achievements",
+        "kind": "class",
+        "level": "binding_callable"
+      },
+      {
+        "id": "mcd2:type:/Script/Achievements.ConditionBoolAthenaHardmode",
+        "module": "Achievements",
+        "kind": "class",
+        "level": "binding_callable"
+      },
+      {
+        "id": "mcd2:type:/Script/Achievements.ConditionBoolVolumeTrigger",
+        "module": "Achievements",
+        "kind": "class",
+        "level": "binding_callable"
+      },
+      {
+        "id": "mcd2:type:/Script/Achievements.ConditionCollectionArmourSet",
+        "module": "Achievements",
+        "kind": "class",
+        "level": "binding_callable"
+      },
+      {
+        "id": "mcd2:type:/Script/Achievements.ConditionCountArthurUnburied",
+        "module": "Achievements",
+        "kind": "class",
+        "level": "binding_callable"
+      },
+      {
+        "id": "mcd2:type:/Script/Achievements.ConditionCountMiteArmy",
+        "module": "Achievements",
+        "kind": "class",
+        "level": "binding_callable"
+      },
+      {
+        "id": "mcd2:type:/Script/Achievements.ConditionCountMobKill",
+        "module": "Achievements",
+        "kind": "class",
+        "level": "binding_callable"
+      },
+      {
+        "id": "mcd2:type:/Script/Achievements.ConditionDefinitionArmourSet",
+        "module": "Achievements",
+        "kind": "struct",
+        "level": "binding_callable"
+      },
+      {
+        "id": "mcd2:type:/Script/Achievements.ConditionDefinitionBoolAthenaHardmode",
+        "module": "Achievements",
+        "kind": "struct",
+        "level": "binding_callable"
+      },
+      {
+        "id": "mcd2:type:/Script/Achievements.ConditionDefinitionBoolTriggerVolume",
+        "module": "Achievements",
+        "kind": "struct",
+        "level": "binding_callable"
+      }
+    ],
+    "typesRemoved": [
+      {
+        "id": "mcd2:type:/Game/ForceFeedback/ForceFeedbackFunctionLibrary.ForceFeedbackFunctionLibrary_C",
+        "module": "Other",
+        "kind": "class",
+        "level": "binding_callable"
+      },
+      {
+        "id": "mcd2:type:/Game/ForceFeedback/ForceFeedbackStruct.ForceFeedbackStruct",
+        "module": "Other",
+        "kind": "struct",
+        "level": "binding_callable"
+      },
+      {
+        "id": "mcd2:type:/Game/Mods/ArmorVisibility/ArmorActor.ArmorActor_C",
+        "module": "Other",
+        "kind": "class",
+        "level": "binding_callable"
+      },
+      {
+        "id": "mcd2:type:/Game/Mods/ArmorVisibility/ArmorVisibilitySave.ArmorVisibilitySave_C",
+        "module": "Other",
+        "kind": "class",
+        "level": "binding_callable"
+      },
+      {
+        "id": "mcd2:type:/Game/Mods/ArmorVisibility/ModActor.ModActor_C",
+        "module": "Other",
+        "kind": "class",
+        "level": "binding_callable"
+      },
+      {
+        "id": "mcd2:type:/Game/Mods/ArmorVisibility/NeoRuneLogData.NeoRuneLogData_C",
+        "module": "Other",
+        "kind": "class",
+        "level": "binding_callable"
+      },
+      {
+        "id": "mcd2:type:/Game/Mods/ArmorVisibility/NeoRuneWatermark.NeoRuneWatermark_C",
+        "module": "Other",
+        "kind": "class",
+        "level": "binding_callable"
+      },
+      {
+        "id": "mcd2:type:/Game/Mods/ArmorVisibility/WeaponActor.WeaponActor_C",
+        "module": "Other",
+        "kind": "class",
+        "level": "binding_callable"
+      },
+      {
+        "id": "mcd2:type:/Game/Mods/ArmorVisibility/WeaponTransmogSave.WeaponTransmogSave_C",
+        "module": "Other",
+        "kind": "class",
+        "level": "binding_callable"
+      },
+      {
+        "id": "mcd2:type:/Game/Mods/BlueprintLoader/BFL_ModSettings.BFL_ModSettings_C",
+        "module": "Other",
+        "kind": "class",
+        "level": "binding_callable"
+      },
+      {
+        "id": "mcd2:type:/Game/Mods/BlueprintLoader/BPC_ModLoader.BPC_ModLoader_C",
+        "module": "Other",
+        "kind": "class",
+        "level": "binding_callable"
+      },
+      {
+        "id": "mcd2:type:/Game/Mods/BlueprintLoader/BPI_ModResettable.BPI_ModResettable_C",
+        "module": "Other",
+        "kind": "class",
+        "level": "binding_callable"
+      },
+      {
+        "id": "mcd2:type:/Game/Mods/BlueprintLoader/BPI_ModSettings.BPI_ModSettings_C",
+        "module": "Other",
+        "kind": "class",
+        "level": "binding_callable"
+      },
+      {
+        "id": "mcd2:type:/Game/Mods/BlueprintLoader/BP_ModInfo.BP_ModInfo_C",
+        "module": "Other",
+        "kind": "class",
+        "level": "binding_callable"
+      },
+      {
+        "id": "mcd2:type:/Game/Mods/BlueprintLoader/BP_ModSave.BP_ModSave_C",
+        "module": "Other",
+        "kind": "class",
+        "level": "binding_callable"
+      },
+      {
+        "id": "mcd2:type:/Game/Mods/BlueprintLoader/BP_ModsTab.BP_ModsTab_C",
+        "module": "Other",
+        "kind": "class",
+        "level": "binding_callable"
+      },
+      {
+        "id": "mcd2:type:/Game/Mods/BlueprintLoader/E_ModSettingType.E_ModSettingType",
+        "module": "Other",
+        "kind": "enum",
+        "level": "binding_callable"
+      },
+      {
+        "id": "mcd2:type:/Game/Mods/BlueprintLoader/S_ModSetting.S_ModSetting",
+        "module": "Other",
+        "kind": "struct",
+        "level": "binding_callable"
+      },
+      {
+        "id": "mcd2:type:/Game/Mods/BlueprintLoader/W_ModClickArea.W_ModClickArea_C",
+        "module": "Other",
+        "kind": "class",
+        "level": "binding_callable"
+      },
+      {
+        "id": "mcd2:type:/Game/Mods/BlueprintLoader/W_ModColourPicker.W_ModColourPicker_C",
+        "module": "Other",
+        "kind": "class",
+        "level": "binding_callable"
+      },
+      {
+        "id": "mcd2:type:/Game/Mods/BlueprintLoader/W_ModColourSwatch.W_ModColourSwatch_C",
+        "module": "Other",
+        "kind": "class",
+        "level": "binding_callable"
+      },
+      {
+        "id": "mcd2:type:/Game/Mods/BlueprintLoader/W_ModKeyCapture.W_ModKeyCapture_C",
+        "module": "Other",
+        "kind": "class",
+        "level": "binding_callable"
+      },
+      {
+        "id": "mcd2:type:/Game/Mods/BlueprintLoader/W_ModMenuCorner.W_ModMenuCorner_C",
+        "module": "Other",
+        "kind": "class",
+        "level": "binding_callable"
+      },
+      {
+        "id": "mcd2:type:/Game/Mods/BlueprintLoader/W_ModSettingSpacer.W_ModSettingSpacer_C",
+        "module": "Other",
+        "kind": "class",
+        "level": "binding_callable"
+      },
+      {
+        "id": "mcd2:type:/Game/Mods/BlueprintLoader/W_ModSettingText.W_ModSettingText_C",
+        "module": "Other",
+        "kind": "class",
+        "level": "binding_callable"
+      },
+      {
+        "id": "mcd2:type:/Game/Mods/BlueprintLoader/W_ModTextBox.W_ModTextBox_C",
+        "module": "Other",
+        "kind": "class",
+        "level": "binding_callable"
+      },
+      {
+        "id": "mcd2:type:/Game/Mods/BlueprintLoader/W_ModsBackBlock.W_ModsBackBlock_C",
+        "module": "Other",
+        "kind": "class",
+        "level": "binding_callable"
+      },
+      {
+        "id": "mcd2:type:/Game/Mods/BlueprintLoader/W_ModsSlotAccept.W_ModsSlotAccept_C",
+        "module": "Other",
+        "kind": "class",
+        "level": "binding_callable"
+      },
+      {
+        "id": "mcd2:type:/Game/Mods/BlueprintLoader/W_ModsTabBlock.W_ModsTabBlock_C",
+        "module": "Other",
+        "kind": "class",
+        "level": "binding_callable"
+      },
+      {
+        "id": "mcd2:type:/Game/Mods/BlueprintLoader/W_ModsTabContent.W_ModsTabContent_C",
+        "module": "Other",
+        "kind": "class",
+        "level": "binding_callable"
+      }
+    ],
+    "typesChanged": [
+      {
+        "id": "mcd2:type:/Game/Actors/Characters/Player/Alex/BP_AlexCharacter.BP_AlexCharacter_C",
+        "module": "Other",
+        "diffs": [],
+        "functionsDelta": {
+          "added": 0,
+          "removed": 0,
+          "changed": 1
+        },
+        "propertiesDelta": {
+          "added": 0,
+          "removed": 0,
+          "changed": 0
+        }
+      },
+      {
+        "id": "mcd2:type:/Game/Cues/BP_InvulnerableNotifyStatic.BP_InvulnerableNotifyStatic_C",
+        "module": "Other",
+        "diffs": [],
+        "functionsDelta": {
+          "added": 0,
+          "removed": 0,
+          "changed": 1
+        },
+        "propertiesDelta": {
+          "added": 0,
+          "removed": 0,
+          "changed": 0
+        }
+      },
+      {
+        "id": "mcd2:type:/Game/Spicewood/Art/Blueprints/Trees/Blueprints/BP_ProceduralTree_Master.BP_ProceduralTree_Master_C",
+        "module": "Other",
+        "diffs": [],
+        "functionsDelta": {
+          "added": 0,
+          "removed": 0,
+          "changed": 1
+        },
+        "propertiesDelta": {
+          "added": 0,
+          "removed": 0,
+          "changed": 0
+        }
+      },
+      {
+        "id": "mcd2:type:/Game/Spicewood/Art/Characters/Enemies/Bosses/Monstrosities/Sculk/BP_Monstrosity_Sculk.BP_Monstrosity_Sculk_C",
+        "module": "Other",
+        "diffs": [],
+        "functionsDelta": {
+          "added": 1,
+          "removed": 0,
+          "changed": 0
+        },
+        "propertiesDelta": {
+          "added": 3,
+          "removed": 0,
+          "changed": 0
+        }
+      },
+      {
+        "id": "mcd2:type:/Game/Spicewood/Art/Environment/Menu_Lobby/BP_Lobby3D.BP_Lobby3D_C",
+        "module": "Other",
+        "diffs": [],
+        "functionsDelta": {
+          "added": 0,
+          "removed": 0,
+          "changed": 0
+        },
+        "propertiesDelta": {
+          "added": 4,
+          "removed": 0,
+          "changed": 0
+        }
+      },
+      {
+        "id": "mcd2:type:/Game/Spicewood/Core/UI/Structure/Layers/W_ActivityLayer.W_ActivityLayer_C",
+        "module": "Other",
+        "diffs": [],
+        "functionsDelta": {
+          "added": 0,
+          "removed": 0,
+          "changed": 0
+        },
+        "propertiesDelta": {
+          "added": 1,
+          "removed": 0,
+          "changed": 0
+        }
+      },
+      {
+        "id": "mcd2:type:/Game/Spicewood/Cues/Abilities/GCN_EndermanInvisibility.GCN_EndermanInvisibility_C",
+        "module": "Other",
+        "diffs": [],
+        "functionsDelta": {
+          "added": 0,
+          "removed": 0,
+          "changed": 2
+        },
+        "propertiesDelta": {
+          "added": 0,
+          "removed": 0,
+          "changed": 0
+        }
+      },
+      {
+        "id": "mcd2:type:/Game/Spicewood/Cues/Abilities/GCN_PlayerRevive_Activate.GCN_PlayerRevive_Activate_C",
+        "module": "Other",
+        "diffs": [],
+        "functionsDelta": {
+          "added": 0,
+          "removed": 0,
+          "changed": 1
+        },
+        "propertiesDelta": {
+          "added": 0,
+          "removed": 0,
+          "changed": 0
+        }
+      },
+      {
+        "id": "mcd2:type:/Game/Spicewood/Cues/Abilities/GCN_WItchInvisibility.GCN_WItchInvisibility_C",
+        "module": "Other",
+        "diffs": [],
+        "functionsDelta": {
+          "added": 0,
+          "removed": 0,
+          "changed": 2
+        },
+        "propertiesDelta": {
+          "added": 0,
+          "removed": 1,
+          "changed": 0
+        }
+      },
+      {
+        "id": "mcd2:type:/Game/Spicewood/Cues/Characters/Enemies/Enchanter/GCN_EnchantedTomeBuff.GCN_EnchantedTomeBuff_C",
+        "module": "Other",
+        "diffs": [],
+        "functionsDelta": {
+          "added": 0,
+          "removed": 0,
+          "changed": 1
+        },
+        "propertiesDelta": {
+          "added": 0,
+          "removed": 0,
+          "changed": 0
+        }
+      },
+      {
+        "id": "mcd2:type:/Game/Spicewood/Cues/Characters/Enemies/FrostbiteDesert_Boss/GCN_LightningFloor.GCN_LightningFloor_C",
+        "module": "Other",
+        "diffs": [],
+        "functionsDelta": {
+          "added": 0,
+          "removed": 4,
+          "changed": 0
+        },
+        "propertiesDelta": {
+          "added": 0,
+          "removed": 3,
+          "changed": 0
+        }
+      },
+      {
+        "id": "mcd2:type:/Game/Spicewood/Cues/Characters/Enemies/GCN_SentinelEnrage.GCN_SentinelEnrage_C",
+        "module": "Other",
+        "diffs": [],
+        "functionsDelta": {
+          "added": 0,
+          "removed": 0,
+          "changed": 1
+        },
+        "propertiesDelta": {
+          "added": 0,
+          "removed": 0,
+          "changed": 0
+        }
+      },
+      {
+        "id": "mcd2:type:/Game/Spicewood/Cues/Characters/Enemies/Monstrosities/Copper/GCN_StaticCharge_PhaseThree.GCN_StaticCharge_PhaseThree_C",
+        "module": "Other",
+        "diffs": [],
+        "functionsDelta": {
+          "added": 0,
+          "removed": 0,
+          "changed": 1
+        },
+        "propertiesDelta": {
+          "added": 1,
+          "removed": 0,
+          "changed": 0
+        }
+      },
+      {
+        "id": "mcd2:type:/Game/Spicewood/Cues/Characters/Enemies/SoulConstruct/GCN_Explode_EarthMine.GCN_Explode_EarthMine_C",
+        "module": "Other",
+        "diffs": [],
+        "functionsDelta": {
+          "added": 0,
+          "removed": 0,
+          "changed": 1
+        },
+        "propertiesDelta": {
+          "added": 0,
+          "removed": 0,
+          "changed": 0
+        }
+      },
+      {
+        "id": "mcd2:type:/Game/Spicewood/Cues/Characters/Enemies/Trapper_Scavenger/GCN_Grappler_SoulPrison_Death.GCN_Grappler_SoulPrison_Death_C",
+        "module": "Other",
+        "diffs": [
+          "super:/Script/SpicewoodGAS.GCN_SpawnEffect->/Script/SWCoreGAS.SWGameplayCueNotify_Actor"
+        ],
+        "functionsDelta": {
+          "added": 0,
+          "removed": 0,
+          "changed": 0
+        },
+        "propertiesDelta": {
+          "added": 0,
+          "removed": 0,
+          "changed": 0
+        }
+      },
+      {
+        "id": "mcd2:type:/Game/Spicewood/Cues/Enchantments/GCN_HealthSynergy.GCN_HealthSynergy_C",
+        "module": "Other",
+        "diffs": [],
+        "functionsDelta": {
+          "added": 0,
+          "removed": 2,
+          "changed": 1
+        },
+        "propertiesDelta": {
+          "added": 0,
+          "removed": 1,
+          "changed": 0
+        }
+      },
+      {
+        "id": "mcd2:type:/Game/Spicewood/Cues/Enchantments/SoulEnchantments/SoulLeech/GCN_SoulLeech_Beam.GCN_SoulLeech_Beam_C",
+        "module": "Other",
+        "diffs": [],
+        "functionsDelta": {
+          "added": 0,
+          "removed": 0,
+          "changed": 1
+        },
+        "propertiesDelta": {
+          "added": 0,
+          "removed": 0,
+          "changed": 0
+        }
+      },
+      {
+        "id": "mcd2:type:/Game/Spicewood/Cues/Items/Artifacts/Bracelets/GCN_ConductiveBracelet_Activation.GCN_ConductiveBracelet_Activation_C",
+        "module": "Other",
+        "diffs": [],
+        "functionsDelta": {
+          "added": 0,
+          "removed": 1,
+          "changed": 0
+        },
+        "propertiesDelta": {
+          "added": 0,
+          "removed": 1,
+          "changed": 0
+        }
+      },
+      {
+        "id": "mcd2:type:/Game/Spicewood/Cues/Items/Artifacts/Bracelets/GCN_FireBracelet_Activation.GCN_FireBracelet_Activation_C",
+        "module": "Other",
+        "diffs": [],
+        "functionsDelta": {
+          "added": 0,
+          "removed": 1,
+          "changed": 0
+        },
+        "propertiesDelta": {
+          "added": 0,
+          "removed": 1,
+          "changed": 0
+        }
+      },
+      {
+        "id": "mcd2:type:/Game/Spicewood/Cues/Items/Artifacts/Bracelets/GCN_FrostBracelet_Activation.GCN_FrostBracelet_Activation_C",
+        "module": "Other",
+        "diffs": [],
+        "functionsDelta": {
+          "added": 0,
+          "removed": 1,
+          "changed": 0
+        },
+        "propertiesDelta": {
+          "added": 0,
+          "removed": 1,
+          "changed": 0
+        }
+      },
+      {
+        "id": "mcd2:type:/Game/Spicewood/Cues/Items/Artifacts/Bracelets/GCN_PoisonBracelet_Activation.GCN_PoisonBracelet_Activation_C",
+        "module": "Other",
+        "diffs": [],
+        "functionsDelta": {
+          "added": 0,
+          "removed": 1,
+          "changed": 0
+        },
+        "propertiesDelta": {
+          "added": 0,
+          "removed": 1,
+          "changed": 0
+        }
+      },
+      {
+        "id": "mcd2:type:/Game/Spicewood/Cues/Items/Artifacts/CorruptedBeacon/GCN_CorruptedBeacon.GCN_CorruptedBeacon_C",
+        "module": "Other",
+        "diffs": [
+          "super:/Script/SpicewoodGAS.GCN_SpawnEffect->/Script/SWCoreGAS.SWGameplayCueNotify_Actor"
+        ],
+        "functionsDelta": {
+          "added": 0,
+          "removed": 0,
+          "changed": 0
+        },
+        "propertiesDelta": {
+          "added": 0,
+          "removed": 0,
+          "changed": 0
+        }
+      },
+      {
+        "id": "mcd2:type:/Game/Spicewood/Cues/Items/Artifacts/FightersFife/GCN_FightersFife.GCN_FightersFife_C",
+        "module": "Other",
+        "diffs": [],
+        "functionsDelta": {
+          "added": 0,
+          "removed": 2,
+          "changed": 0
+        },
+        "propertiesDelta": {
+          "added": 0,
+          "removed": 2,
+          "changed": 0
+        }
+      },
+      {
+        "id": "mcd2:type:/Game/Spicewood/Cues/Items/Artifacts/Grindstone/GCN_Grindstone.GCN_Grindstone_C",
+        "module": "Other",
+        "diffs": [],
+        "functionsDelta": {
+          "added": 0,
+          "removed": 2,
+          "changed": 0
+        },
+        "propertiesDelta": {
+          "added": 0,
+          "removed": 2,
+          "changed": 0
+        }
+      },
+      {
+        "id": "mcd2:type:/Game/Spicewood/Cues/Items/Artifacts/Mushrooms/GCN_DeathcapMushroom.GCN_DeathcapMushroom_C",
+        "module": "Other",
+        "diffs": [],
+        "functionsDelta": {
+          "added": 0,
+          "removed": 0,
+          "changed": 1
+        },
+        "propertiesDelta": {
+          "added": 0,
+          "removed": 0,
+          "changed": 0
+        }
+      },
+      {
+        "id": "mcd2:type:/Game/Spicewood/Cues/Items/Artifacts/Mushrooms/GCN_HasteMushroom.GCN_HasteMushroom_C",
+        "module": "Other",
+        "diffs": [],
+        "functionsDelta": {
+          "added": 0,
+          "removed": 1,
+          "changed": 0
+        },
+        "propertiesDelta": {
+          "added": 0,
+          "removed": 1,
+          "changed": 0
+        }
+      },
+      {
+        "id": "mcd2:type:/Game/Spicewood/Cues/Items/Artifacts/Mushrooms/GCN_MaimingMushroom.GCN_MaimingMushroom_C",
+        "module": "Other",
+        "diffs": [],
+        "functionsDelta": {
+          "added": 0,
+          "removed": 1,
+          "changed": 0
+        },
+        "propertiesDelta": {
+          "added": 0,
+          "removed": 1,
+          "changed": 0
+        }
+      },
+      {
+        "id": "mcd2:type:/Game/Spicewood/Cues/Items/Artifacts/Quivers/GCN_Firework_Activation.GCN_Firework_Activation_C",
+        "module": "Other",
+        "diffs": [],
+        "functionsDelta": {
+          "added": 0,
+          "removed": 1,
+          "changed": 0
+        },
+        "propertiesDelta": {
+          "added": 0,
+          "removed": 1,
+          "changed": 0
+        }
+      },
+      {
+        "id": "mcd2:type:/Game/Spicewood/Cues/Items/Artifacts/Quivers/GCN_FlameQuiver_Activation.GCN_FlameQuiver_Activation_C",
+        "module": "Other",
+        "diffs": [],
+        "functionsDelta": {
+          "added": 0,
+          "removed": 1,
+          "changed": 0
+        },
+        "propertiesDelta": {
+          "added": 0,
+          "removed": 1,
+          "changed": 0
+        }
+      },
+      {
+        "id": "mcd2:type:/Game/Spicewood/Cues/Items/Artifacts/Quivers/GCN_FrostQuiver_Activation.GCN_FrostQuiver_Activation_C",
+        "module": "Other",
+        "diffs": [],
+        "functionsDelta": {
+          "added": 0,
+          "removed": 1,
+          "changed": 0
+        },
+        "propertiesDelta": {
+          "added": 0,
+          "removed": 1,
+          "changed": 0
+        }
+      }
+    ],
+    "membersAdded": [
+      {
+        "id": "mcd2:func:/Game/Spicewood/Art/Characters/Enemies/Bosses/Monstrosities/Sculk/BP_Monstrosity_Sculk.BP_Monstrosity_Sculk_C#UserConstructionScript",
+        "kind": "func",
+        "level": "binding_callable"
+      },
+      {
+        "id": "mcd2:func:/Game/Spicewood/Cues/Props/GCN_Telegraph_LightningStrike.GCN_Telegraph_LightningStrike_C#BndEvt__GCN_Telegraph_LightningStrike_Niagara_K2Node_ComponentBoundEvent_0_OnNiagaraSystemFinished__DelegateSignature",
+        "kind": "func",
+        "level": "binding_callable"
+      },
+      {
+        "id": "mcd2:func:/Script/AccountLinkFlow.AccountLinkUILibrary#CanProcessAccountLinkRequests",
+        "kind": "func",
+        "level": "binding_callable"
+      },
+      {
+        "id": "mcd2:func:/Script/Angelscript.AS_AreaLabelWorldMapMarkerWidget#OnMarkerClicked",
+        "kind": "func",
+        "level": "binding_callable"
+      },
+      {
+        "id": "mcd2:func:/Script/Angelscript.AS_AreaLabelWorldMapMarkerWidget#OnMarkerHovered",
+        "kind": "func",
+        "level": "binding_callable"
+      },
+      {
+        "id": "mcd2:func:/Script/Angelscript.AS_AreaLabelWorldMapMarkerWidget#OnMarkerUnHovered",
+        "kind": "func",
+        "level": "binding_callable"
+      },
+      {
+        "id": "mcd2:func:/Script/Angelscript.AS_ArtifactSlot#ProcessStateTransition_PlayerStatuses",
+        "kind": "func",
+        "level": "binding_callable"
+      },
+      {
+        "id": "mcd2:func:/Script/Angelscript.AS_BlacksmithUpgradePreview#BP_API_GetCustomAccessibleActions",
+        "kind": "func",
+        "level": "binding_callable"
+      },
+      {
+        "id": "mcd2:func:/Script/Angelscript.AS_CharacterExplainerPanel#BP_API_GetCustomAccessibleText",
+        "kind": "func",
+        "level": "binding_callable"
+      },
+      {
+        "id": "mcd2:func:/Script/Angelscript.AS_CharacterExplainerPanel#BP_API_GetCustomAccessibleValue",
+        "kind": "func",
+        "level": "binding_callable"
+      },
+      {
+        "id": "mcd2:func:/Script/Angelscript.AS_CharacterReducer#ToggleCharacterInvincibilityInUI",
+        "kind": "func",
+        "level": "binding_callable"
+      },
+      {
+        "id": "mcd2:func:/Script/Angelscript.AS_CharacterTypeCheckBoxExplainer#BP_API_GetCustomAccessibleValue",
+        "kind": "func",
+        "level": "binding_callable"
+      },
+      {
+        "id": "mcd2:func:/Script/Angelscript.AS_Collectibles_Activatable#BP_OnActivated",
+        "kind": "func",
+        "level": "name_only"
+      },
+      {
+        "id": "mcd2:func:/Script/Angelscript.AS_Collectibles_Activatable#BP_OnHandleToggleMenu",
+        "kind": "func",
+        "level": "name_only"
+      },
+      {
+        "id": "mcd2:func:/Script/Angelscript.AS_DLCUpsell_ListEntry#BP_API_GetCustomAccessibleText",
+        "kind": "func",
+        "level": "binding_callable"
+      },
+      {
+        "id": "mcd2:func:/Script/Angelscript.AS_DLCUpsell_ListEntry#BP_API_GetCustomAccessibleValue",
+        "kind": "func",
+        "level": "binding_callable"
+      },
+      {
+        "id": "mcd2:func:/Script/Angelscript.AS_DLCUpsell_ListEntry#BP_OnClicked",
+        "kind": "func",
+        "level": "name_only"
+      },
+      {
+        "id": "mcd2:func:/Script/Angelscript.AS_DLCUpsell_ListEntry#OnLazyWidgetOnContentChanged",
+        "kind": "func",
+        "level": "binding_callable"
+      },
+      {
+        "id": "mcd2:func:/Script/Angelscript.AS_DefaultStateChild_Activatable_Frame#BP_API_GetCustomAccessibleActions",
+        "kind": "func",
+        "level": "binding_callable"
+      },
+      {
+        "id": "mcd2:func:/Script/Angelscript.AS_DialogFrame#BP_API_GetCustomAccessibleActions",
+        "kind": "func",
+        "level": "binding_callable"
+      },
+      {
+        "id": "mcd2:func:/Script/Angelscript.AS_DialogueReducer#ClearState",
+        "kind": "func",
+        "level": "binding_callable"
+      },
+      {
+        "id": "mcd2:func:/Script/Angelscript.AS_DynamicResultButtons#BP_API_GetCustomAccessibleActions",
+        "kind": "func",
+        "level": "binding_callable"
+      },
+      {
+        "id": "mcd2:func:/Script/Angelscript.AS_EnchantsmithBookGridEntry#UpdateRenderState_Tooltips",
+        "kind": "func",
+        "level": "binding_callable"
+      },
+      {
+        "id": "mcd2:func:/Script/Angelscript.AS_EnemyBossHealthbarComponent#InitializeHealthBar",
+        "kind": "func",
+        "level": "binding_callable"
+      },
+      {
+        "id": "mcd2:func:/Script/Angelscript.AS_EnemyBossHealthbarComponent#OnBeginOverlap",
+        "kind": "func",
+        "level": "binding_callable"
+      },
+      {
+        "id": "mcd2:func:/Script/Angelscript.AS_EnemyBossHealthbarComponent#SetupPlayerOverlapSphere",
+        "kind": "func",
+        "level": "binding_callable"
+      },
+      {
+        "id": "mcd2:func:/Script/Angelscript.AS_EquippedItemSlot#BP_API_GetCustomAccessibleText",
+        "kind": "func",
+        "level": "binding_callable"
+      },
+      {
+        "id": "mcd2:func:/Script/Angelscript.AS_EquippedItemSlot#BP_API_GetCustomAccessibleTypeOverride",
+        "kind": "func",
+        "level": "binding_callable"
+      },
+      {
+        "id": "mcd2:func:/Script/Angelscript.AS_FTUEReducer#CompletedPartySettings",
+        "kind": "func",
+        "level": "binding_callable"
+      },
+      {
+        "id": "mcd2:func:/Script/Angelscript.AS_FTUEReducer#SkipToGameModeSelection",
+        "kind": "func",
+        "level": "binding_callable"
+      }
+    ],
+    "membersRemoved": [
+      {
+        "id": "mcd2:func:/Game/Spicewood/Cues/Characters/Enemies/FrostbiteDesert_Boss/GCN_LightningFloor.GCN_LightningFloor_C#OnActive",
+        "kind": "func",
+        "level": "binding_callable"
+      },
+      {
+        "id": "mcd2:func:/Game/Spicewood/Cues/Characters/Enemies/FrostbiteDesert_Boss/GCN_LightningFloor.GCN_LightningFloor_C#OnRemove",
+        "kind": "func",
+        "level": "binding_callable"
+      },
+      {
+        "id": "mcd2:func:/Game/Spicewood/Cues/Characters/Enemies/FrostbiteDesert_Boss/GCN_LightningFloor.GCN_LightningFloor_C#Stop Lightning Audio",
+        "kind": "func",
+        "level": "name_only"
+      },
+      {
+        "id": "mcd2:func:/Game/Spicewood/Cues/Characters/Enemies/FrostbiteDesert_Boss/GCN_LightningFloor.GCN_LightningFloor_C#WhileActive",
+        "kind": "func",
+        "level": "binding_callable"
+      },
+      {
+        "id": "mcd2:func:/Game/Spicewood/Cues/Enchantments/GCN_HealthSynergy.GCN_HealthSynergy_C#ExecuteUbergraph_GCN_HealthSynergy",
+        "kind": "func",
+        "level": "binding_callable"
+      },
+      {
+        "id": "mcd2:func:/Game/Spicewood/Cues/Enchantments/GCN_HealthSynergy.GCN_HealthSynergy_C#PostExecute",
+        "kind": "func",
+        "level": "binding_callable"
+      },
+      {
+        "id": "mcd2:func:/Game/Spicewood/Cues/Items/Artifacts/Bracelets/GCN_ConductiveBracelet_Activation.GCN_ConductiveBracelet_Activation_C#OnExecute",
+        "kind": "func",
+        "level": "binding_callable"
+      },
+      {
+        "id": "mcd2:func:/Game/Spicewood/Cues/Items/Artifacts/Bracelets/GCN_FireBracelet_Activation.GCN_FireBracelet_Activation_C#OnExecute",
+        "kind": "func",
+        "level": "binding_callable"
+      },
+      {
+        "id": "mcd2:func:/Game/Spicewood/Cues/Items/Artifacts/Bracelets/GCN_FrostBracelet_Activation.GCN_FrostBracelet_Activation_C#OnExecute",
+        "kind": "func",
+        "level": "binding_callable"
+      },
+      {
+        "id": "mcd2:func:/Game/Spicewood/Cues/Items/Artifacts/Bracelets/GCN_PoisonBracelet_Activation.GCN_PoisonBracelet_Activation_C#OnExecute",
+        "kind": "func",
+        "level": "binding_callable"
+      },
+      {
+        "id": "mcd2:func:/Game/Spicewood/Cues/Items/Artifacts/FightersFife/GCN_FightersFife.GCN_FightersFife_C#OnRemove",
+        "kind": "func",
+        "level": "binding_callable"
+      },
+      {
+        "id": "mcd2:func:/Game/Spicewood/Cues/Items/Artifacts/FightersFife/GCN_FightersFife.GCN_FightersFife_C#WhileActive",
+        "kind": "func",
+        "level": "binding_callable"
+      },
+      {
+        "id": "mcd2:func:/Game/Spicewood/Cues/Items/Artifacts/Grindstone/GCN_Grindstone.GCN_Grindstone_C#OnRemove",
+        "kind": "func",
+        "level": "binding_callable"
+      },
+      {
+        "id": "mcd2:func:/Game/Spicewood/Cues/Items/Artifacts/Grindstone/GCN_Grindstone.GCN_Grindstone_C#WhileActive",
+        "kind": "func",
+        "level": "binding_callable"
+      },
+      {
+        "id": "mcd2:func:/Game/Spicewood/Cues/Items/Artifacts/Mushrooms/GCN_HasteMushroom.GCN_HasteMushroom_C#OnExecute",
+        "kind": "func",
+        "level": "binding_callable"
+      },
+      {
+        "id": "mcd2:func:/Game/Spicewood/Cues/Items/Artifacts/Mushrooms/GCN_MaimingMushroom.GCN_MaimingMushroom_C#OnExecute",
+        "kind": "func",
+        "level": "binding_callable"
+      },
+      {
+        "id": "mcd2:func:/Game/Spicewood/Cues/Items/Artifacts/Quivers/GCN_Firework_Activation.GCN_Firework_Activation_C#OnExecute",
+        "kind": "func",
+        "level": "binding_callable"
+      },
+      {
+        "id": "mcd2:func:/Game/Spicewood/Cues/Items/Artifacts/Quivers/GCN_FlameQuiver_Activation.GCN_FlameQuiver_Activation_C#OnExecute",
+        "kind": "func",
+        "level": "binding_callable"
+      },
+      {
+        "id": "mcd2:func:/Game/Spicewood/Cues/Items/Artifacts/Quivers/GCN_FrostQuiver_Activation.GCN_FrostQuiver_Activation_C#OnExecute",
+        "kind": "func",
+        "level": "binding_callable"
+      },
+      {
+        "id": "mcd2:func:/Game/Spicewood/Cues/Items/Artifacts/Quivers/GCN_LightningQuiver_Activation.GCN_LightningQuiver_Activation_C#OnExecute",
+        "kind": "func",
+        "level": "binding_callable"
+      },
+      {
+        "id": "mcd2:func:/Game/Spicewood/Cues/Items/Artifacts/Quivers/GCN_PoisonQuiver_Activation.GCN_PoisonQuiver_Activation_C#OnExecute",
+        "kind": "func",
+        "level": "binding_callable"
+      },
+      {
+        "id": "mcd2:func:/Game/Spicewood/Cues/Items/Artifacts/WarriorsDrums/GCN_WarriorsDrums.GCN_WarriorsDrums_C#OnRemove",
+        "kind": "func",
+        "level": "binding_callable"
+      },
+      {
+        "id": "mcd2:func:/Game/Spicewood/Cues/Items/Artifacts/WarriorsDrums/GCN_WarriorsDrums.GCN_WarriorsDrums_C#WhileActive",
+        "kind": "func",
+        "level": "binding_callable"
+      },
+      {
+        "id": "mcd2:func:/Game/Spicewood/Cues/PermanentlyLoadedCues/Items/GCN_HealthPotion.GCN_HealthPotion_C#ReceiveTick",
+        "kind": "func",
+        "level": "binding_callable"
+      },
+      {
+        "id": "mcd2:func:/Game/Spicewood/Cues/Projectiles/GCN_FlowerExplosion.GCN_FlowerExplosion_C#Execute Intro",
+        "kind": "func",
+        "level": "name_only"
+      },
+      {
+        "id": "mcd2:func:/Game/Spicewood/Cues/Projectiles/GCN_FlowerExplosion.GCN_FlowerExplosion_C#Execute Outro",
+        "kind": "func",
+        "level": "name_only"
+      },
+      {
+        "id": "mcd2:func:/Game/Spicewood/Cues/Projectiles/GCN_FlowerExplosion.GCN_FlowerExplosion_C#ExecuteUbergraph_GCN_FlowerExplosion",
+        "kind": "func",
+        "level": "binding_callable"
+      },
+      {
+        "id": "mcd2:func:/Game/Spicewood/Cues/Projectiles/GCN_FlowerExplosion.GCN_FlowerExplosion_C#OnExecute",
+        "kind": "func",
+        "level": "binding_callable"
+      },
+      {
+        "id": "mcd2:func:/Game/Spicewood/Cues/Projectiles/GCN_FlowerExplosion.GCN_FlowerExplosion_C#OnRemove",
+        "kind": "func",
+        "level": "binding_callable"
+      },
+      {
+        "id": "mcd2:func:/Game/Spicewood/Cues/Projectiles/GCN_FlowerExplosion.GCN_FlowerExplosion_C#WhileActive",
+        "kind": "func",
+        "level": "binding_callable"
+      }
+    ],
+    "membersChanged": [
+      {
+        "id": "mcd2:func:/Game/Actors/Characters/Player/Alex/BP_AlexCharacter.BP_AlexCharacter_C#SetPlayerNonAlphaComponentsVisible",
+        "kind": "func",
+        "oldLevel": "binding_callable",
+        "newLevel": "binding_callable",
+        "oldSigCount": 1,
+        "newSigCount": 1
+      },
+      {
+        "id": "mcd2:func:/Game/Cues/BP_InvulnerableNotifyStatic.BP_InvulnerableNotifyStatic_C#WhileActive",
+        "kind": "func",
+        "oldLevel": "binding_callable",
+        "newLevel": "binding_callable",
+        "oldSigCount": 1,
+        "newSigCount": 1
+      },
+      {
+        "id": "mcd2:func:/Game/Spicewood/Art/Blueprints/Trees/Blueprints/BP_ProceduralTree_Master.BP_ProceduralTree_Master_C#GenerateProceduralTrunk",
+        "kind": "func",
+        "oldLevel": "binding_callable",
+        "newLevel": "binding_callable",
+        "oldSigCount": 1,
+        "newSigCount": 1
+      },
+      {
+        "id": "mcd2:func:/Game/Spicewood/Cues/Abilities/GCN_EndermanInvisibility.GCN_EndermanInvisibility_C#OnRemove",
+        "kind": "func",
+        "oldLevel": "binding_callable",
+        "newLevel": "binding_callable",
+        "oldSigCount": 1,
+        "newSigCount": 1
+      },
+      {
+        "id": "mcd2:func:/Game/Spicewood/Cues/Abilities/GCN_EndermanInvisibility.GCN_EndermanInvisibility_C#WhileActive",
+        "kind": "func",
+        "oldLevel": "binding_callable",
+        "newLevel": "binding_callable",
+        "oldSigCount": 1,
+        "newSigCount": 1
+      },
+      {
+        "id": "mcd2:func:/Game/Spicewood/Cues/Abilities/GCN_PlayerRevive_Activate.GCN_PlayerRevive_Activate_C#WhileActive",
+        "kind": "func",
+        "oldLevel": "binding_callable",
+        "newLevel": "binding_callable",
+        "oldSigCount": 1,
+        "newSigCount": 1
+      },
+      {
+        "id": "mcd2:func:/Game/Spicewood/Cues/Abilities/GCN_WItchInvisibility.GCN_WItchInvisibility_C#OnRemove",
+        "kind": "func",
+        "oldLevel": "binding_callable",
+        "newLevel": "binding_callable",
+        "oldSigCount": 1,
+        "newSigCount": 1
+      },
+      {
+        "id": "mcd2:func:/Game/Spicewood/Cues/Abilities/GCN_WItchInvisibility.GCN_WItchInvisibility_C#WhileActive",
+        "kind": "func",
+        "oldLevel": "binding_callable",
+        "newLevel": "binding_callable",
+        "oldSigCount": 1,
+        "newSigCount": 1
+      },
+      {
+        "id": "mcd2:func:/Game/Spicewood/Cues/Characters/Enemies/Enchanter/GCN_EnchantedTomeBuff.GCN_EnchantedTomeBuff_C#WhileActive",
+        "kind": "func",
+        "oldLevel": "binding_callable",
+        "newLevel": "binding_callable",
+        "oldSigCount": 1,
+        "newSigCount": 1
+      },
+      {
+        "id": "mcd2:func:/Game/Spicewood/Cues/Characters/Enemies/GCN_SentinelEnrage.GCN_SentinelEnrage_C#OnExecute",
+        "kind": "func",
+        "oldLevel": "binding_callable",
+        "newLevel": "binding_callable",
+        "oldSigCount": 1,
+        "newSigCount": 1
+      },
+      {
+        "id": "mcd2:func:/Game/Spicewood/Cues/Characters/Enemies/Monstrosities/Copper/GCN_StaticCharge_PhaseThree.GCN_StaticCharge_PhaseThree_C#OnRemove",
+        "kind": "func",
+        "oldLevel": "binding_callable",
+        "newLevel": "binding_callable",
+        "oldSigCount": 1,
+        "newSigCount": 1
+      },
+      {
+        "id": "mcd2:func:/Game/Spicewood/Cues/Characters/Enemies/SoulConstruct/GCN_Explode_EarthMine.GCN_Explode_EarthMine_C#OnExecute",
+        "kind": "func",
+        "oldLevel": "binding_callable",
+        "newLevel": "binding_callable",
+        "oldSigCount": 1,
+        "newSigCount": 1
+      },
+      {
+        "id": "mcd2:func:/Game/Spicewood/Cues/Enchantments/GCN_HealthSynergy.GCN_HealthSynergy_C#OnExecute",
+        "kind": "func",
+        "oldLevel": "binding_callable",
+        "newLevel": "binding_callable",
+        "oldSigCount": 1,
+        "newSigCount": 1
+      },
+      {
+        "id": "mcd2:func:/Game/Spicewood/Cues/Enchantments/SoulEnchantments/SoulLeech/GCN_SoulLeech_Beam.GCN_SoulLeech_Beam_C#OnExecute",
+        "kind": "func",
+        "oldLevel": "binding_callable",
+        "newLevel": "binding_callable",
+        "oldSigCount": 1,
+        "newSigCount": 1
+      },
+      {
+        "id": "mcd2:func:/Game/Spicewood/Cues/Items/Artifacts/Mushrooms/GCN_DeathcapMushroom.GCN_DeathcapMushroom_C#WhileActive",
+        "kind": "func",
+        "oldLevel": "binding_callable",
+        "newLevel": "binding_callable",
+        "oldSigCount": 1,
+        "newSigCount": 1
+      },
+      {
+        "id": "mcd2:func:/Game/Spicewood/Cues/PermanentlyLoadedCues/Abilities/GCN_Damage_Impact.GCN_Damage_Impact_C#OnExecute",
+        "kind": "func",
+        "oldLevel": "binding_callable",
+        "newLevel": "binding_callable",
+        "oldSigCount": 1,
+        "newSigCount": 1
+      },
+      {
+        "id": "mcd2:func:/Game/Spicewood/Cues/PermanentlyLoadedCues/Items/GCN_HealthPotion.GCN_HealthPotion_C#ExecuteUbergraph_GCN_HealthPotion",
+        "kind": "func",
+        "oldLevel": "binding_callable",
+        "newLevel": "binding_callable",
+        "oldSigCount": 1,
+        "newSigCount": 1
+      },
+      {
+        "id": "mcd2:func:/Game/Spicewood/Cues/PermanentlyLoadedCues/Items/GCN_ThrowThrowable.GCN_ThrowThrowable_C#OnExecute",
+        "kind": "func",
+        "oldLevel": "binding_callable",
+        "newLevel": "binding_callable",
+        "oldSigCount": 1,
+        "newSigCount": 1
+      },
+      {
+        "id": "mcd2:func:/Game/Spicewood/Cues/Props/GCN_HoneyPuddle.GCN_HoneyPuddle_C#ExecuteUbergraph_GCN_HoneyPuddle",
+        "kind": "func",
+        "oldLevel": "binding_callable",
+        "newLevel": "binding_callable",
+        "oldSigCount": 1,
+        "newSigCount": 1
+      },
+      {
+        "id": "mcd2:func:/Game/Spicewood/Cues/Props/GCN_HoneyPuddle.GCN_HoneyPuddle_C#OnExecute",
+        "kind": "func",
+        "oldLevel": "binding_callable",
+        "newLevel": "binding_callable",
+        "oldSigCount": 1,
+        "newSigCount": 1
+      },
+      {
+        "id": "mcd2:func:/Game/Spicewood/Cues/Props/GCN_HoneyPuddle.GCN_HoneyPuddle_C#OnRemove",
+        "kind": "func",
+        "oldLevel": "binding_callable",
+        "newLevel": "binding_callable",
+        "oldSigCount": 1,
+        "newSigCount": 1
+      },
+      {
+        "id": "mcd2:func:/Game/Spicewood/Cues/Props/GCN_HoneyPuddle.GCN_HoneyPuddle_C#WhileActive",
+        "kind": "func",
+        "oldLevel": "binding_callable",
+        "newLevel": "binding_callable",
+        "oldSigCount": 1,
+        "newSigCount": 1
+      },
+      {
+        "id": "mcd2:func:/Game/Spicewood/Cues/Props/GCN_MawGooPuddle.GCN_MawGooPuddle_C#OnExecute",
+        "kind": "func",
+        "oldLevel": "binding_callable",
+        "newLevel": "binding_callable",
+        "oldSigCount": 1,
+        "newSigCount": 1
+      },
+      {
+        "id": "mcd2:func:/Game/Spicewood/Cues/Props/GCN_MawGooPuddle.GCN_MawGooPuddle_C#WhileActive",
+        "kind": "func",
+        "oldLevel": "binding_callable",
+        "newLevel": "binding_callable",
+        "oldSigCount": 1,
+        "newSigCount": 1
+      },
+      {
+        "id": "mcd2:func:/Game/Spicewood/Cues/Props/GCN_Mosstrosity_FlowerPuddle.GCN_Mosstrosity_FlowerPuddle_C#ExecuteUbergraph_GCN_Mosstrosity_FlowerPuddle",
+        "kind": "func",
+        "oldLevel": "binding_callable",
+        "newLevel": "binding_callable",
+        "oldSigCount": 1,
+        "newSigCount": 1
+      },
+      {
+        "id": "mcd2:func:/Game/Spicewood/Cues/Props/GCN_Mosstrosity_FlowerPuddle.GCN_Mosstrosity_FlowerPuddle_C#OnExecute",
+        "kind": "func",
+        "oldLevel": "binding_callable",
+        "newLevel": "binding_callable",
+        "oldSigCount": 1,
+        "newSigCount": 1
+      },
+      {
+        "id": "mcd2:func:/Game/Spicewood/Cues/Props/GCN_Mosstrosity_FlowerPuddle.GCN_Mosstrosity_FlowerPuddle_C#OnRemove",
+        "kind": "func",
+        "oldLevel": "binding_callable",
+        "newLevel": "binding_callable",
+        "oldSigCount": 1,
+        "newSigCount": 1
+      },
+      {
+        "id": "mcd2:func:/Game/Spicewood/Cues/Props/GCN_Mosstrosity_FlowerPuddle.GCN_Mosstrosity_FlowerPuddle_C#WhileActive",
+        "kind": "func",
+        "oldLevel": "binding_callable",
+        "newLevel": "binding_callable",
+        "oldSigCount": 1,
+        "newSigCount": 1
+      },
+      {
+        "id": "mcd2:func:/Game/Spicewood/Cues/Props/GCN_Mosstrosity_FlowerPuddle_Large.GCN_Mosstrosity_FlowerPuddle_Large_C#ExecuteUbergraph_GCN_Mosstrosity_FlowerPuddle_Large",
+        "kind": "func",
+        "oldLevel": "binding_callable",
+        "newLevel": "binding_callable",
+        "oldSigCount": 1,
+        "newSigCount": 1
+      },
+      {
+        "id": "mcd2:func:/Game/Spicewood/Cues/Props/GCN_Mosstrosity_FlowerPuddle_Large.GCN_Mosstrosity_FlowerPuddle_Large_C#OnExecute",
+        "kind": "func",
+        "oldLevel": "binding_callable",
+        "newLevel": "binding_callable",
+        "oldSigCount": 1,
+        "newSigCount": 1
+      }
+    ]
+  },
+  "focusModulesDelta": {
+    "addedTypes": [
+      {
+        "id": "mcd2:type:/Script/Dungeons.AmbientRoamingMob",
+        "module": "Dungeons",
+        "kind": "class",
+        "level": "binding_callable"
+      },
+      {
+        "id": "mcd2:type:/Script/Dungeons.DLCUpsellItems",
+        "module": "Dungeons",
+        "kind": "struct",
+        "level": "binding_callable"
+      },
+      {
+        "id": "mcd2:type:/Script/Dungeons.EDLCContext",
+        "module": "Dungeons",
+        "kind": "enum",
+        "level": "binding_callable"
+      },
+      {
+        "id": "mcd2:type:/Script/Dungeons.EPlayerCharacterStateUI",
+        "module": "Dungeons",
+        "kind": "enum",
+        "level": "binding_callable"
+      },
+      {
+        "id": "mcd2:type:/Script/Dungeons.QuestActorMulticastPostAudioEventOnPlayerCharacter",
+        "module": "Dungeons",
+        "kind": "class",
+        "level": "binding_callable"
+      },
+      {
+        "id": "mcd2:type:/Script/Dungeons.TaskTags",
+        "module": "Dungeons",
+        "kind": "struct",
+        "level": "binding_callable"
+      },
+      {
+        "id": "mcd2:type:/Script/InventorySystem.EEffectType",
+        "module": "InventorySystem",
+        "kind": "enum",
+        "level": "binding_callable"
+      },
+      {
+        "id": "mcd2:type:/Script/InventorySystem.ETotalEffectEntryType",
+        "module": "InventorySystem",
+        "kind": "enum",
+        "level": "binding_callable"
+      },
+      {
+        "id": "mcd2:type:/Script/InventorySystem.TotalEffectsPanelEntry",
+        "module": "InventorySystem",
+        "kind": "struct",
+        "level": "binding_callable"
+      },
+      {
+        "id": "mcd2:type:/Script/SWCoreGameplay.AreaModificationEffectTableRow",
+        "module": "SWCoreGameplay",
+        "kind": "struct",
+        "level": "binding_callable"
+      },
+      {
+        "id": "mcd2:type:/Script/SWCoreGameplay.ComplexCollisionHitboxDef",
+        "module": "SWCoreGameplay",
+        "kind": "struct",
+        "level": "binding_callable"
+      },
+      {
+        "id": "mcd2:type:/Script/SWCoreGameplay.EDayOfWeekType",
+        "module": "SWCoreGameplay",
+        "kind": "enum",
+        "level": "binding_callable"
+      },
+      {
+        "id": "mcd2:type:/Script/SWCoreGameplay.EMultiActorMobDirection",
+        "module": "SWCoreGameplay",
+        "kind": "enum",
+        "level": "binding_callable"
+      },
+      {
+        "id": "mcd2:type:/Script/SWCoreGameplay.EWeeklyTrialOverrideType",
+        "module": "SWCoreGameplay",
+        "kind": "enum",
+        "level": "binding_callable"
+      },
+      {
+        "id": "mcd2:type:/Script/SWCoreGameplay.EffectTemplateGroupDropTableData",
+        "module": "SWCoreGameplay",
+        "kind": "struct",
+        "level": "binding_callable"
+      },
+      {
+        "id": "mcd2:type:/Script/SWCoreGameplay.GameplayTagFastSerializerArray",
+        "module": "SWCoreGameplay",
+        "kind": "struct",
+        "level": "binding_callable"
+      },
+      {
+        "id": "mcd2:type:/Script/SWCoreGameplay.GameplayTagFastSerializerItem",
+        "module": "SWCoreGameplay",
+        "kind": "struct",
+        "level": "binding_callable"
+      },
+      {
+        "id": "mcd2:type:/Script/SWCoreGameplay.MobPartInterface",
+        "module": "SWCoreGameplay",
+        "kind": "class",
+        "level": "binding_callable"
+      },
+      {
+        "id": "mcd2:type:/Script/SWCoreGameplay.MultiPartMob",
+        "module": "SWCoreGameplay",
+        "kind": "class",
+        "level": "binding_callable"
+      },
+      {
+        "id": "mcd2:type:/Script/SWCoreGameplay.PlayerCharacterBeginPlayMessage",
+        "module": "SWCoreGameplay",
+        "kind": "struct",
+        "level": "binding_callable"
+      },
+      {
+        "id": "mcd2:type:/Script/SWCoreGameplay.SWActorTargetInterface",
+        "module": "SWCoreGameplay",
+        "kind": "class",
+        "level": "binding_callable"
+      },
+      {
+        "id": "mcd2:type:/Script/SWCoreGameplay.SWComplexCollisionInterface",
+        "module": "SWCoreGameplay",
+        "kind": "class",
+        "level": "binding_callable"
+      },
+      {
+        "id": "mcd2:type:/Script/SWCoreGameplay.SWDate",
+        "module": "SWCoreGameplay",
+        "kind": "struct",
+        "level": "binding_callable"
+      },
+      {
+        "id": "mcd2:type:/Script/SWCoreGameplay.TutorialLogCategoryEntry",
+        "module": "SWCoreGameplay",
+        "kind": "struct",
+        "level": "binding_callable"
+      },
+      {
+        "id": "mcd2:type:/Script/SWCoreGameplay.TutorialLogTableRow",
+        "module": "SWCoreGameplay",
+        "kind": "struct",
+        "level": "binding_callable"
+      },
+      {
+        "id": "mcd2:type:/Script/SWCoreGameplay.UnmetEntitlementInteractionBlockData",
+        "module": "SWCoreGameplay",
+        "kind": "struct",
+        "level": "binding_callable"
+      },
+      {
+        "id": "mcd2:type:/Script/SWCoreGameplay.UnmetEntitlementInteractionBlockDefinitionTableRow",
+        "module": "SWCoreGameplay",
+        "kind": "struct",
+        "level": "binding_callable"
+      },
+      {
+        "id": "mcd2:type:/Script/SWCoreGameplay.WeeklyTrialDungeonProfileTableRow",
+        "module": "SWCoreGameplay",
+        "kind": "struct",
+        "level": "binding_callable"
+      },
+      {
+        "id": "mcd2:type:/Script/SWCoreGameplay.WeeklyTrialModificationSetting",
+        "module": "SWCoreGameplay",
+        "kind": "struct",
+        "level": "binding_callable"
+      },
+      {
+        "id": "mcd2:type:/Script/SWCoreGameplay.WeeklyTrialModifierPoolData",
+        "module": "SWCoreGameplay",
+        "kind": "struct",
+        "level": "binding_callable"
+      },
+      {
+        "id": "mcd2:type:/Script/SWCoreGameplay.WeeklyTrialModifierPoolTableRow",
+        "module": "SWCoreGameplay",
+        "kind": "struct",
+        "level": "binding_callable"
+      },
+      {
+        "id": "mcd2:type:/Script/SWCoreGameplay.WeeklyTrialOverrideData",
+        "module": "SWCoreGameplay",
+        "kind": "struct",
+        "level": "binding_callable"
+      },
+      {
+        "id": "mcd2:type:/Script/SWCoreGameplay.WeeklyTrialOverrideDataDate",
+        "module": "SWCoreGameplay",
+        "kind": "struct",
+        "level": "binding_callable"
+      },
+      {
+        "id": "mcd2:type:/Script/SWCoreGameplay.WeeklyTrialOverrideDataRolling",
+        "module": "SWCoreGameplay",
+        "kind": "struct",
+        "level": "binding_callable"
+      },
+      {
+        "id": "mcd2:type:/Script/SWCoreGameplay.WeeklyTrialOverrideInstance",
+        "module": "SWCoreGameplay",
+        "kind": "struct",
+        "level": "binding_callable"
+      },
+      {
+        "id": "mcd2:type:/Script/SWCoreGameplay.WeeklyTrialOverrideModificationData",
+        "module": "SWCoreGameplay",
+        "kind": "struct",
+        "level": "binding_callable"
+      },
+      {
+        "id": "mcd2:type:/Script/SWCoreGameplay.WeeklyTrialOverrideTableRow",
+        "module": "SWCoreGameplay",
+        "kind": "struct",
+        "level": "binding_callable"
+      },
+      {
+        "id": "mcd2:type:/Script/SWCoreGameplay.WeeklyTrialProfileData",
+        "module": "SWCoreGameplay",
+        "kind": "struct",
+        "level": "binding_callable"
+      },
+      {
+        "id": "mcd2:type:/Script/WorldLightRig.WorldLightRigPluginSettings",
+        "module": "WorldLightRig",
+        "kind": "class",
+        "level": "binding_callable"
+      }
+    ],
+    "removedTypes": [
+      {
+        "id": "mcd2:type:/Script/Dungeons.EGamePadKeys",
+        "module": "Dungeons",
+        "kind": "enum",
+        "level": "binding_callable"
+      },
+      {
+        "id": "mcd2:type:/Script/Dungeons.TTSUtilLibrary",
+        "module": "Dungeons",
+        "kind": "class",
+        "level": "binding_callable"
+      },
+      {
+        "id": "mcd2:type:/Script/SWCoreGameplay.ActorPoolSubsystem",
+        "module": "SWCoreGameplay",
+        "kind": "class",
+        "level": "binding_callable"
+      },
+      {
+        "id": "mcd2:type:/Script/SWCoreGameplay.FusionDefinition",
+        "module": "SWCoreGameplay",
+        "kind": "struct",
+        "level": "binding_callable"
+      },
+      {
+        "id": "mcd2:type:/Script/SWCoreGameplay.SWPoolableActor",
+        "module": "SWCoreGameplay",
+        "kind": "class",
+        "level": "binding_callable"
+      },
+      {
+        "id": "mcd2:type:/Script/SWCoreGameplay.StatusFusionTableRow",
+        "module": "SWCoreGameplay",
+        "kind": "struct",
+        "level": "binding_callable"
+      }
+    ],
+    "changedTypes": [
+      {
+        "id": "mcd2:type:/Script/Dungeons.ActivateQuestAction",
+        "module": "Dungeons",
+        "diffs": [],
+        "functionsDelta": {
+          "added": 0,
+          "removed": 0,
+          "changed": 0
+        },
+        "propertiesDelta": {
+          "added": 1,
+          "removed": 1,
+          "changed": 0
+        }
+      },
+      {
+        "id": "mcd2:type:/Script/Dungeons.ArmorStandActor",
+        "module": "Dungeons",
+        "diffs": [],
+        "functionsDelta": {
+          "added": 0,
+          "removed": 0,
+          "changed": 0
+        },
+        "propertiesDelta": {
+          "added": 0,
+          "removed": 1,
+          "changed": 0
+        }
+      },
+      {
+        "id": "mcd2:type:/Script/Dungeons.BaseCharacter",
+        "module": "Dungeons",
+        "diffs": [],
+        "functionsDelta": {
+          "added": 0,
+          "removed": 0,
+          "changed": 0
+        },
+        "propertiesDelta": {
+          "added": 1,
+          "removed": 0,
+          "changed": 0
+        }
+      },
+      {
+        "id": "mcd2:type:/Script/Dungeons.BlockSurfaceTrigger",
+        "module": "Dungeons",
+        "diffs": [
+          "super:/Script/Dungeons.BlockTrigger->/Script/CoreUObject.Object"
+        ],
+        "functionsDelta": {
+          "added": 0,
+          "removed": 0,
+          "changed": 0
+        },
+        "propertiesDelta": {
+          "added": 0,
+          "removed": 0,
+          "changed": 0
+        }
+      },
+      {
+        "id": "mcd2:type:/Script/Dungeons.CharacterAnimInstance",
+        "module": "Dungeons",
+        "diffs": [],
+        "functionsDelta": {
+          "added": 1,
+          "removed": 0,
+          "changed": 0
+        },
+        "propertiesDelta": {
+          "added": 1,
+          "removed": 0,
+          "changed": 0
+        }
+      },
+      {
+        "id": "mcd2:type:/Script/Dungeons.DLCUpsellTableRow",
+        "module": "Dungeons",
+        "diffs": [],
+        "functionsDelta": {
+          "added": 0,
+          "removed": 0,
+          "changed": 0
+        },
+        "propertiesDelta": {
+          "added": 8,
+          "removed": 1,
+          "changed": 0
+        }
+      },
+      {
+        "id": "mcd2:type:/Script/Dungeons.DungeonsEffectLibrary",
+        "module": "Dungeons",
+        "diffs": [],
+        "functionsDelta": {
+          "added": 1,
+          "removed": 0,
+          "changed": 0
+        },
+        "propertiesDelta": {
+          "added": 0,
+          "removed": 0,
+          "changed": 0
+        }
+      },
+      {
+        "id": "mcd2:type:/Script/Dungeons.DungeonsGameMode",
+        "module": "Dungeons",
+        "diffs": [],
+        "functionsDelta": {
+          "added": 0,
+          "removed": 0,
+          "changed": 1
+        },
+        "propertiesDelta": {
+          "added": 0,
+          "removed": 0,
+          "changed": 0
+        }
+      },
+      {
+        "id": "mcd2:type:/Script/Dungeons.DungeonsGameplayCueNotify_Actor",
+        "module": "Dungeons",
+        "diffs": [],
+        "functionsDelta": {
+          "added": 2,
+          "removed": 0,
+          "changed": 0
+        },
+        "propertiesDelta": {
+          "added": 1,
+          "removed": 0,
+          "changed": 0
+        }
+      },
+      {
+        "id": "mcd2:type:/Script/Dungeons.FocusedQuestData",
+        "module": "Dungeons",
+        "diffs": [],
+        "functionsDelta": {
+          "added": 0,
+          "removed": 0,
+          "changed": 0
+        },
+        "propertiesDelta": {
+          "added": 1,
+          "removed": 1,
+          "changed": 0
+        }
+      },
+      {
+        "id": "mcd2:type:/Script/Dungeons.GameplayPlayerController",
+        "module": "Dungeons",
+        "diffs": [],
+        "functionsDelta": {
+          "added": 2,
+          "removed": 3,
+          "changed": 0
+        },
+        "propertiesDelta": {
+          "added": 0,
+          "removed": 0,
+          "changed": 0
+        }
+      },
+      {
+        "id": "mcd2:type:/Script/Dungeons.KillBlockTrigger",
+        "module": "Dungeons",
+        "diffs": [
+          "super:/Script/Dungeons.BlockTrigger->/Script/CoreUObject.Object"
+        ],
+        "functionsDelta": {
+          "added": 0,
+          "removed": 0,
+          "changed": 0
+        },
+        "propertiesDelta": {
+          "added": 0,
+          "removed": 0,
+          "changed": 0
+        }
+      },
+      {
+        "id": "mcd2:type:/Script/Dungeons.MobCharacter",
+        "module": "Dungeons",
+        "diffs": [],
+        "functionsDelta": {
+          "added": 0,
+          "removed": 0,
+          "changed": 0
+        },
+        "propertiesDelta": {
+          "added": 1,
+          "removed": 0,
+          "changed": 0
+        }
+      },
+      {
+        "id": "mcd2:type:/Script/Dungeons.ODT_UIDLCUpsell",
+        "module": "Dungeons",
+        "diffs": [],
+        "functionsDelta": {
+          "added": 1,
+          "removed": 0,
+          "changed": 0
+        },
+        "propertiesDelta": {
+          "added": 0,
+          "removed": 0,
+          "changed": 0
+        }
+      },
+      {
+        "id": "mcd2:type:/Script/Dungeons.PlayerCharacter",
+        "module": "Dungeons",
+        "diffs": [],
+        "functionsDelta": {
+          "added": 2,
+          "removed": 5,
+          "changed": 0
+        },
+        "propertiesDelta": {
+          "added": 1,
+          "removed": 0,
+          "changed": 0
+        }
+      },
+      {
+        "id": "mcd2:type:/Script/Dungeons.PlayerControllerBase",
+        "module": "Dungeons",
+        "diffs": [],
+        "functionsDelta": {
+          "added": 1,
+          "removed": 0,
+          "changed": 0
+        },
+        "propertiesDelta": {
+          "added": 0,
+          "removed": 0,
+          "changed": 0
+        }
+      },
+      {
+        "id": "mcd2:type:/Script/Dungeons.PropActor",
+        "module": "Dungeons",
+        "diffs": [],
+        "functionsDelta": {
+          "added": 0,
+          "removed": 0,
+          "changed": 1
+        },
+        "propertiesDelta": {
+          "added": 0,
+          "removed": 0,
+          "changed": 0
+        }
+      },
+      {
+        "id": "mcd2:type:/Script/Dungeons.QuestActorBehaviourComponent",
+        "module": "Dungeons",
+        "diffs": [],
+        "functionsDelta": {
+          "added": 0,
+          "removed": 2,
+          "changed": 0
+        },
+        "propertiesDelta": {
+          "added": 0,
+          "removed": 1,
+          "changed": 0
+        }
+      },
+      {
+        "id": "mcd2:type:/Script/Dungeons.QuestActorBehaviourConfig",
+        "module": "Dungeons",
+        "diffs": [],
+        "functionsDelta": {
+          "added": 0,
+          "removed": 0,
+          "changed": 0
+        },
+        "propertiesDelta": {
+          "added": 2,
+          "removed": 0,
+          "changed": 0
+        }
+      },
+      {
+        "id": "mcd2:type:/Script/Dungeons.QuestActorDialogueEvent",
+        "module": "Dungeons",
+        "diffs": [],
+        "functionsDelta": {
+          "added": 1,
+          "removed": 0,
+          "changed": 0
+        },
+        "propertiesDelta": {
+          "added": 0,
+          "removed": 0,
+          "changed": 0
+        }
+      },
+      {
+        "id": "mcd2:type:/Script/Dungeons.QuestActorEventConfigQueue",
+        "module": "Dungeons",
+        "diffs": [],
+        "functionsDelta": {
+          "added": 0,
+          "removed": 0,
+          "changed": 0
+        },
+        "propertiesDelta": {
+          "added": 0,
+          "removed": 1,
+          "changed": 0
+        }
+      },
+      {
+        "id": "mcd2:type:/Script/Dungeons.QuestActorInteractTriggerEvent",
+        "module": "Dungeons",
+        "diffs": [],
+        "functionsDelta": {
+          "added": 0,
+          "removed": 0,
+          "changed": 0
+        },
+        "propertiesDelta": {
+          "added": 1,
+          "removed": 1,
+          "changed": 0
+        }
+      },
+      {
+        "id": "mcd2:type:/Script/Dungeons.QuestRunner",
+        "module": "Dungeons",
+        "diffs": [],
+        "functionsDelta": {
+          "added": 4,
+          "removed": 2,
+          "changed": 17
+        },
+        "propertiesDelta": {
+          "added": 0,
+          "removed": 0,
+          "changed": 0
+        }
+      },
+      {
+        "id": "mcd2:type:/Script/Dungeons.QuestUtil",
+        "module": "Dungeons",
+        "diffs": [],
+        "functionsDelta": {
+          "added": 0,
+          "removed": 1,
+          "changed": 0
+        },
+        "propertiesDelta": {
+          "added": 0,
+          "removed": 0,
+          "changed": 0
+        }
+      },
+      {
+        "id": "mcd2:type:/Script/Dungeons.TaskBasedActionBase",
+        "module": "Dungeons",
+        "diffs": [],
+        "functionsDelta": {
+          "added": 0,
+          "removed": 0,
+          "changed": 0
+        },
+        "propertiesDelta": {
+          "added": 1,
+          "removed": 1,
+          "changed": 0
+        }
+      },
+      {
+        "id": "mcd2:type:/Script/InventorySystem.EquipmentDisplayComponent",
+        "module": "InventorySystem",
+        "diffs": [],
+        "functionsDelta": {
+          "added": 0,
+          "removed": 0,
+          "changed": 1
+        },
+        "propertiesDelta": {
+          "added": 0,
+          "removed": 0,
+          "changed": 0
+        }
+      },
+      {
+        "id": "mcd2:type:/Script/InventorySystem.InventoryHelperLibrary",
+        "module": "InventorySystem",
+        "diffs": [],
+        "functionsDelta": {
+          "added": 9,
+          "removed": 10,
+          "changed": 1
+        },
+        "propertiesDelta": {
+          "added": 0,
+          "removed": 0,
+          "changed": 0
+        }
+      },
+      {
+        "id": "mcd2:type:/Script/InventorySystem.SlotEntry",
+        "module": "InventorySystem",
+        "diffs": [],
+        "functionsDelta": {
+          "added": 0,
+          "removed": 0,
+          "changed": 0
+        },
+        "propertiesDelta": {
+          "added": 1,
+          "removed": 0,
+          "changed": 0
+        }
+      },
+      {
+        "id": "mcd2:type:/Script/SWCoreGameplay.AbilityCooldownData",
+        "module": "SWCoreGameplay",
+        "diffs": [],
+        "functionsDelta": {
+          "added": 0,
+          "removed": 0,
+          "changed": 0
+        },
+        "propertiesDelta": {
+          "added": 1,
+          "removed": 0,
+          "changed": 0
+        }
+      },
+      {
+        "id": "mcd2:type:/Script/SWCoreGameplay.AbilityDefinitionSpecialization",
+        "module": "SWCoreGameplay",
+        "diffs": [],
+        "functionsDelta": {
+          "added": 0,
+          "removed": 0,
+          "changed": 0
+        },
+        "propertiesDelta": {
+          "added": 4,
+          "removed": 0,
+          "changed": 0
+        }
+      },
+      {
+        "id": "mcd2:type:/Script/SWCoreGameplay.AcceleratedProjectileGameplayData",
+        "module": "SWCoreGameplay",
+        "diffs": [],
+        "functionsDelta": {
+          "added": 0,
+          "removed": 0,
+          "changed": 0
+        },
+        "propertiesDelta": {
+          "added": 2,
+          "removed": 0,
+          "changed": 0
+        }
+      },
+      {
+        "id": "mcd2:type:/Script/SWCoreGameplay.AreaModificationData",
+        "module": "SWCoreGameplay",
+        "diffs": [],
+        "functionsDelta": {
+          "added": 0,
+          "removed": 0,
+          "changed": 0
+        },
+        "propertiesDelta": {
+          "added": 6,
+          "removed": 0,
+          "changed": 0
+        }
+      },
+      {
+        "id": "mcd2:type:/Script/SWCoreGameplay.AreaModificationTableRow",
+        "module": "SWCoreGameplay",
+        "diffs": [],
+        "functionsDelta": {
+          "added": 0,
+          "removed": 0,
+          "changed": 0
+        },
+        "propertiesDelta": {
+          "added": 2,
+          "removed": 0,
+          "changed": 0
+        }
+      },
+      {
+        "id": "mcd2:type:/Script/SWCoreGameplay.BaseProjectileGameplayData",
+        "module": "SWCoreGameplay",
+        "diffs": [],
+        "functionsDelta": {
+          "added": 0,
+          "removed": 0,
+          "changed": 0
+        },
+        "propertiesDelta": {
+          "added": 1,
+          "removed": 0,
+          "changed": 0
+        }
+      },
+      {
+        "id": "mcd2:type:/Script/SWCoreGameplay.DungeonsPlayerCameraManager",
+        "module": "SWCoreGameplay",
+        "diffs": [],
+        "functionsDelta": {
+          "added": 1,
+          "removed": 0,
+          "changed": 0
+        },
+        "propertiesDelta": {
+          "added": 1,
+          "removed": 0,
+          "changed": 0
+        }
+      },
+      {
+        "id": "mcd2:type:/Script/SWCoreGameplay.EffectTemplateGroupDropTableTableRow",
+        "module": "SWCoreGameplay",
+        "diffs": [],
+        "functionsDelta": {
+          "added": 0,
+          "removed": 0,
+          "changed": 0
+        },
+        "propertiesDelta": {
+          "added": 1,
+          "removed": 2,
+          "changed": 0
+        }
+      },
+      {
+        "id": "mcd2:type:/Script/SWCoreGameplay.LootSlotData",
+        "module": "SWCoreGameplay",
+        "diffs": [],
+        "functionsDelta": {
+          "added": 0,
+          "removed": 0,
+          "changed": 0
+        },
+        "propertiesDelta": {
+          "added": 1,
+          "removed": 0,
+          "changed": 0
+        }
+      },
+      {
+        "id": "mcd2:type:/Script/SWCoreGameplay.NiagaraDataChannelSettings",
+        "module": "SWCoreGameplay",
+        "diffs": [],
+        "functionsDelta": {
+          "added": 0,
+          "removed": 0,
+          "changed": 0
+        },
+        "propertiesDelta": {
+          "added": 1,
+          "removed": 0,
+          "changed": 0
+        }
+      },
+      {
+        "id": "mcd2:type:/Script/SWCoreGameplay.SWCharacterAnimInstance",
+        "module": "SWCoreGameplay",
+        "diffs": [],
+        "functionsDelta": {
+          "added": 1,
+          "removed": 0,
+          "changed": 0
+        },
+        "propertiesDelta": {
+          "added": 4,
+          "removed": 0,
+          "changed": 0
+        }
+      },
+      {
+        "id": "mcd2:type:/Script/SWCoreGameplay.SWCosmeticsUtil",
+        "module": "SWCoreGameplay",
+        "diffs": [],
+        "functionsDelta": {
+          "added": 1,
+          "removed": 1,
+          "changed": 0
+        },
+        "propertiesDelta": {
+          "added": 0,
+          "removed": 0,
+          "changed": 0
+        }
+      }
+    ]
+  },
+  "sdkHelpersDelta": {
+    "added": [
+      "mcd2:sdk:NeoRune.AssetAttribute",
+      "mcd2:sdk:SideEndAttribute",
+      "mcd2:sdk:TranslationAttribute"
+    ],
+    "removed": [
+      "mcd2:sdk:NeoRune.HttpSender"
+    ],
+    "changed": [
+      {
+        "id": "mcd2:sdk:EntryAttribute",
+        "addedMembers": [
+          "mcd2:sdk:EntryAttribute#Indent",
+          "mcd2:sdk:EntryAttribute#ShowIf",
+          "mcd2:sdk:EntryAttribute#ShowIfValues",
+          "mcd2:sdk:EntryAttribute#Side",
+          "mcd2:sdk:EntryAttribute#SideWidth"
+        ],
+        "removedMembers": []
+      },
+      {
+        "id": "mcd2:sdk:SelectAttribute",
+        "addedMembers": [
+          "mcd2:sdk:SelectAttribute#OptionShowIf",
+          "mcd2:sdk:SelectAttribute#OptionShowIfValues"
+        ],
+        "removedMembers": []
+      }
+    ]
+  },
+  "assetsDelta": {
+    "status": "skipped_one_side_missing_assets",
+    "oldAssetsScanned": false,
+    "newAssetsScanned": true,
+    "oldCount": 0,
+    "newCount": 50367,
+    "note": "旧版未提供对应版本的解包资产目录，本次仅比对反射类型、C# 绑定成员与 SDK 辅助接口；提供两版资产目录后可自动输出资产增删差异。"
+  }
+}

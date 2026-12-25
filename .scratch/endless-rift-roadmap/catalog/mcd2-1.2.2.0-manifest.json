@@ -1,0 +1,304 @@
+{
+  "schemaVersion": 1,
+  "meta": {
+    "gameVersion": "1.2.2.0",
+    "gameBuildId": "",
+    "apiDumpedAt": "2026-12-02T17:40:32.7108639Z",
+    "sdkPackage": "neoruneextended.sdk/1.2.0",
+    "apiSourceFile": "1.2.2.0.json.gz",
+    "assetsScanned": true,
+    "missingSources": []
+  },
+  "hashes": {
+    "overallHash": "e66d5b192ba03bbcec045381afa1b957d4468431959185dc04b535ef31c71834",
+    "reflectionHash": "dce6f85fcf0ddfb0dfe410baced3ca29142b344b87be9c7c161280e357ac4b87",
+    "bindingsHash": "f06df54354a3240e2c671699e6eadce3045dc92a3e4b390c593b6395ef8332bc",
+    "sdkHelpersHash": "005da873d60463267c9d89acf41ac56c033c0d421a24e6b8533f1fa4eebd2f0b",
+    "assetsHash": "f566dab2ca2c3ef407e77f5825829d37ca0fea946c4203a61c23c21b16d46258"
+  },
+  "counts": {
+    "reflectionTypes": {
+      "total": 18290,
+      "ok": 18290,
+      "missingPath": 0,
+      "unrecognizedKind": 0,
+      "byKind": {
+        "class": 8105,
+        "struct": 7350,
+        "enum": 2323,
+        "delegate": 512
+      }
+    },
+    "bindings": {
+      "gameTypeDefsTotal": 18437,
+      "exportedGameTypes": 18432,
+      "matchedToReflection": 18290,
+      "unmatchedReflectionTypes": 0,
+      "unmatchedBoundUnrealTypes": 142,
+      "nonUnrealBindingTypes": 0,
+      "malformedCustomAttributes": 0,
+      "abstractionsExportedTypes": 37,
+      "sdkHelperFilesScanned": 25,
+      "sdkHelperUnrecognizedFiles": 0,
+      "sdkHelperTypesTotal": 87,
+      "sdkHelperMembersTotal": 688
+    },
+    "members": {
+      "functionsTotal": 17968,
+      "functionsBindingCallable": 16685,
+      "functionsLiveVerified": 4,
+      "functionsNameOnly": 1279,
+      "propertiesTotal": 48947,
+      "propertiesBindingCallable": 48166,
+      "propertiesLiveVerified": 0,
+      "propertiesNameOnly": 781,
+      "enumValuesTotal": 14381
+    },
+    "assets": {
+      "sourcePresent": true,
+      "totalFiles": 61708,
+      "okAssets": 50367,
+      "companionFiles": 11337,
+      "missingPrimaryForCompanion": 2,
+      "unrecognizedFiles": 4,
+      "unrecognizedMounts": 0,
+      "duplicateAssetIds": 0,
+      "byExtension": {
+        ".uasset": 47754,
+        ".ushaderbytecode": 4,
+        ".ubulk": 11337,
+        ".umap": 2613
+      },
+      "byMountPoint": {
+        "/Game": 42097,
+        "/PocketWorldExample": 3,
+        "/PocketWorlds": 1,
+        "/OnlineFeature": 13,
+        "/QuestsFeature": 2,
+        "/R1": 3,
+        "/R2": 10,
+        "/R3": 2583,
+        "/SocialFeature": 17,
+        "/MainMenu": 36,
+        "/MinecartStations": 1,
+        "/OreUI": 998,
+        "/SpicewoodGAS": 1,
+        "/SpicewoodGuidance": 1,
+        "/SpicewoodLevelGimmicks": 1,
+        "/SpicewoodPlayerPing": 1,
+        "/SpicewoodSettings": 39,
+        "/SpicewoodUI": 875,
+        "/Engine": 3317,
+        "/Paper2D": 7,
+        "/ACLPlugin": 2,
+        "/ControlRig": 60,
+        "/DeformerGraph": 5,
+        "/SpeedTreeImporter": 12,
+        "/DatasmithContent": 2,
+        "/AnimToTexture": 17,
+        "/Text3D": 5,
+        "/Niagara": 113,
+        "/HavokCore": 3,
+        "/Assets": 97,
+        "/MediaPlate": 1,
+        "/MovieRenderPipeline": 11,
+        "/PCG": 8,
+        "/CommonUI": 2,
+        "/HDRIBackdrop": 7,
+        "/HairStrands": 5,
+        "/WebBrowserWidget": 3,
+        "/CameraCalibrationCore": 2,
+        "/GeometryMask": 4,
+        "/Wwise": 2
+      },
+      "byCategory": {
+        "blueprint": 2855,
+        "material": 2288,
+        "other_uasset": 15676,
+        "texture": 3251,
+        "skeletal_mesh": 486,
+        "static_mesh": 13203,
+        "animation": 674,
+        "niagara_fx": 915,
+        "data_table_or_asset": 1723,
+        "audio": 6683,
+        "map": 2613
+      }
+    },
+    "verificationLevels": {
+      "types": {
+        "name_only": 0,
+        "binding_callable": 18288,
+        "live_verified": 2
+      },
+      "functions": {
+        "name_only": 1279,
+        "binding_callable": 16685,
+        "live_verified": 4
+      },
+      "properties": {
+        "name_only": 781,
+        "binding_callable": 48166,
+        "live_verified": 0
+      },
+      "assets": {
+        "name_only": 50360,
+        "binding_callable": 5,
+        "live_verified": 2
+      }
+    }
+  },
+  "diagnostics": {
+    "missingSources": [],
+    "unmatchedBoundUnrealTypes": [
+      "/Game/Actors/Characters/Player/BP_PlayerCharacter.BP_PlayerCharacter_C:CharacterDeathDispatcher__DelegateSignature",
+      "/Game/Actors/Characters/Player/BP_PlayerCharacter.BP_PlayerCharacter_C:CharacterReviveDispatcher__DelegateSignature",
+      "/Game/GameModes/BP_GameInstance_EventDispatcher.BP_GameInstance_EventDispatcher_C:FriendsCompleted__DelegateSignature",
+      "/Game/GameModes/BP_GameInstance_EventDispatcher.BP_GameInstance_EventDispatcher_C:FriendsFailed__DelegateSignature",
+      "/Game/GameModes/DungeonsAnimInstance.DungeonsAnimInstance_C:AttackBegin__DelegateSignature",
+      "/Game/GameModes/DungeonsAnimInstance.DungeonsAnimInstance_C:AttackComplete__DelegateSignature",
+      "/Game/GameModes/DungeonsAnimInstance.DungeonsAnimInstance_C:AttackHit__DelegateSignature",
+      "/Game/GameModes/DungeonsAnimInstance.DungeonsAnimInstance_C:Step__DelegateSignature",
+      "/Script/AIModule.EnvQueryInstanceBlueprintWrapper:EQSQueryDoneSignature__DelegateSignature",
+      "/Script/AIModule.PawnSensingComponent:HearNoiseDelegate__DelegateSignature",
+      "/Script/AIModule.PawnSensingComponent:SeePawnDelegate__DelegateSignature",
+      "/Script/AssetRegistry.AssetRegistryHelpers:SortingPredicate__DelegateSignature",
+      "/Script/ClientCommonLoginFlow.NativeExternalUiLoginState:PlayerOnLoginFlowUIRedirect__DelegateSignature",
+      "/Script/ClientCommonLoginFlow.NativeExternalUiLoginState:PlayerOnLoginFlowUIRequired__DelegateSignature",
+      "/Script/CommonUI.CommonActionWidget:OnInputIconUpdated__DelegateSignature",
+      "/Script/CommonUI.CommonActionWidget:OnInputMethodChanged__DelegateSignature",
+      "/Script/CommonUI.CommonCustomNavigation:OnCustomNavigationEvent__DelegateSignature",
+      "/Script/CommonUI.CommonLoadGuard:OnAssetLoaded__DelegateSignature",
+      "/Script/CommonUI.CommonNumericTextBlock:OnInterpolationEnded__DelegateSignature",
+      "/Script/CommonUI.CommonNumericTextBlock:OnInterpolationStarted__DelegateSignature",
+      "/Script/CommonUI.CommonNumericTextBlock:OnInterpolationUpdated__DelegateSignature",
+      "/Script/CommonUI.CommonNumericTextBlock:OnOutro__DelegateSignature",
+      "/Script/CommonUI.CommonTabListWidgetBase:OnTabButtonCreation__DelegateSignature",
+      "/Script/CommonUI.CommonTabListWidgetBase:OnTabButtonRemoval__DelegateSignature",
+      "/Script/CommonUI.CommonTabListWidgetBase:OnTabListRebuilt__DelegateSignature",
+      "/Script/CommonUI.CommonTabListWidgetBase:OnTabSelected__DelegateSignature",
+      "/Script/Constraints.ConstraintSubsystem:OnConstraintAddedToSystem__DelegateSignature",
+      "/Script/Constraints.ConstraintSubsystem:OnConstraintRemovedFromSystem__DelegateSignature",
+      "/Script/Constraints.ConstraintsManager:OnConstraintAdded__DelegateSignature",
+      "/Script/Constraints.ConstraintsManager:OnConstraintRemoved__DelegateSignature",
+      "/Script/ControlRig.ControlRig:OnControlSelectedBP__DelegateSignature",
+      "/Script/Dungeons.DungeonsProjectileMovementComp:OnProjectileStartsSinking__DelegateSignature",
+      "/Script/Dungeons.SimpleMovementComponent:OnProjectileStopDelegate__DelegateSignature",
+      "/Script/Engine.ApplicationLifecycleComponent:ApplicationLifetimeDelegate__DelegateSignature",
+      "/Script/Engine.ApplicationLifecycleComponent:ApplicationStartupArgumentsDelegate__DelegateSignature",
+      "/Script/Engine.ApplicationLifecycleComponent:OnLowPowerModeDelegate__DelegateSignature",
+      "/Script/Engine.ApplicationLifecycleComponent:OnTemperatureChangeDelegate__DelegateSignature",
+      "/Script/Engine.DataDrivenCVarEngineSubsystem:OnDataDrivenCVarChanged__DelegateSignature",
+      "/Script/Engine.InterpToMovementComponent:OnInterpToResetDelegate__DelegateSignature",
+      "/Script/Engine.InterpToMovementComponent:OnInterpToReverseDelegate__DelegateSignature",
+      "/Script/Engine.InterpToMovementComponent:OnInterpToStopDelegate__DelegateSignature",
+      "/Script/Engine.InterpToMovementComponent:OnInterpToWaitBeginDelegate__DelegateSignature",
+      "/Script/Engine.InterpToMovementComponent:OnInterpToWaitEndDelegate__DelegateSignature",
+      "/Script/Engine.KismetSystemLibrary:OnAssetClassLoaded__DelegateSignature",
+      "/Script/Engine.KismetSystemLibrary:OnAssetLoaded__DelegateSignature",
+      "/Script/Engine.PlatformEventsComponent:PlatformEventDelegate__DelegateSignature",
+      "/Script/Engine.PlatformGameInstance:PlatformDelegate__DelegateSignature",
+      "/Script/Engine.PlatformGameInstance:PlatformFailedToRegisterForRemoteNotificationsDelegate__DelegateSignature",
+      "/Script/Engine.PlatformGameInstance:PlatformReceivedLocalNotificationDelegate__DelegateSignature",
+      "/Script/Engine.PlatformGameInstance:PlatformReceivedRemoteNotificationDelegate__DelegateSignature"
+    ],
+    "sdkHelperUnrecognizedFiles": [],
+    "orphanCompanions": [
+      {
+        "stem": "Dungeons/Content/Spicewood/Art/Environment/ForestA1/Props/CampFire/SM_Campfire",
+        "companionExts": [
+          ".ubulk"
+        ]
+      },
+      {
+        "stem": "Dungeons/Content/Spicewood/Art/Environment/Generic/Props/CampFire/SM_Campfire",
+        "companionExts": [
+          ".ubulk"
+        ]
+      }
+    ],
+    "unrecognizedAssetFiles": [
+      {
+        "relPath": "Dungeons/Content/ShaderArchive-Dungeons-PCD3D_SM5-PCD3D_SM5.ushaderbytecode",
+        "ext": ".ushaderbytecode"
+      },
+      {
+        "relPath": "Dungeons/Content/ShaderArchive-Dungeons-PCD3D_SM6-PCD3D_SM6.ushaderbytecode",
+        "ext": ".ushaderbytecode"
+      },
+      {
+        "relPath": "Dungeons/Content/ShaderArchive-Global-PCD3D_SM5-PCD3D_SM5.ushaderbytecode",
+        "ext": ".ushaderbytecode"
+      },
+      {
+        "relPath": "Dungeons/Content/ShaderArchive-Global-PCD3D_SM6-PCD3D_SM6.ushaderbytecode",
+        "ext": ".ushaderbytecode"
+      }
+    ],
+    "duplicateAssetIds": []
+  },
+  "topModules": {
+    "Engine": 3082,
+    "Angelscript": 1309,
+    "SpicewoodGAS": 753,
+    "ControlRig": 699,
+    "PCG": 629,
+    "Niagara": 600,
+    "RigVM": 577,
+    "SWCoreGameplay": 566,
+    "Dungeons": 466,
+    "Other": 465,
+    "GeometryCollectionNodes": 382,
+    "GameplayAbilities": 308,
+    "AIModule": 291,
+    "MovieScene": 278,
+    "CoreUObject": 276,
+    "OptimusCore": 257,
+    "GameplayCameras": 252,
+    "MovieSceneTracks": 249,
+    "UMG": 226,
+    "InteractiveToolsFramework": 205,
+    "SpicewoodUI": 171,
+    "StateTreeModule": 168,
+    "AkAudio": 158,
+    "AnimGraphRuntime": 158,
+    "IKRig": 141,
+    "IrisCore": 133,
+    "Synthesis": 126,
+    "DataflowCore": 119,
+    "SWUIConfig": 114,
+    "Landscape": 111
+  },
+  "topAssetDomains": {
+    "/Game/Spicewood": 41972,
+    "/Engine/EngineMaterials": 3155,
+    "/R3/Spicewood": 2083,
+    "/OreUI/UI": 987,
+    "/SpicewoodUI/Spicewood": 875,
+    "/R3/SWTypeSystemPrimaryDataAssetR3": 283,
+    "/R3/EDL": 216,
+    "/Niagara/Enums": 100,
+    "/Engine/Functions": 97,
+    "/Assets/gltf": 70,
+    "/ControlRig/Controls": 58,
+    "/SpicewoodSettings/Spicewood": 36,
+    "/Game/Decor": 35,
+    "/MainMenu/UI": 35,
+    "/Game/Cues": 28,
+    "/Assets/Functions": 26,
+    "/Game/Fonts": 20,
+    "/SocialFeature/Spicewood": 16,
+    "/AnimToTexture/Materials": 15,
+    "/Engine/EngineFonts": 14,
+    "/OnlineFeature/Spicewood": 12,
+    "/SpeedTreeImporter/SpeedTree9": 12,
+    "/Engine/EngineResources": 11,
+    "/OreUI/DataTable": 11,
+    "/Game/Actors": 10,
+    "/Game/GameModes": 10,
+    "/Game/Effects": 9,
+    "/MovieRenderPipeline/Blueprints": 8,
+    "/Engine/BasicShapes": 7,
+    "/Engine/EngineSky": 7
+  }
+}

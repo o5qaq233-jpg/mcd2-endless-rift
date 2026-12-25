@@ -1,0 +1,996 @@
+{
+  "schemaVersion": 1,
+  "gameVersion": "1.2.2.0",
+  "sdkPackage": "neoruneextended.sdk/1.2.0",
+  "overallHash": "e66d5b192ba03bbcec045381afa1b957d4468431959185dc04b535ef31c71834",
+  "examples": {
+    "spawn": {
+      "chineseName": "刷怪（敌群生成与原生出生视听特效）",
+      "aliases": [
+        "刷怪",
+        "怪物生成",
+        "波次",
+        "ActorSpawnSubsystem",
+        "RequestSpawnActorBP"
+      ],
+      "types": [
+        {
+          "id": "mcd2:type:/Script/SWCoreGameplay.ActorSpawnSubsystem",
+          "unrealPath": "/Script/SWCoreGameplay.ActorSpawnSubsystem",
+          "kind": "class",
+          "superPath": "/Script/Engine.TickableWorldSubsystem",
+          "csharpFullName": "UE.SWCoreGameplay.UActorSpawnSubsystem",
+          "level": "live_verified",
+          "evidence": "STAGE-F-REPORT.md (StageF 0.7.0 26/26 Zombie 通关), STAGE-G-REPORT-018.md, .scratch/endless-rift-roadmap/evidence/001-session-044.md (0.4.4 8次清关)",
+          "notes": "通过 USubsystemBlueprintLibrary.GetWorldSubsystem 获取并在实机成功驱动刷怪；部分内部属性仅 name_only。",
+          "totalFunctions": 5,
+          "totalProperties": 9,
+          "highlightedFunctions": [
+            {
+              "id": "mcd2:func:/Script/SWCoreGameplay.ActorSpawnSubsystem#RequestSpawnActorBP",
+              "name": "RequestSpawnActorBP",
+              "flags": 79823873,
+              "paramCount": 8,
+              "boundSignatures": [
+                "void RequestSpawnActorBP(UE.GameplayTags.FGameplayTag TypeTag, UE.CoreUObject.FTransform Transform, UE.SWCoreGameplay.EActorSpawnPriority SpawnPriority, UE.Engine.AActor Owner, UE.Engine.APawn Instigator, UE.Engine.ESpawnActorCollisionHandlingMethod CollisionHandlingOverride, UE.CoreUObject.UObject ResponseInterfaceObject, UE.CoreUObject.UObject IndividualActorConstructObject)"
+              ],
+              "level": "live_verified",
+              "evidence": "STAGE-F-REPORT.md, STAGE-G-REPORT-018.md, evidence/001-session-044.md, probes/RiftBossProbe-0.4.6/RiftWaveDirector.cs",
+              "notes": "已实机验证原生 SW.Mob.Zombie、SW.Mob.Witch.Type3（BossProbe 0.1.1）及 0.4.4 多种敌人生成；单次失败时底层回调不暴露详细失败码。"
+            },
+            {
+              "id": "mcd2:func:/Script/SWCoreGameplay.ActorSpawnSubsystem#RequestSpawnActorGroupBP",
+              "name": "RequestSpawnActorGroupBP",
+              "flags": 67240961,
+              "paramCount": 3,
+              "boundSignatures": [
+                "void RequestSpawnActorGroupBP(UE.SWCoreGameplay.UActorGroupSpawn SpawnGroup, UE.SWCoreGameplay.EActorSpawnPriority SpawnPriority, UE.CoreUObject.UObject GroupResponseInterfaceObject)"
+              ],
+              "level": "binding_callable"
+            },
+            {
+              "id": "mcd2:func:/Script/SWCoreGameplay.ActorSpawnSubsystem#RequestSpawnActorClassBP",
+              "name": "RequestSpawnActorClassBP",
+              "flags": 79823873,
+              "paramCount": 8,
+              "boundSignatures": [
+                "void RequestSpawnActorClassBP(NeoRune.TSoftClassPtr<UE.Engine.AActor> ClassType, UE.CoreUObject.FTransform Transform, UE.SWCoreGameplay.EActorSpawnPriority SpawnPriority, UE.Engine.AActor Owner, UE.Engine.APawn Instigator, UE.Engine.ESpawnActorCollisionHandlingMethod CollisionHandlingOverride, UE.CoreUObject.UObject ResponseInterfaceObject, UE.CoreUObject.UObject IndividualActorConstructObject)"
+              ],
+              "level": "binding_callable"
+            }
+          ],
+          "highlightedProperties": [
+            {
+              "id": "mcd2:prop:/Script/SWCoreGameplay.ActorSpawnSubsystem#OnActorSpawned",
+              "name": "OnActorSpawned",
+              "unrealType": "/Script/SWCoreGameplay.ActorSpawnFuncCall__DelegateSignature",
+              "csharpType": null,
+              "canRead": false,
+              "canWrite": false,
+              "level": "name_only",
+              "evidence": "1.2.2.0.json.gz 反射表存在该 MulticastInlineDelegateProperty，NeoRune.Game.dll 未生成对应公共属性",
+              "notes": "C# Mod 不可直接订阅该属性，实机通过 RequestSpawnActorBP 的 ResponseInterfaceObject 回调接收生成结果。"
+            },
+            {
+              "id": "mcd2:prop:/Script/SWCoreGameplay.ActorSpawnSubsystem#OnConstructedActorSpawnFailed",
+              "name": "OnConstructedActorSpawnFailed",
+              "unrealType": "/Script/SWCoreGameplay.ActorSpawnFuncCall__DelegateSignature",
+              "csharpType": null,
+              "canRead": false,
+              "canWrite": false,
+              "level": "name_only",
+              "evidence": "1.2.2.0.json.gz 反射表存在该多播委托属性，NeoRune.Game.dll 未暴露公共属性",
+              "notes": "C# Mod 需改走构造/回调超时兜底机制（见 028）。"
+            },
+            {
+              "id": "mcd2:prop:/Script/SWCoreGameplay.ActorSpawnSubsystem#mMaintainedGroupDataMap",
+              "name": "mMaintainedGroupDataMap",
+              "unrealType": "map",
+              "csharpType": "System.Collections.Generic.Dictionary<UE.SWCoreGameplay.UActorGroupSpawn, UE.SWCoreGameplay.FGroupMaintainedObjects>",
+              "canRead": true,
+              "canWrite": true,
+              "level": "binding_callable"
+            },
+            {
+              "id": "mcd2:prop:/Script/SWCoreGameplay.ActorSpawnSubsystem#OngoingSpawners",
+              "name": "OngoingSpawners",
+              "unrealType": "array",
+              "csharpType": "System.Collections.Generic.List<UE.SWCoreGameplay.USWTypeSystemSpawner>",
+              "canRead": true,
+              "canWrite": true,
+              "level": "binding_callable"
+            }
+          ]
+        },
+        {
+          "id": "mcd2:type:/Script/GameplayAbilities.GameplayCueFunctionLibrary",
+          "unrealPath": "/Script/GameplayAbilities.GameplayCueFunctionLibrary",
+          "kind": "class",
+          "superPath": "/Script/Engine.BlueprintFunctionLibrary",
+          "csharpFullName": "UE.GameplayAbilities.UGameplayCueFunctionLibrary",
+          "level": "binding_callable",
+          "evidence": null,
+          "notes": null,
+          "totalFunctions": 4,
+          "totalProperties": 0,
+          "highlightedFunctions": [
+            {
+              "id": "mcd2:func:/Script/GameplayAbilities.GameplayCueFunctionLibrary#ExecuteGameplayCueOnActor",
+              "name": "ExecuteGameplayCueOnActor",
+              "flags": 71443459,
+              "paramCount": 3,
+              "boundSignatures": [
+                "void ExecuteGameplayCueOnActor(UE.Engine.AActor Target, UE.GameplayTags.FGameplayTag GameplayCueTag, UE.GameplayAbilities.FGameplayCueParameters Parameters)"
+              ],
+              "level": "binding_callable",
+              "evidence": "probes/RiftBossProbe-0.4.6/ModActor.cs (PlayNativeMobSpawnFx), STAGE-G-REPORT-018.md §79/§81",
+              "notes": "用于触发 GameplayCue.SW.HandleOnSpawnEffects；0.4.2–0.4.6 已编译并离线审计通过，实机尚未对脚底预警光圈做独立截屏验收。"
+            }
+          ],
+          "highlightedProperties": []
+        },
+        {
+          "id": "mcd2:type:/Script/Niagara.NiagaraFunctionLibrary",
+          "unrealPath": "/Script/Niagara.NiagaraFunctionLibrary",
+          "kind": "class",
+          "superPath": "/Script/Engine.BlueprintFunctionLibrary",
+          "csharpFullName": "UE.Niagara.UNiagaraFunctionLibrary",
+          "level": "binding_callable",
+          "evidence": null,
+          "notes": null,
+          "totalFunctions": 19,
+          "totalProperties": 0,
+          "highlightedFunctions": [
+            {
+              "id": "mcd2:func:/Script/Niagara.NiagaraFunctionLibrary#SpawnSystemAtLocation",
+              "name": "SpawnSystemAtLocation",
+              "flags": 75637763,
+              "paramCount": 10,
+              "boundSignatures": [
+                "UE.Niagara.UNiagaraComponent SpawnSystemAtLocation(UE.CoreUObject.UObject WorldContextObject, UE.Niagara.UNiagaraSystem SystemTemplate, UE.CoreUObject.FVector Location, UE.CoreUObject.FRotator Rotation, UE.CoreUObject.FVector Scale, bool bAutoDestroy, bool bAutoActivate, UE.Niagara.ENCPoolMethod PoolingMethod, bool bPreCullCheck)"
+              ],
+              "level": "binding_callable",
+              "evidence": "probes/RiftBossProbe-0.4.6/ModActor.cs (PlayNativeMobSpawnFx), STAGE-G-REPORT-018.md §79/§81",
+              "notes": "与 /Game/Spicewood/FX/Mob/NS_GenericMobSpawn 搭配；离线编译与字节码审计通过，实机专项特效对比待 064 验证。"
+            }
+          ],
+          "highlightedProperties": []
+        },
+        {
+          "id": "mcd2:type:/Script/MSAudioRuntime.MSAudioStatics",
+          "unrealPath": "/Script/MSAudioRuntime.MSAudioStatics",
+          "kind": "class",
+          "superPath": "/Script/Engine.BlueprintFunctionLibrary",
+          "csharpFullName": "UE.MSAudioRuntime.UMSAudioStatics",
+          "level": "binding_callable",
+          "evidence": null,
+          "notes": null,
+          "totalFunctions": 25,
+          "totalProperties": 0,
+          "highlightedFunctions": [
+            {
+              "id": "mcd2:func:/Script/MSAudioRuntime.MSAudioStatics#PostEventAtLocation",
+              "name": "PostEventAtLocation",
+              "flags": 75637769,
+              "paramCount": 6,
+              "boundSignatures": [
+                "int PostEventAtLocation(UE.CoreUObject.UObject WorldContextObject, UE.AkAudio.UAkAudioEvent AkEvent, UE.GameplayTags.FGameplayTag AudioCategory, UE.CoreUObject.FVector Location, UE.CoreUObject.FRotator Orientation)"
+              ],
+              "level": "binding_callable",
+              "evidence": "probes/RiftBossProbe-0.4.6/ModActor.cs (PlayNativeMobSpawnFx), STAGE-G-REPORT-018.md §79",
+              "notes": "与 sfx_mob_spawn_medium_Play / large_Play 搭配；离线审计通过，实机音量与空间衰减待 064 验证。"
+            }
+          ],
+          "highlightedProperties": []
+        }
+      ],
+      "sdkHelpers": [
+        {
+          "id": "mcd2:sdk:NeoRune.GameUI",
+          "fullName": "NeoRune.GameUI",
+          "sourceFile": "sdk/src/GameUI.cs",
+          "highlightedMembers": [
+            {
+              "id": "mcd2:sdk:NeoRune.GameUI#Tag",
+              "name": "Tag",
+              "level": "live_verified",
+              "evidence": "STAGE-F-REPORT.md, STAGE-G-REPORT-018.md, probes/RiftBossProbe-0.4.6/ModActor.cs",
+              "notes": "SDK FGameplayTag 构造辅助接口，已实机广泛用于刷怪、装备槽位、物品和光照标签。"
+            }
+          ]
+        },
+        {
+          "id": "mcd2:sdk:NeoRune.Unreal",
+          "fullName": "NeoRune.Unreal",
+          "sourceFile": "sdk/ref/NeoRune.Abstractions.dll",
+          "highlightedMembers": [
+            {
+              "id": "mcd2:sdk:NeoRune.Unreal#ClassOf",
+              "name": "ClassOf",
+              "signature": "NeoRune.TSubclassOf<TM0> ClassOf()",
+              "level": "binding_callable"
+            },
+            {
+              "id": "mcd2:sdk:NeoRune.Unreal#ObjectAt",
+              "name": "ObjectAt",
+              "signature": "TM0 ObjectAt(string path)",
+              "level": "binding_callable"
+            }
+          ]
+        }
+      ],
+      "assets": [
+        {
+          "id": "mcd2:asset:/Game/Spicewood/Art/Characters/Enemies/Witch/BP_Witch",
+          "unrealPath": "/Game/Spicewood/Art/Characters/Enemies/Witch/BP_Witch",
+          "mountPoint": "/Game",
+          "ext": ".uasset",
+          "category": "blueprint",
+          "companions": [],
+          "level": "live_verified",
+          "evidence": "TOWER-SYSTEM-RESEARCH.md §10.2 (BossProbe 0.1.1 实机生成 BP_Witch_SoulStated), evidence/001-session-044.md (R4 实机清关)",
+          "notes": "女巫本体及灵魂腐化变体已实机出现，Boss 掉落与召唤物清理隔离仍待 008/030 专项验证。"
+        },
+        {
+          "id": "mcd2:asset:/Game/Spicewood/FX/Mob/NS_GenericMobSpawn",
+          "unrealPath": "/Game/Spicewood/FX/Mob/NS_GenericMobSpawn",
+          "mountPoint": "/Game",
+          "ext": ".uasset",
+          "category": "niagara_fx",
+          "companions": [],
+          "level": "binding_callable",
+          "evidence": "probes/RiftBossProbe-0.4.6/ModActor.cs:2003, STAGE-G-REPORT-018.md §79",
+          "notes": "Mod 代码通过 Unreal.ObjectAt<UNiagaraSystem> 引用，解包目录已核实存在，实机视觉专项待 064 验收。"
+        },
+        {
+          "id": "mcd2:asset:/Game/Spicewood/Audio/Wwise/Events/Spicewood/Mobs/Mob_spawn/Spawn/sfx_mob_spawn_medium_Play",
+          "unrealPath": "/Game/Spicewood/Audio/Wwise/Events/Spicewood/Mobs/Mob_spawn/Spawn/sfx_mob_spawn_medium_Play",
+          "mountPoint": "/Game",
+          "ext": ".uasset",
+          "category": "audio",
+          "companions": [],
+          "level": "binding_callable",
+          "evidence": "probes/RiftBossProbe-0.4.6/ModActor.cs:2014 (代码中写为 SpiceWood，磁盘规范路径为 Spicewood)",
+          "notes": "Mod 代码通过 Unreal.ObjectAt<UAkAudioEvent> 引用；磁盘解包已核实存在且规范路径为小写 Spicewood，实机播放与大小写容错待 064 核查。"
+        },
+        {
+          "id": "mcd2:asset:/Game/Spicewood/Audio/Wwise/Events/Spicewood/Mobs/Mob_spawn/Spawn/sfx_mob_spawn_large_Play",
+          "unrealPath": "/Game/Spicewood/Audio/Wwise/Events/Spicewood/Mobs/Mob_spawn/Spawn/sfx_mob_spawn_large_Play",
+          "mountPoint": "/Game",
+          "ext": ".uasset",
+          "category": "audio",
+          "companions": [],
+          "level": "name_only"
+        }
+      ],
+      "relatedAssetCount": 2293,
+      "sampleRelatedAssets": [
+        {
+          "id": "mcd2:asset:/Game/Spicewood/Art/Characters/Enemies/BabyZombie/BP_BabyZombie",
+          "unrealPath": "/Game/Spicewood/Art/Characters/Enemies/BabyZombie/BP_BabyZombie",
+          "category": "blueprint",
+          "level": "name_only"
+        },
+        {
+          "id": "mcd2:asset:/Game/Spicewood/Art/Characters/Enemies/BabyZombie/BP_BabyZombie_SoulStated",
+          "unrealPath": "/Game/Spicewood/Art/Characters/Enemies/BabyZombie/BP_BabyZombie_SoulStated",
+          "category": "blueprint",
+          "level": "name_only"
+        },
+        {
+          "id": "mcd2:asset:/Game/Spicewood/Art/Characters/Enemies/Witch/BP_Witch",
+          "unrealPath": "/Game/Spicewood/Art/Characters/Enemies/Witch/BP_Witch",
+          "category": "blueprint",
+          "level": "live_verified"
+        },
+        {
+          "id": "mcd2:asset:/Game/Spicewood/Art/Characters/Enemies/Witch/BP_WitchPotionProj",
+          "unrealPath": "/Game/Spicewood/Art/Characters/Enemies/Witch/BP_WitchPotionProj",
+          "category": "blueprint",
+          "level": "name_only"
+        },
+        {
+          "id": "mcd2:asset:/Game/Spicewood/Art/Characters/Enemies/Witch/BP_WitchPotionProj_Damage",
+          "unrealPath": "/Game/Spicewood/Art/Characters/Enemies/Witch/BP_WitchPotionProj_Damage",
+          "category": "blueprint",
+          "level": "name_only"
+        },
+        {
+          "id": "mcd2:asset:/Game/Spicewood/Art/Characters/Enemies/Witch/BP_Witch_Death",
+          "unrealPath": "/Game/Spicewood/Art/Characters/Enemies/Witch/BP_Witch_Death",
+          "category": "blueprint",
+          "level": "name_only"
+        }
+      ]
+    },
+    "inventory": {
+      "chineseName": "背包与装备槽（快照、临时穿戴、分解与堆叠清零）",
+      "aliases": [
+        "背包",
+        "装备",
+        "护符槽",
+        "分解",
+        "绿宝石",
+        "InventoryManagerComponent",
+        "SpawnAndEquipItem"
+      ],
+      "types": [
+        {
+          "id": "mcd2:type:/Script/InventorySystem.InventoryManagerComponent",
+          "unrealPath": "/Script/InventorySystem.InventoryManagerComponent",
+          "kind": "class",
+          "superPath": "/Script/Engine.ActorComponent",
+          "csharpFullName": "UE.InventorySystem.UInventoryManagerComponent",
+          "level": "live_verified",
+          "evidence": "STAGE-G-REPORT-018.md §80–81 (RGAR043_..._orig3_rift10_pets0), evidence/001-session-044.md, probes/RiftBossProbe-0.4.6/RiftArmory.cs",
+          "notes": "组件获取与入房已装备快照已在 0.4.3/0.4.4 实机采到数据；但完整离场还原、护符清理与绿宝石零净变化尚未真机闭环（由 006/007/015 跟进）。",
+          "totalFunctions": 47,
+          "totalProperties": 5,
+          "highlightedFunctions": [
+            {
+              "id": "mcd2:func:/Script/InventorySystem.InventoryManagerComponent#GetEquippedItems",
+              "name": "GetEquippedItems",
+              "flags": 1409418241,
+              "paramCount": 1,
+              "boundSignatures": [
+                "System.Collections.Generic.List<UE.InventorySystem.FInventoryEntry> GetEquippedItems()"
+              ],
+              "level": "live_verified",
+              "evidence": "STAGE-G-REPORT-018.md §81 (RGAR043 实机采到 orig3 / rift10), probes/RiftBossProbe-0.4.6/RiftBaseline.cs",
+              "notes": "已在 0.4.3/0.4.4 实机读取入房已装备列表；跨真实重启后的 SessionUID 稳定性仍待实机确认（见 evidence/046-validation.md）。"
+            },
+            {
+              "id": "mcd2:func:/Script/InventorySystem.InventoryManagerComponent#GetAllItems",
+              "name": "GetAllItems",
+              "flags": 1409418241,
+              "paramCount": 1,
+              "boundSignatures": [
+                "System.Collections.Generic.List<UE.InventorySystem.FInventoryEntry> GetAllItems()"
+              ],
+              "level": "live_verified",
+              "evidence": "STAGE-G-REPORT-018.md §80–81, probes/RiftBossProbe-0.4.6/RiftArmory.cs",
+              "notes": "已在 0.4.3/0.4.4 实机用于采集基线物品列表，离场前后全量比对待 006/015 实机复核。"
+            },
+            {
+              "id": "mcd2:func:/Script/InventorySystem.InventoryManagerComponent#EquipItem",
+              "name": "EquipItem",
+              "flags": 339870721,
+              "paramCount": 3,
+              "boundSignatures": [
+                "bool EquipItem(UE.GameplayTags.FGameplayTag SlotTag, UE.SWCoreGameplay.FSWSessionUID UID)"
+              ],
+              "level": "binding_callable",
+              "evidence": "probes/RiftBossProbe-0.4.6/RiftArmory.cs (EnsureTalismansEquipped / EndSession), evidence/045-arena.md",
+              "notes": "C# 绑定可调用且离线仿真通过；0.4.3 曾出现 pets0，0.4.4+ 显式装配 Talisman.Slot1..3 与退图还原原装仍待实机验证（006/015）。"
+            },
+            {
+              "id": "mcd2:func:/Script/InventorySystem.InventoryManagerComponent#UnequipItemFromSlot",
+              "name": "UnequipItemFromSlot",
+              "flags": 339870721,
+              "paramCount": 2,
+              "boundSignatures": [
+                "bool UnequipItemFromSlot(UE.GameplayTags.FGameplayTag SlotTag)"
+              ],
+              "level": "binding_callable",
+              "evidence": "probes/RiftBossProbe-0.4.6/RiftArmory.cs",
+              "notes": "C# 绑定可调用，离线仿真通过，退图完整卸装与复原待 006/015 实机确认。"
+            },
+            {
+              "id": "mcd2:func:/Script/InventorySystem.InventoryManagerComponent#SetItemStackCount",
+              "name": "SetItemStackCount",
+              "flags": 132097,
+              "paramCount": 2,
+              "boundSignatures": [
+                "void SetItemStackCount(UE.SWCoreGameplay.FSWSessionUID UID, int stackAmount)"
+              ],
+              "level": "binding_callable",
+              "evidence": "probes/RiftBossProbe-0.4.6/RiftArmory.cs (RemoveRiftItemsInternal), STAGE-G-REPORT-018.md §79",
+              "notes": "用于清除不可分解的宠物护符（置 0）；仅通过离线构建与仿真，尚缺真机离场验证（006/015）。"
+            },
+            {
+              "id": "mcd2:func:/Script/InventorySystem.InventoryManagerComponent#UpgradeItemPower",
+              "name": "UpgradeItemPower",
+              "flags": 4326401,
+              "paramCount": 4,
+              "boundSignatures": [
+                "bool UpgradeItemPower(UE.GameplayTags.FGameplayTag TargetSlot, UE.SWCoreGameplay.FSWSessionUID UID, float NewPower)"
+              ],
+              "level": "binding_callable",
+              "evidence": "probes/RiftBossProbe-0.4.6/RiftArmory.cs (ImproveRiftWeapon)",
+              "notes": "C# 绑定可调用，用于局内强化武器装等，真机与隔离复核待 040/015。"
+            },
+            {
+              "id": "mcd2:func:/Script/InventorySystem.InventoryManagerComponent#GetEnchantmentEffect",
+              "name": "GetEnchantmentEffect",
+              "flags": 4326401,
+              "paramCount": 2,
+              "boundSignatures": [],
+              "level": "name_only",
+              "evidence": "1.2.2.0.json.gz 反射表存在该 UFunction，NeoRune.Game.dll 未生成对应公共 C# 方法",
+              "notes": "仅有名称，C# Mod 不可直接调用。"
+            }
+          ],
+          "highlightedProperties": [
+            {
+              "id": "mcd2:prop:/Script/InventorySystem.InventoryManagerComponent#OnInventoryChanged",
+              "name": "OnInventoryChanged",
+              "unrealType": "/Script/InventorySystem.InventoryManagerDelegate__DelegateSignature",
+              "csharpType": null,
+              "canRead": false,
+              "canWrite": false,
+              "level": "name_only",
+              "evidence": "1.2.2.0.json.gz 反射表存在该多播委托属性，NeoRune.Game.dll 未暴露公共属性",
+              "notes": "仅有名称，无法直接从 C# 订阅背包变更事件。"
+            },
+            {
+              "id": "mcd2:prop:/Script/InventorySystem.InventoryManagerComponent#ReplicatedItems",
+              "name": "ReplicatedItems",
+              "unrealType": "/Script/InventorySystem.SlotEntryContainerReplicated",
+              "csharpType": "UE.InventorySystem.FSlotEntryContainerReplicated",
+              "canRead": true,
+              "canWrite": true,
+              "level": "binding_callable"
+            },
+            {
+              "id": "mcd2:prop:/Script/InventorySystem.InventoryManagerComponent#LastEquippedItem",
+              "name": "LastEquippedItem",
+              "unrealType": "/Script/SWCoreGameplay.SWSessionUID",
+              "csharpType": "UE.SWCoreGameplay.FSWSessionUID",
+              "canRead": true,
+              "canWrite": true,
+              "level": "binding_callable"
+            }
+          ]
+        },
+        {
+          "id": "mcd2:type:/Script/Dungeons.ActorUtil",
+          "unrealPath": "/Script/Dungeons.ActorUtil",
+          "kind": "class",
+          "superPath": "/Script/Engine.BlueprintFunctionLibrary",
+          "csharpFullName": "UE.Dungeons.UActorUtil",
+          "level": "binding_callable",
+          "evidence": null,
+          "notes": null,
+          "totalFunctions": 3,
+          "totalProperties": 0,
+          "highlightedFunctions": [
+            {
+              "id": "mcd2:func:/Script/Dungeons.ActorUtil#SpawnAndEquipItem",
+              "name": "SpawnAndEquipItem",
+              "flags": 4334593,
+              "paramCount": 3,
+              "boundSignatures": [
+                "void SpawnAndEquipItem(UE.Engine.AActor Character, UE.GameplayTags.FGameplayTag ItemTag, System.Collections.Generic.List<UE.GameplayTags.FGameplayTag> AdditionalTags)"
+              ],
+              "level": "live_verified",
+              "evidence": "STAGE-G-REPORT-018.md §81 (0.4.3 实机 RGAR043_mvanguard_orig3_rift10_pets0 生成并穿戴了裂隙临时件)",
+              "notes": "实机可生成并穿戴普通装备，但对宠物护符曾未自动绑定 Talisman.Slot1..3（需配合 EquipItem 补装）。"
+            },
+            {
+              "id": "mcd2:func:/Script/Dungeons.ActorUtil#SpawnAndAddItem",
+              "name": "SpawnAndAddItem",
+              "flags": 4334593,
+              "paramCount": 3,
+              "boundSignatures": [
+                "void SpawnAndAddItem(UE.Engine.AActor Character, UE.GameplayTags.FGameplayTag ItemTag, System.Collections.Generic.List<UE.GameplayTags.FGameplayTag> AdditionalTags)"
+              ],
+              "level": "binding_callable"
+            },
+            {
+              "id": "mcd2:func:/Script/Dungeons.ActorUtil#UnequipAllItems",
+              "name": "UnequipAllItems",
+              "flags": 140289,
+              "paramCount": 1,
+              "boundSignatures": [
+                "void UnequipAllItems(UE.Engine.AActor Character)"
+              ],
+              "level": "binding_callable"
+            }
+          ],
+          "highlightedProperties": []
+        },
+        {
+          "id": "mcd2:type:/Script/InventorySystem.InventoryHelperLibrary",
+          "unrealPath": "/Script/InventorySystem.InventoryHelperLibrary",
+          "kind": "class",
+          "superPath": "/Script/Engine.BlueprintFunctionLibrary",
+          "csharpFullName": "UE.InventorySystem.UInventoryHelperLibrary",
+          "level": "binding_callable",
+          "evidence": null,
+          "notes": null,
+          "totalFunctions": 85,
+          "totalProperties": 0,
+          "highlightedFunctions": [
+            {
+              "id": "mcd2:func:/Script/InventorySystem.InventoryHelperLibrary#TrySalvageItems",
+              "name": "TrySalvageItems",
+              "flags": 4334593,
+              "paramCount": 2,
+              "boundSignatures": [
+                "void TrySalvageItems(UE.Engine.AActor Player, System.Collections.Generic.List<UE.SWCoreGameplay.FSWSessionUID> ItemIDs)"
+              ],
+              "level": "binding_callable",
+              "evidence": "probes/RiftBossProbe-0.4.6/RiftArmory.cs, stageG-042-navmesh-gear-spawnvfx.md",
+              "notes": "C# 绑定可调用；已知副作用是分解会产生少量绿宝石，需配合 007 消除净变化，真机闭环待 006/007/015。"
+            },
+            {
+              "id": "mcd2:func:/Script/InventorySystem.InventoryHelperLibrary#CanSalvageItem",
+              "name": "CanSalvageItem",
+              "flags": 4334593,
+              "paramCount": 4,
+              "boundSignatures": [
+                "bool CanSalvageItem(UE.CoreUObject.UObject ContextObject, UE.SWCoreGameplay.FItemData ItemData, ref UE.InventorySystem.ESalvageOptions SalvageOption)"
+              ],
+              "level": "binding_callable"
+            },
+            {
+              "id": "mcd2:func:/Script/InventorySystem.InventoryHelperLibrary#IsSlotEmpty",
+              "name": "IsSlotEmpty",
+              "flags": 4334593,
+              "paramCount": 3,
+              "boundSignatures": [
+                "bool IsSlotEmpty(UE.Engine.AActor Player, UE.GameplayTags.FGameplayTag SlotTag)"
+              ],
+              "level": "binding_callable"
+            }
+          ],
+          "highlightedProperties": []
+        }
+      ],
+      "sdkHelpers": [
+        {
+          "id": "mcd2:sdk:NeoRune.GameUI",
+          "fullName": "NeoRune.GameUI",
+          "sourceFile": "sdk/src/GameUI.cs",
+          "highlightedMembers": [
+            {
+              "id": "mcd2:sdk:NeoRune.GameUI#Tag",
+              "name": "Tag",
+              "level": "live_verified",
+              "evidence": "STAGE-F-REPORT.md, STAGE-G-REPORT-018.md, probes/RiftBossProbe-0.4.6/ModActor.cs",
+              "notes": "SDK FGameplayTag 构造辅助接口，已实机广泛用于刷怪、装备槽位、物品和光照标签。"
+            }
+          ]
+        },
+        {
+          "id": "mcd2:sdk:NeoRune.ModSave",
+          "fullName": "NeoRune.ModSave",
+          "sourceFile": "sdk/src/ModSave.cs",
+          "highlightedMembers": [
+            {
+              "id": "mcd2:sdk:NeoRune.ModSave#Save",
+              "name": "Save",
+              "level": "binding_callable"
+            },
+            {
+              "id": "mcd2:sdk:NeoRune.ModSave#Load",
+              "name": "Load",
+              "level": "binding_callable"
+            }
+          ]
+        }
+      ],
+      "assets": [
+        {
+          "id": "mcd2:asset:/Game/Spicewood/Art/Characters/Player/Equipment/Artifacts/LightningRod/BP_LightningRod",
+          "unrealPath": "/Game/Spicewood/Art/Characters/Player/Equipment/Artifacts/LightningRod/BP_LightningRod",
+          "mountPoint": "/Game",
+          "ext": ".uasset",
+          "category": "blueprint",
+          "companions": [],
+          "level": "name_only"
+        },
+        {
+          "id": "mcd2:asset:/Game/Spicewood/Art/Characters/Player/Equipment/Artifacts/ElementalQuivers/Quiver_Conductive/BP_LightningQuiver",
+          "unrealPath": "/Game/Spicewood/Art/Characters/Player/Equipment/Artifacts/ElementalQuivers/Quiver_Conductive/BP_LightningQuiver",
+          "mountPoint": "/Game",
+          "ext": ".uasset",
+          "category": "blueprint",
+          "companions": [],
+          "level": "name_only"
+        },
+        {
+          "id": "mcd2:asset:/Game/Cues/Items/BP_PickupEmeraldNotifyStatic",
+          "unrealPath": "/Game/Cues/Items/BP_PickupEmeraldNotifyStatic",
+          "mountPoint": "/Game",
+          "ext": ".uasset",
+          "category": "blueprint",
+          "companions": [],
+          "level": "name_only"
+        },
+        {
+          "id": "mcd2:asset:/Game/Spicewood/Audio/Wwise/Events/Spicewood/UI/UI_Inventory/sfx_item_swordPlace_Play",
+          "unrealPath": "/Game/Spicewood/Audio/Wwise/Events/Spicewood/UI/UI_Inventory/sfx_item_swordPlace_Play",
+          "mountPoint": "/Game",
+          "ext": ".uasset",
+          "category": "audio",
+          "companions": [],
+          "level": "name_only"
+        }
+      ],
+      "relatedAssetCount": 2737,
+      "sampleRelatedAssets": [
+        {
+          "id": "mcd2:asset:/Game/Spicewood/Art/Characters/Player/Equipment/Artifacts/BlizzardStaff/BP_BlizzardStaff",
+          "unrealPath": "/Game/Spicewood/Art/Characters/Player/Equipment/Artifacts/BlizzardStaff/BP_BlizzardStaff",
+          "category": "blueprint",
+          "level": "name_only"
+        },
+        {
+          "id": "mcd2:asset:/Game/Spicewood/Art/Characters/Player/Equipment/Artifacts/BlizzardStaff/BP_BlizzardStaff_Projectile",
+          "unrealPath": "/Game/Spicewood/Art/Characters/Player/Equipment/Artifacts/BlizzardStaff/BP_BlizzardStaff_Projectile",
+          "category": "blueprint",
+          "level": "name_only"
+        },
+        {
+          "id": "mcd2:asset:/Game/Spicewood/Art/Characters/Player/Equipment/Artifacts/Bracelet/Bracelet_Conductive/BP_ConductiveBracelet",
+          "unrealPath": "/Game/Spicewood/Art/Characters/Player/Equipment/Artifacts/Bracelet/Bracelet_Conductive/BP_ConductiveBracelet",
+          "category": "blueprint",
+          "level": "name_only"
+        },
+        {
+          "id": "mcd2:asset:/Game/Spicewood/Art/Characters/Player/Equipment/Artifacts/Bracelet/Bracelet_Fire/BP_FireBracelet",
+          "unrealPath": "/Game/Spicewood/Art/Characters/Player/Equipment/Artifacts/Bracelet/Bracelet_Fire/BP_FireBracelet",
+          "category": "blueprint",
+          "level": "name_only"
+        },
+        {
+          "id": "mcd2:asset:/Game/Spicewood/Art/Characters/Player/Equipment/Artifacts/Bracelet/Bracelet_Freezing/BP_FrostBracelet",
+          "unrealPath": "/Game/Spicewood/Art/Characters/Player/Equipment/Artifacts/Bracelet/Bracelet_Freezing/BP_FrostBracelet",
+          "category": "blueprint",
+          "level": "name_only"
+        },
+        {
+          "id": "mcd2:asset:/Game/Spicewood/Art/Characters/Player/Equipment/Artifacts/Bracelet/Bracelet_Poison/BP_PoisonBracelet",
+          "unrealPath": "/Game/Spicewood/Art/Characters/Player/Equipment/Artifacts/Bracelet/Bracelet_Poison/BP_PoisonBracelet",
+          "category": "blueprint",
+          "level": "name_only"
+        }
+      ]
+    },
+    "lighting": {
+      "chineseName": "维度光照与裂隙深渊背景（光照体、预设与遮挡材质）",
+      "aliases": [
+        "光照",
+        "天空盒",
+        "裂隙背景",
+        "深渊包围盒",
+        "BlendableLightingVolume",
+        "WorldLightRig"
+      ],
+      "types": [
+        {
+          "id": "mcd2:type:/Script/WorldLightRig.BlendableLightingVolume",
+          "unrealPath": "/Script/WorldLightRig.BlendableLightingVolume",
+          "kind": "class",
+          "superPath": "/Script/Engine.Volume",
+          "csharpFullName": "UE.WorldLightRig.ABlendableLightingVolume",
+          "level": "binding_callable",
+          "evidence": "probes/RiftBossProbe-0.4.6/ModActor.cs (ApplyRiftDimensionLighting), evidence/001-session-044.md (10房采样均录得 light1)",
+          "notes": "已在 0.4.4 实机成功生成并设置 AreaPreset/bEnabled（light1 采样），但 evidence/001-session-044.md 明确指出单次采样不能证明全程光照与离场复原正确，完整实机验收待 011/055。",
+          "totalFunctions": 0,
+          "totalProperties": 6,
+          "highlightedFunctions": [],
+          "highlightedProperties": [
+            {
+              "id": "mcd2:prop:/Script/WorldLightRig.BlendableLightingVolume#bUnbound",
+              "name": "bUnbound",
+              "unrealType": "bool",
+              "csharpType": "bool",
+              "canRead": true,
+              "canWrite": true,
+              "level": "binding_callable"
+            },
+            {
+              "id": "mcd2:prop:/Script/WorldLightRig.BlendableLightingVolume#Priority",
+              "name": "Priority",
+              "unrealType": "float",
+              "csharpType": "float",
+              "canRead": true,
+              "canWrite": true,
+              "level": "binding_callable"
+            },
+            {
+              "id": "mcd2:prop:/Script/WorldLightRig.BlendableLightingVolume#BlendWeight",
+              "name": "BlendWeight",
+              "unrealType": "float",
+              "csharpType": "float",
+              "canRead": true,
+              "canWrite": true,
+              "level": "binding_callable"
+            },
+            {
+              "id": "mcd2:prop:/Script/WorldLightRig.BlendableLightingVolume#BlendRadius",
+              "name": "BlendRadius",
+              "unrealType": "float",
+              "csharpType": "float",
+              "canRead": true,
+              "canWrite": true,
+              "level": "binding_callable"
+            },
+            {
+              "id": "mcd2:prop:/Script/WorldLightRig.BlendableLightingVolume#AreaPreset",
+              "name": "AreaPreset",
+              "unrealType": "/Script/GameplayTags.GameplayTag",
+              "csharpType": "UE.GameplayTags.FGameplayTag",
+              "canRead": true,
+              "canWrite": true,
+              "level": "binding_callable",
+              "evidence": "probes/RiftBossProbe-0.4.6/ModActor.cs:1674, stageG-044-dimension-isolation.md",
+              "notes": "可写 FGameplayTag（如 SW.Lighting.DeepDark.Amethyst / SW.Lighting.DeepDark）；已写入实机生成实例，全程观感与离场还原待 055/011 实机确认。"
+            },
+            {
+              "id": "mcd2:prop:/Script/WorldLightRig.BlendableLightingVolume#bEnabled",
+              "name": "bEnabled",
+              "unrealType": "bool",
+              "csharpType": "bool",
+              "canRead": true,
+              "canWrite": true,
+              "level": "binding_callable"
+            }
+          ]
+        },
+        {
+          "id": "mcd2:type:/Script/WorldLightRig.AreaLightPresets",
+          "unrealPath": "/Script/WorldLightRig.AreaLightPresets",
+          "kind": "class",
+          "superPath": "/Script/Engine.DataAsset",
+          "csharpFullName": "UE.WorldLightRig.UAreaLightPresets",
+          "level": "binding_callable",
+          "evidence": "1.2.2.0.json.gz 与 NeoRune.Game.dll 均存在 UAreaLightPresets，尚未在 Mod 代码中直接加载读取",
+          "notes": "包含 LightingTag/LightPresets/LightFunctionMaterial/SkyboxMaterial，供 055 深度核查。",
+          "totalFunctions": 0,
+          "totalProperties": 4,
+          "highlightedFunctions": [],
+          "highlightedProperties": [
+            {
+              "id": "mcd2:prop:/Script/WorldLightRig.AreaLightPresets#LightingTag",
+              "name": "LightingTag",
+              "unrealType": "name",
+              "csharpType": "NeoRune.FName",
+              "canRead": true,
+              "canWrite": true,
+              "level": "binding_callable"
+            },
+            {
+              "id": "mcd2:prop:/Script/WorldLightRig.AreaLightPresets#LightPresets",
+              "name": "LightPresets",
+              "unrealType": "array",
+              "csharpType": "System.Collections.Generic.List<UE.WorldLightRig.FLightPreset>",
+              "canRead": true,
+              "canWrite": true,
+              "level": "binding_callable"
+            },
+            {
+              "id": "mcd2:prop:/Script/WorldLightRig.AreaLightPresets#LightFunctionMaterial",
+              "name": "LightFunctionMaterial",
+              "unrealType": "/Script/Engine.MaterialInterface",
+              "csharpType": "UE.Engine.UMaterialInterface",
+              "canRead": true,
+              "canWrite": true,
+              "level": "binding_callable"
+            },
+            {
+              "id": "mcd2:prop:/Script/WorldLightRig.AreaLightPresets#SkyboxMaterial",
+              "name": "SkyboxMaterial",
+              "unrealType": "/Script/Engine.MaterialInterface",
+              "csharpType": "UE.Engine.UMaterialInterface",
+              "canRead": true,
+              "canWrite": true,
+              "level": "binding_callable"
+            }
+          ]
+        },
+        {
+          "id": "mcd2:type:/Script/WorldLightRig.OnLightingPropertyChanged__DelegateSignature",
+          "unrealPath": "/Script/WorldLightRig.OnLightingPropertyChanged__DelegateSignature",
+          "kind": "delegate",
+          "superPath": null,
+          "csharpFullName": "UE.WorldLightRig.OnLightingPropertyChanged",
+          "level": "binding_callable",
+          "evidence": null,
+          "notes": null,
+          "totalFunctions": 1,
+          "totalProperties": 0,
+          "highlightedFunctions": [
+            {
+              "id": "mcd2:func:/Script/WorldLightRig.OnLightingPropertyChanged__DelegateSignature#OnLightingPropertyChanged__DelegateSignature",
+              "name": "OnLightingPropertyChanged__DelegateSignature",
+              "flags": 1245184,
+              "paramCount": 0,
+              "boundSignatures": [],
+              "level": "name_only"
+            }
+          ],
+          "highlightedProperties": []
+        },
+        {
+          "id": "mcd2:type:/Script/Engine.PostProcessVolume",
+          "unrealPath": "/Script/Engine.PostProcessVolume",
+          "kind": "class",
+          "superPath": "/Script/Engine.Volume",
+          "csharpFullName": "UE.Engine.APostProcessVolume",
+          "level": "binding_callable",
+          "evidence": null,
+          "notes": null,
+          "totalFunctions": 1,
+          "totalProperties": 6,
+          "highlightedFunctions": [],
+          "highlightedProperties": [
+            {
+              "id": "mcd2:prop:/Script/Engine.PostProcessVolume#bUnbound",
+              "name": "bUnbound",
+              "unrealType": "bool",
+              "csharpType": "bool",
+              "canRead": true,
+              "canWrite": true,
+              "level": "binding_callable"
+            },
+            {
+              "id": "mcd2:prop:/Script/Engine.PostProcessVolume#Priority",
+              "name": "Priority",
+              "unrealType": "float",
+              "csharpType": "float",
+              "canRead": true,
+              "canWrite": true,
+              "level": "binding_callable"
+            },
+            {
+              "id": "mcd2:prop:/Script/Engine.PostProcessVolume#BlendWeight",
+              "name": "BlendWeight",
+              "unrealType": "float",
+              "csharpType": "float",
+              "canRead": true,
+              "canWrite": true,
+              "level": "binding_callable"
+            },
+            {
+              "id": "mcd2:prop:/Script/Engine.PostProcessVolume#bEnabled",
+              "name": "bEnabled",
+              "unrealType": "bool",
+              "csharpType": "bool",
+              "canRead": true,
+              "canWrite": true,
+              "level": "binding_callable"
+            },
+            {
+              "id": "mcd2:prop:/Script/Engine.PostProcessVolume#Settings",
+              "name": "Settings",
+              "unrealType": "/Script/Engine.PostProcessSettings",
+              "csharpType": "UE.Engine.FPostProcessSettings",
+              "canRead": true,
+              "canWrite": true,
+              "level": "binding_callable"
+            }
+          ]
+        }
+      ],
+      "sdkHelpers": [
+        {
+          "id": "mcd2:sdk:NeoRune.World",
+          "fullName": "NeoRune.World",
+          "sourceFile": "sdk/src/World.cs",
+          "highlightedMembers": [
+            {
+              "id": "mcd2:sdk:NeoRune.World#Spawn",
+              "name": "Spawn",
+              "level": "live_verified",
+              "evidence": "STAGE-G-REPORT-018.md §80–81, probes/RiftBossProbe-0.4.6/RiftArenaBuilder.cs, probes/RiftBossProbe-0.4.6/ModActor.cs",
+              "notes": "SDK World.Spawn 辅助接口，已实机用于动态生成白模地坪、掩体、照明体与后处理体。"
+            }
+          ]
+        },
+        {
+          "id": "mcd2:sdk:NeoRune.GameUI",
+          "fullName": "NeoRune.GameUI",
+          "sourceFile": "sdk/src/GameUI.cs",
+          "highlightedMembers": [
+            {
+              "id": "mcd2:sdk:NeoRune.GameUI#Tag",
+              "name": "Tag",
+              "level": "live_verified",
+              "evidence": "STAGE-F-REPORT.md, STAGE-G-REPORT-018.md, probes/RiftBossProbe-0.4.6/ModActor.cs",
+              "notes": "SDK FGameplayTag 构造辅助接口，已实机广泛用于刷怪、装备槽位、物品和光照标签。"
+            }
+          ]
+        }
+      ],
+      "assets": [
+        {
+          "id": "mcd2:asset:/Game/Spicewood/Materials/Master/M_SolidColour_Unlit",
+          "unrealPath": "/Game/Spicewood/Materials/Master/M_SolidColour_Unlit",
+          "mountPoint": "/Game",
+          "ext": ".uasset",
+          "category": "material",
+          "companions": [],
+          "level": "binding_callable",
+          "evidence": "probes/RiftBossProbe-0.4.6/RiftArenaBuilder.cs, stageG-044-dimension-isolation.md, evidence/001-session-044.md (void7 采样)",
+          "notes": "用于 3 层深渊包围盒外层紫黑遮挡；0.4.4 实机已建出 void7 块体，全程观感与不穿帮待 055 实机复核。"
+        },
+        {
+          "id": "mcd2:asset:/Game/Spicewood/Art/Blueprints/Rift/Materials/MI_RiftPortal",
+          "unrealPath": "/Game/Spicewood/Art/Blueprints/Rift/Materials/MI_RiftPortal",
+          "mountPoint": "/Game",
+          "ext": ".uasset",
+          "category": "material",
+          "companions": [],
+          "level": "binding_callable",
+          "evidence": "probes/RiftBossProbe-0.4.6/RiftArenaBuilder.cs, stageG-044-dimension-isolation.md",
+          "notes": "裂隙视差星空材质；解包核实存在并在 0.4.4+ 参与深渊盒构建，全程视觉效果待 055 实机确认。"
+        },
+        {
+          "id": "mcd2:asset:/Game/Spicewood/Art/Blueprints/Rift/Materials/MI_RiftFog",
+          "unrealPath": "/Game/Spicewood/Art/Blueprints/Rift/Materials/MI_RiftFog",
+          "mountPoint": "/Game",
+          "ext": ".uasset",
+          "category": "material",
+          "companions": [],
+          "level": "binding_callable",
+          "evidence": "probes/RiftBossProbe-0.4.6/RiftArenaBuilder.cs, stageG-044-dimension-isolation.md",
+          "notes": "裂隙深渊雾幔半透明材质；解包核实存在，全程视觉效果待 055 实机确认。"
+        },
+        {
+          "id": "mcd2:asset:/Engine/BasicShapes/Cube",
+          "unrealPath": "/Engine/BasicShapes/Cube",
+          "mountPoint": "/Engine",
+          "ext": ".uasset",
+          "category": "other_uasset",
+          "companions": [
+            ".ubulk"
+          ],
+          "level": "live_verified",
+          "evidence": "STAGE-G-REPORT-018.md §80–81, evidence/001-session-044.md (0.4.3/0.4.4 实机 8 房白模地坪与掩体)",
+          "notes": "内置引擎基础立方体网格，0.4.3/0.4.4 实机已用于构建可站立白模房间。"
+        },
+        {
+          "id": "mcd2:asset:/Game/Spicewood/Core/Teleporters/TeleportDoorVisualAssets/Rifts/DestinationMaterials/T_RiftPortalView_DeepDark",
+          "unrealPath": "/Game/Spicewood/Core/Teleporters/TeleportDoorVisualAssets/Rifts/DestinationMaterials/T_RiftPortalView_DeepDark",
+          "mountPoint": "/Game",
+          "ext": ".uasset",
+          "category": "texture",
+          "companions": [],
+          "level": "name_only"
+        }
+      ],
+      "relatedAssetCount": 280,
+      "sampleRelatedAssets": [
+        {
+          "id": "mcd2:asset:/Game/Spicewood/Art/Blueprints/Rift/Materials/MI_RiftCubes",
+          "unrealPath": "/Game/Spicewood/Art/Blueprints/Rift/Materials/MI_RiftCubes",
+          "category": "material",
+          "level": "name_only"
+        },
+        {
+          "id": "mcd2:asset:/Game/Spicewood/Art/Blueprints/Rift/Materials/MI_RiftFog",
+          "unrealPath": "/Game/Spicewood/Art/Blueprints/Rift/Materials/MI_RiftFog",
+          "category": "material",
+          "level": "binding_callable"
+        },
+        {
+          "id": "mcd2:asset:/Game/Spicewood/Art/Blueprints/Rift/Materials/MI_RiftPortal",
+          "unrealPath": "/Game/Spicewood/Art/Blueprints/Rift/Materials/MI_RiftPortal",
+          "category": "material",
+          "level": "binding_callable"
+        },
+        {
+          "id": "mcd2:asset:/Game/Spicewood/Art/Blueprints/Rift/Materials/MI_RiftRainbow",
+          "unrealPath": "/Game/Spicewood/Art/Blueprints/Rift/Materials/MI_RiftRainbow",
+          "category": "material",
+          "level": "name_only"
+        },
+        {
+          "id": "mcd2:asset:/Game/Spicewood/Art/Blueprints/Rift/Materials/MI_RiftTransitionGlow",
+          "unrealPath": "/Game/Spicewood/Art/Blueprints/Rift/Materials/MI_RiftTransitionGlow",
+          "category": "material",
+          "level": "name_only"
+        },
+        {
+          "id": "mcd2:asset:/Game/Spicewood/Art/Blueprints/Rift/Materials/MI_Rift_EdgeGlow_",
+          "unrealPath": "/Game/Spicewood/Art/Blueprints/Rift/Materials/MI_Rift_EdgeGlow_",
+          "category": "material",
+          "level": "name_only"
+        }
+      ]
+    }
+  }
+}

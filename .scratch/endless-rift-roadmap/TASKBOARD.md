@@ -2,14 +2,14 @@
 
 [入口](README.md) · [依赖表](DEPENDENCIES.md) · [模型](MODEL-ROUTING.md) · [资料](KNOWLEDGE.md)
 
-共 64 张，已完成 3 张。当前可认领 8 张，等待前置 39 张。
+共 64 张，已完成 5 张。当前可认领 8 张，等待前置 37 张。
 
 ## 可立即认领
 
 |优先级|总数|当前可认领|
 |---|---:|---|
-|P0|16|[002](issues/002-tower-evidence.md)、[003](issues/003-game-index.md)、[008](issues/008-loot-isolation.md)|
-|P1|39|[029](issues/029-enemy-roster.md)、[030](issues/030-final-boss.md)|
+|P0|16|[004](issues/004-knowledge-search.md)、[008](issues/008-loot-isolation.md)|
+|P1|39|[029](issues/029-enemy-roster.md)、[030](issues/030-final-boss.md)、[050](issues/050-asset-catalog.md)|
 |P2|8|[055](issues/055-rift-sky.md)、[057](issues/057-hud.md)、[064](issues/064-combat-feedback.md)|
 |P3|1|—|
 
@@ -17,9 +17,9 @@
 
 |平台|可立即认领|
 |---|---|
-|Antigravity|[002](issues/002-tower-evidence.md)、[003](issues/003-game-index.md)、[008](issues/008-loot-isolation.md)、[029](issues/029-enemy-roster.md)、[030](issues/030-final-boss.md)、[055](issues/055-rift-sky.md)、[057](issues/057-hud.md)、[064](issues/064-combat-feedback.md)|
+|Antigravity|[008](issues/008-loot-isolation.md)、[029](issues/029-enemy-roster.md)、[030](issues/030-final-boss.md)、[055](issues/055-rift-sky.md)、[057](issues/057-hud.md)、[064](issues/064-combat-feedback.md)|
 |Codex|—|
-|Workbuddy · DeepSeek|—|
+|Workbuddy · DeepSeek|[004](issues/004-knowledge-search.md)、[050](issues/050-asset-catalog.md)|
 
 待玩家试玩　[011](issues/011-return-world.md)、[012](issues/012-stone-walls.md)、[013](issues/013-enemy-bounds.md)、[014](issues/014-battle-timeout.md)、[025](issues/025-nav-trace.md)
 
@@ -27,7 +27,7 @@
 
 |模块|已完成 / 总数|
 |---|---:|
-|A · 游戏研究与知识库|1 / 4|
+|A · 游戏研究与知识库|3 / 4|
 |B · 角色隔离与稳定性|1 / 11|
 |C · RiftLab 独立试玩|0 / 9|
 |D · 战斗与寻路|1 / 6|
@@ -43,9 +43,9 @@
 |工单|优先级|模型|状态|负责人|验证|未完成前置|
 |---|---|---|---|---|---|---|
 |[001 重建 0.4.4 实机时间线](issues/001-live-telemetry.md)|P0|C2|已完成|Codex|离线核查|—|
-|[002 一代 Tower 机制核查](issues/002-tower-evidence.md)|P0|A1|待认领|待认领|离线核查|—|
-|[003 建立二代接口与资产索引](issues/003-game-index.md)|P0|A1|待认领|待认领|离线核查|—|
-|[004 按中文需求查两代知识库](issues/004-knowledge-search.md)|P0|D1|等待前置|待认领|离线核查|[002](issues/002-tower-evidence.md)、[003](issues/003-game-index.md)|
+|[002 一代 Tower 机制核查](issues/002-tower-evidence.md)|P0|A1|已完成|Antigravity|离线核查|—|
+|[003 建立二代接口与资产索引](issues/003-game-index.md)|P0|A1|已完成|Antigravity|离线核查|—|
+|[004 按中文需求查两代知识库](issues/004-knowledge-search.md)|P0|D1|待认领|待认领|离线核查|—|
 
 ## B · 角色隔离与稳定性
 
@@ -126,7 +126,7 @@
 |---|---|---|---|---|---|---|
 |[048 积木式地图编辑](issues/048-block-editor.md)|P1|A1|等待前置|待认领|独立试玩|[017](issues/017-lab-room.md)|
 |[049 保护人工精修并合并 AI 更新](issues/049-map-roundtrip.md)|P1|C2|等待前置|待认领|独立试玩|[048](issues/048-block-editor.md)|
-|[050 按地貌编目二代场景资产](issues/050-asset-catalog.md)|P1|D1|等待前置|待认领|离线核查|[003](issues/003-game-index.md)|
+|[050 按地貌编目二代场景资产](issues/050-asset-catalog.md)|P1|D1|待认领|待认领|离线核查|—|
 |[051 中文方块选择器](issues/051-asset-picker.md)|P1|A3|等待前置|待认领|独立试玩|[048](issues/048-block-editor.md)、[050](issues/050-asset-catalog.md)|
 |[052 大小房与通路检查](issues/052-map-scale.md)|P1|C2|等待前置|待认领|二代实机|[021](issues/021-shared-rules.md)|
 |[053 完整森林主题房](issues/053-forest.md)|P2|A1|等待前置|待认领|二代实机|[049](issues/049-map-roundtrip.md)、[051](issues/051-asset-picker.md)、[052](issues/052-map-scale.md)|
