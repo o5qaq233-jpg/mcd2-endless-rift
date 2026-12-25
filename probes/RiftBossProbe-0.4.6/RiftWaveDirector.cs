@@ -229,6 +229,11 @@ public partial class ModActor
             var foeChar = actor as ABaseCharacter;
             if (foeChar != null && foeChar.AbilitySystemComponent != null)
             {
+                // Restrict this change to the enemies delivered by our own wave callbacks.
+                FGameplayAttribute xpYield;
+                if (heroInRiftMap && foeChar != heroNow &&
+                    USWCoreGASUtil.TryGetAttributeSlow(foeChar.AbilitySystemComponent, "XPYieldMultiplier", out xpYield))
+                    USWCoreGASUtil.SetNumericAttributeBase(foeChar.AbilitySystemComponent, xpYield, 0f);
                 int slot = RoomSlotInSector(roundNo);
                 float roomMul = slot == 1 ? 1.00f
                     : (slot == 2 ? 1.15f

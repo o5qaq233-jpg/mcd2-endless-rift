@@ -156,7 +156,6 @@ public class RiftBossProbeHud : ScreenWidget
 [ModSetting.EventButton("DirectEnterRift", "带入自带装备：复制主世界装备与宠物护符进裂隙直接开打", ButtonText = "复制自带装备直入")]
 [ModSetting.EventButton("OpenRewardMenu", "手动打开当前过关三选一/双门界面（清关后自动弹出）", ButtonText = "打开选卡/选门UI")]
 [ModSetting.EventButton("ToggleEndlessMode", "切换无尽模式（打通8关后继续进入第2+区段）", ButtonText = "切换无尽模式")]
-[ModSetting.EventButton("ExchangeSigils60", "营地兑换：60印记定向部位（写入独立模组存档）", ButtonText = "60印记兑换")]
 [ModSetting.EventButton("ExitRift", "退出裂隙并返回主世界，请核对背包与绿宝石", ButtonText = "退出并回主世界")]
 [ModSetting.EventButton("BossStop", "立即停止当前裂隙并清理全部敌人", ButtonText = "停止并清理")]
 
@@ -379,7 +378,6 @@ public partial class ModActor : AActor, IModSettings
     int sectorHpScalePct = 100;
     int sectorDmgScalePct = 100;
     bool heroBuffApplied;
-    float savedBaseMeleeMul = 1f;
     float currentAppliedMul = 1f;
     int bestRoomEver;
     int totalBossKillsEver;
@@ -406,7 +404,6 @@ public partial class ModActor : AActor, IModSettings
         roomKillConfirmed = false;
         allowMultiRun = false;
         heroBuffApplied = false;
-        savedBaseMeleeMul = 1f;
         currentAppliedMul = 1f;
         sessionInitialHp = -1f;
         loadoutMenuPending = false;
@@ -619,20 +616,6 @@ public partial class ModActor : AActor, IModSettings
         }
     }
 
-    void SaveRiftProfile()
-    {
-        var profile = new RiftProfileSave
-        {
-            Sigils = sigils,
-            TotalBossKills = totalBossKillsEver,
-            TotalNormalKills = totalNormalKillsEver,
-            BestRoom = bestRoomEver,
-            ExchangedItems = exchangedItems,
-            LastOpening = currentOpening != "" ? currentOpening : previousOpening,
-        };
-        ModSave.Save("RiftProfile", profile);
-    }
-
     float ComputePresetBaseMultiplier()
     {
         // 0.4.6 MCD1-Tower balanced start: all presets begin at fair 1.0x vanilla baseline
@@ -648,44 +631,29 @@ public partial class ModActor : AActor, IModSettings
         var asc = hero.AbilitySystemComponent;
         if (asc == null || !UKismetSystemLibrary.IsValid(asc)) return;
         float growthMul = ComputePresetBaseMultiplier() + (powerBonusPct / 100f);
-        FGameplayAttribute meleeAttr;
-        if (USWCoreGASUtil.TryGetAttributeSlow(asc, "MeleeDamageMultiplier", out meleeAttr))
-        {
-            bool found = false;
-            float cur = asc.GetGameplayAttributeValue(meleeAttr, out found);
-            if (!heroBuffApplied && found && cur > 0f)
-            {
-                savedBaseMeleeMul = cur;
-                heroBuffApplied = true;
-            }
-            float targetMul = savedBaseMeleeMul * growthMul;
-            currentAppliedMul = targetMul;
-            USWCoreGASUtil.SetNumericAttributeBase(asc, meleeAttr, targetMul);
-        }
-        FGameplayAttribute rangedAttr;
-        if (USWCoreGASUtil.TryGetAttributeSlow(asc, "RangedDamageMultiplier", out rangedAttr))
-        {
-            USWCoreGASUtil.SetNumericAttributeBase(asc, rangedAttr, growthMul);
-        }
+        RiftBaseline start;
+        if (armory == null || !armory.SessionActive || !armory.Matches(this, hero) ||
+            !ModSave.Load(BaselineSlot, out start) || start.Owner != armory.Owner) return;
+        heroBuffApplied = true;
+        currentAppliedMul = growthMul;
+        SetGrowth(hero, start, growthMul);
     }
 
-    void RestoreHeroBaseAttributes()
+    void SetGrowth(ABaseCharacter hero, RiftBaseline start, float factor)
     {
-        if (!heroBuffApplied) return;
-        var hero = World.Player(this) as ABaseCharacter;
-        if (hero != null && UKismetSystemLibrary.IsValid(hero))
-        {
-            var asc = hero.AbilitySystemComponent;
-            if (asc != null && UKismetSystemLibrary.IsValid(asc))
-            {
-                FGameplayAttribute meleeAttr;
-                if (USWCoreGASUtil.TryGetAttributeSlow(asc, "MeleeDamageMultiplier", out meleeAttr))
-                    USWCoreGASUtil.SetNumericAttributeBase(asc, meleeAttr, savedBaseMeleeMul);
-                FGameplayAttribute rangedAttr;
-                if (USWCoreGASUtil.TryGetAttributeSlow(asc, "RangedDamageMultiplier", out rangedAttr))
-                    USWCoreGASUtil.SetNumericAttributeBase(asc, rangedAttr, 1f);
-            }
-        }
+        var asc = hero.AbilitySystemComponent;
+        FGameplayAttribute attr;
+        if (asc == null) return;
+        if (start.Melee >= 0f && USWCoreGASUtil.TryGetAttributeSlow(asc, "MeleeDamageMultiplier", out attr))
+            USWCoreGASUtil.SetNumericAttributeBase(asc, attr, start.Melee * factor);
+        if (start.Ranged >= 0f && USWCoreGASUtil.TryGetAttributeSlow(asc, "RangedDamageMultiplier", out attr))
+            USWCoreGASUtil.SetNumericAttributeBase(asc, attr, start.Ranged * factor);
+    }
+
+    public void RestoreGrowth(ABaseCharacter hero, RiftBaseline start)
+    {
+        if (hero != World.Player(this) || string.IsNullOrEmpty(start.Owner) || start.Owner != ActiveOwner()) return;
+        SetGrowth(hero, start, 1f);
         heroBuffApplied = false;
         currentAppliedMul = 1f;
     }
@@ -2115,16 +2083,14 @@ public partial class ModActor : AActor, IModSettings
             if (built)
             {
                 // Activate isolated independent RiftArmory on Room 1 entry (copy external gear OR full entity preset incl. Pet Talismans!)
-                if (arm != null && !arm.SessionActive)
+                if (arm == null || (arm.SessionActive && (!heroInRiftMap || !arm.Matches(this, hero)))) return;
+                if (!arm.SessionActive)
                 {
-                    var entry = Snapshot(hero);
-                    if (string.IsNullOrEmpty(entry.Owner) || !entry.InventoryKnown || entry.Emeralds < 0f ||
-                        !ModSave.Save(BaselineSlot, entry))
+                    if (!arm.BeginSession(this, hero, selectedPreset))
                     {
-                        Say("无法确认角色、背包或货币基线，已停止进入", 6f);
+                        Say("角色基线或恢复记录未通过核对，已暂停进入。请检查测试角色。", 8f);
                         return;
                     }
-                    arm.BeginSession(this, hero, selectedPreset);
                     WriteFile("RGAR046_" + sessionKey + "_" + Num(runNumber) + "_m" + arm.ActiveMode + "_orig" + Num(arm.OriginalSlotUids.Count) + "_rift" + Num(arm.RiftOwnedUids.Count) + "_pets" + Num(arm.EquippedPetTalismans) + ".png");
                 }
                 BeginNativeRiftCue(hero, 1.4);
@@ -2231,11 +2197,7 @@ public partial class ModActor : AActor, IModSettings
     {
         sealedBossCount++;
         sealedGroups = (sealedBossCount + 2) / 3;
-        int cyclePos = sealedBossCount % 3;
-        if (cyclePos == 1) sigils += 5;
-        else if (cyclePos == 2) sigils += 10;
-        else sigils += 15;
-        SaveRiftProfile();
+        // No persistent rewards in the isolation build.
     }
 
     /// <summary>
@@ -2304,9 +2266,8 @@ public partial class ModActor : AActor, IModSettings
         CloseActiveMenu();
         var heroNow = World.Player(this) as ABaseCharacter;
         if (anchorOwner != null && heroNow != anchorOwner) return;
-        if (armory != null && armory.SessionActive) armory.EndSession(this, heroNow);
-        RestoreHeroBaseAttributes();
-        SaveRiftProfile();
+        if (armory != null && armory.SessionActive && !armory.EndSession(this, heroNow))
+            Say("还原未确认，保留恢复记录并暂停新开局。请核对测试角色。", 10f);
         if (heroNow != null && heroInRiftMap) AuditBaseline(heroNow, "exit");
         EndNativeRiftCue();
         if (heroInRiftMap && hasReturnAnchor)
@@ -2363,6 +2324,7 @@ public partial class ModActor : AActor, IModSettings
         {
             SeedHeroSafePositions(hero, pos);
             ReleaseRoom();
+            if (hero != null) AuditBaseline(hero, "cleanup");
         }
         else
         {
@@ -2409,7 +2371,6 @@ public partial class ModActor : AActor, IModSettings
                 virtualScore += 100;
                 shards += (chosenDoor == 1 && doorRightRisk) ? 2 : 1;
                 OpenCardOffer(false);
-                SaveRiftProfile();
             }
             WriteLedgerMarker();
         }
@@ -2717,7 +2678,9 @@ public partial class ModActor : AActor, IModSettings
             if (arm != null && arm.RecoverIfNeeded(this, hero))
             {
                 Say("检测到上次异常退出，已执行恢复流程。请核对装备和绿宝石。", 8f);
+                AuditBaseline(hero, "recovered");
             }
+            else if (arm != null && arm.Pending()) Say("恢复记录未验证，已暂停进入。请切回原测试角色并重新载入。", 10f);
         }
         float hp = ReadHp(hero, false);
         if (!(hp > 0f))
@@ -3497,20 +3460,7 @@ public partial class ModActor : AActor, IModSettings
         if (id == "PickCard3") { ClaimCard(3); return; }
         if (id == "SkipCards") { ClaimCard(0); return; }
         if (id == "NextRoom") { ProceedFromRewardMenu(chosenDoor); return; }
-        if (id == "ExchangeSigils60")
-        {
-            if (sigils < 60) { Say("兑换需要 60 印记（当前 " + Num(sigils) + "）", 4f); return; }
-            sigils -= 60;
-            exchangedItems++;
-            powerBonusPct += 15;
-            ApplyRiftCombatBuffs();
-            SaveRiftProfile();
-            WriteFile("RGX046_" + sessionKey + "_" + Num(runNumber) + "_melee_" + Num(sigils) + "_" + Num(exchangedItems) + ".png");
-            WriteLedgerMarker();
-            Say("60 印记兑换成功！已永久记录并获得 +15% 裂隙战力加成！", 6f);
-            UpdateHud();
-            return;
-        }
+        if (id == "ExchangeSigils60") { Say("隔离测试版暂停印记兑换", 4f); return; }
         if (id == "PresetVanguard") { startMode = "expedition"; selectedPreset = "vanguard"; ApplyRiftCombatBuffs(); Say("已选【破阵者】高塔基础起手（1.0x 原版起点，局内逐关成长）", 5f); UpdateHud(); return; }
         if (id == "PresetRanger") { startMode = "expedition"; selectedPreset = "ranger"; ApplyRiftCombatBuffs(); Say("已选【巡林客】高塔基础起手（1.0x 原版起点，局内逐关成长）", 5f); UpdateHud(); return; }
         if (id == "PresetStorm") { startMode = "expedition"; selectedPreset = "storm"; ApplyRiftCombatBuffs(); Say("已选【引雷师】高塔基础起手（1.0x 原版起点，局内逐关成长）", 5f); UpdateHud(); return; }
@@ -3533,7 +3483,7 @@ public partial class ModActor : AActor, IModSettings
             shards -= 3; weaponImproveStacks++; powerBonusPct += 10; merchantUses++;
             var hImp = World.Player(this) as ABaseCharacter;
             var armImp = EnsureArmory();
-            if (armImp != null) armImp.ImproveRiftWeapon(hImp, 100f + weaponImproveStacks * 25f);
+            if (armImp != null) armImp.ImproveRiftWeapon(this, hImp, 100f + weaponImproveStacks * 25f);
             ApplyRiftCombatBuffs(); WriteLedgerMarker(); Say("独立裂隙武器强化 +10% 生效！（" + Num(weaponImproveStacks) + "/2，不影响主世界原装）", 5f); UpdateHud(); return;
         }
         if (id == "MerchantPetWolf")

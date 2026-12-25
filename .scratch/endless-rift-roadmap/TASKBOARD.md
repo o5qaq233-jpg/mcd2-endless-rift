@@ -2,7 +2,7 @@
 
 [入口](README.md) · [依赖表](DEPENDENCIES.md) · [模型](MODEL-ROUTING.md) · [资料](KNOWLEDGE.md)
 
-共 64 张，已完成 3 张。当前可认领 8 张，等待前置 39 张。
+共 64 张，已完成 4 张。当前可认领 8 张，等待前置 39 张。
 
 ## 可立即认领
 
@@ -21,14 +21,14 @@
 |Codex|—|
 |Workbuddy · DeepSeek|—|
 
-待玩家试玩　[011](issues/011-return-world.md)、[012](issues/012-stone-walls.md)、[013](issues/013-enemy-bounds.md)、[014](issues/014-battle-timeout.md)、[025](issues/025-nav-trace.md)
+待玩家试玩　[006](issues/006-gear-restore.md)、[007](issues/007-emerald-balance.md)、[010](issues/010-progress-isolation.md)、[011](issues/011-return-world.md)、[012](issues/012-stone-walls.md)、[013](issues/013-enemy-bounds.md)、[014](issues/014-battle-timeout.md)、[025](issues/025-nav-trace.md)
 
 ## 模块进展
 
 |模块|已完成 / 总数|
 |---|---:|
 |A · 游戏研究与知识库|1 / 4|
-|B · 角色隔离与稳定性|1 / 11|
+|B · 角色隔离与稳定性|2 / 11|
 |C · RiftLab 独立试玩|0 / 9|
 |D · 战斗与寻路|1 / 6|
 |E · 构筑与装备|0 / 7|
@@ -52,16 +52,16 @@
 |工单|优先级|模型|状态|负责人|验证|未完成前置|
 |---|---|---|---|---|---|---|
 |[005 记录入场基线与退出差异](issues/005-character-baseline.md)|P0|C2|已完成|Codex|离线核查|—|
-|[006 恢复原装并清除临时物品](issues/006-gear-restore.md)|P0|C1|开发中|Codex|二代实机|—|
-|[007 消除绿宝石净变化](issues/007-emerald-balance.md)|P0|C2|开发中|Codex|二代实机|—|
+|[006 恢复原装并清除临时物品](issues/006-gear-restore.md)|P0|C1|待试玩|Codex|二代实机|—|
+|[007 消除绿宝石净变化](issues/007-emerald-balance.md)|P0|C2|待试玩|Codex|二代实机|—|
 |[008 隔离原版怪物掉落](issues/008-loot-isolation.md)|P0|A1|待认领|待认领|二代实机|—|
-|[009 异常恢复与角色归属校验](issues/009-recovery.md)|P0|C1|开发中|Codex|离线核查|—|
-|[010 隔离永久成长与主线](issues/010-progress-isolation.md)|P0|C2|开发中|Codex|二代实机|—|
+|[009 异常恢复与角色归属校验](issues/009-recovery.md)|P0|C1|已完成|Codex|离线核查|—|
+|[010 隔离永久成长与主线](issues/010-progress-isolation.md)|P0|C2|待试玩|Codex|二代实机|—|
 |[011 修复回城空白](issues/011-return-world.md)|P0|C1|待试玩|Codex|二代实机|—|
 |[012 白模房四周加石墙](issues/012-stone-walls.md)|P0|C3|待试玩|Codex|二代实机|—|
 |[013 修复贴边怪物回中](issues/013-enemy-bounds.md)|P0|C3|待试玩|Codex|二代实机|—|
 |[014 分离普通战斗与测试超时](issues/014-battle-timeout.md)|P0|C2|待试玩|Codex|二代实机|—|
-|[015 实机验证离场与隔离](issues/015-isolation-check.md)|P0|A2|等待前置|待认领|二代实机|[006](issues/006-gear-restore.md)、[007](issues/007-emerald-balance.md)、[008](issues/008-loot-isolation.md)、[009](issues/009-recovery.md)、[010](issues/010-progress-isolation.md)、[011](issues/011-return-world.md)、[012](issues/012-stone-walls.md)、[013](issues/013-enemy-bounds.md)、[014](issues/014-battle-timeout.md)|
+|[015 实机验证离场与隔离](issues/015-isolation-check.md)|P0|A2|等待前置|待认领|二代实机|[006](issues/006-gear-restore.md)、[007](issues/007-emerald-balance.md)、[008](issues/008-loot-isolation.md)、[010](issues/010-progress-isolation.md)、[011](issues/011-return-world.md)、[012](issues/012-stone-walls.md)、[013](issues/013-enemy-bounds.md)、[014](issues/014-battle-timeout.md)|
 
 ## C · RiftLab 独立试玩
 

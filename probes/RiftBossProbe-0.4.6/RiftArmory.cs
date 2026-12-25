@@ -14,7 +14,7 @@ namespace RiftBossProbe;
 /// <summary>
 /// Crash-safe persistent recovery journal for the independent Endless Rift Armory.
 /// Persists the exact Overworld equipped snapshot (all 12 slots incl. Pet Talismans), baseline inventory UIDs,
-/// Rift-owned clone/preset UIDs, and pre-Rift Emerald count so Overworld state is 100% restored on normal exit OR crash restart.
+/// Rift-owned clone/preset UIDs, and pre-Rift Emerald count for guarded recovery. Never infer ownership from inventory differences.
 /// </summary>
 public struct RiftArmoryRecoverySave
 {
@@ -26,6 +26,8 @@ public struct RiftArmoryRecoverySave
     public List<string> OriginalSlotItemTags;
     public List<ulong> BaselineUids;
     public List<ulong> RiftOwnedUids;
+    public List<string> OwnedTypes;
+    public string Owner;
 }
 
 /// <summary>
@@ -67,6 +69,8 @@ public class RiftArmory : UObject
     public List<string> OriginalSlotItemTags;
     public List<ulong> BaselineUids;
     public List<ulong> RiftOwnedUids;
+    public List<string> OwnedTypes;
+    public string Owner;
     public List<string> ActiveRiftItemTags;
     public int EquippedPetTalismans;
     public int UpgradesApplied;
@@ -137,11 +141,18 @@ public class RiftArmory : UObject
         return tag.TagName.ToString();
     }
 
-    void SaveRecoveryJournal()
+    public bool Pending()
+    {
+        RiftArmoryRecoverySave rec;
+        return SessionActive || (ModSave.Load(RecoverySlotName, out rec) && rec.Active);
+    }
+
+    bool SaveRecoveryJournal()
     {
         var rec = new RiftArmoryRecoverySave
         {
             Active = SessionActive,
+            Owner = Owner, OwnedTypes = new List<string>(OwnedTypes),
             Mode = ActiveMode,
             SavedEmeralds = SavedOverworldEmeralds,
             OriginalSlotTags = new List<string>(OriginalSlotTags),
@@ -150,23 +161,14 @@ public class RiftArmory : UObject
             BaselineUids = new List<ulong>(BaselineUids),
             RiftOwnedUids = new List<ulong>(RiftOwnedUids),
         };
-        ModSave.Save(RecoverySlotName, rec);
+        return ModSave.Save(RecoverySlotName, rec);
     }
 
-    void ClearRecoveryJournal()
+    public bool Matches(UObject ctx, ABaseCharacter hero)
     {
-        var rec = new RiftArmoryRecoverySave
-        {
-            Active = false,
-            Mode = "none",
-            SavedEmeralds = -1f,
-            OriginalSlotTags = new List<string>(),
-            OriginalSlotUids = new List<ulong>(),
-            OriginalSlotItemTags = new List<string>(),
-            BaselineUids = new List<ulong>(),
-            RiftOwnedUids = new List<ulong>(),
-        };
-        ModSave.Save(RecoverySlotName, rec);
+        var actor = ctx as ModActor;
+        return actor != null && hero != null && hero == World.Player(ctx) &&
+            !string.IsNullOrEmpty(Owner) && actor.ActiveOwner() == Owner;
     }
 
     public bool RecoverIfNeeded(UObject ctx, ABaseCharacter hero)
@@ -175,6 +177,10 @@ public class RiftArmory : UObject
         if (SessionActive || hero == null || !UKismetSystemLibrary.IsValid(hero)) return false;
         RiftArmoryRecoverySave rec;
         if (!ModSave.Load(RecoverySlotName, out rec) || !rec.Active) return false;
+        Owner = rec.Owner;
+        if (!Matches(ctx, hero) || rec.RiftOwnedUids == null || rec.OwnedTypes == null ||
+            rec.BaselineUids == null || rec.SavedEmeralds < 0f) return false;
+        OwnedTypes = new List<string>(rec.OwnedTypes);
 
         ActiveMode = rec.Mode ?? "recovered";
         SavedOverworldEmeralds = rec.SavedEmeralds;
@@ -185,8 +191,9 @@ public class RiftArmory : UObject
         RiftOwnedUids = rec.RiftOwnedUids != null ? new List<ulong>(rec.RiftOwnedUids) : new List<ulong>();
         SessionActive = true;
         RecoveriesRun++;
-        EndSession(ctx, hero);
-        return true;
+        bool ok = EndSession(ctx, hero);
+        SessionActive = false;
+        return ok;
     }
 
     /// <summary>
@@ -330,23 +337,31 @@ public class RiftArmory : UObject
         }
     }
 
-    void TrackNewRiftItems(UInventoryManagerComponent inv)
+    bool SpawnTracked(UObject ctx, ABaseCharacter hero, UInventoryManagerComponent inv, string tag)
     {
-        if (inv == null) return;
-        var allAfter = inv.GetAllItems();
-        if (allAfter != null)
+        if (!Matches(ctx, hero)) return false;
+        var before = inv.GetAllItems();
+        if (before == null) return false;
+        var ids = new List<ulong>();
+        foreach (var item in before) ids.Add(item.ItemData.SessionUID.UID);
+        UActorUtil.SpawnAndEquipItem(hero, GameUI.Tag(tag), new List<FGameplayTag>());
+        var entries = inv.GetAllItems();
+        if (entries == null || !Matches(ctx, hero)) return false;
+        ulong uid = 0;
+        foreach (var item in entries)
         {
-            foreach (var entry in allAfter)
-            {
-                ulong uid = entry.ItemData.SessionUID.UID;
-                if (uid != 0 && !ContainsUlong(BaselineUids, uid) && !ContainsUlong(RiftOwnedUids, uid))
-                {
-                    RiftOwnedUids.Add(uid);
-                }
-            }
+            ulong id = item.ItemData.SessionUID.UID;
+            if (ids.Contains(id) || TagToString(item.ItemData.TypeTag) != tag) continue;
+            if (uid != 0 || id == 0 || BaselineUids.Contains(id) || RiftOwnedUids.Contains(id) || item.StackCount != 1) return false;
+            uid = id;
         }
+        if (uid == 0) return false;
+        RiftOwnedUids.Add(uid);
+        OwnedTypes.Add(tag);
+        if (!SaveRecoveryJournal()) return false;
         EnsureTalismansEquipped(inv);
         RefreshActiveTags(inv);
+        return true;
     }
 
     void RefreshActiveTags(UInventoryManagerComponent inv)
@@ -372,7 +387,14 @@ public class RiftArmory : UObject
     {
         EnsureLists();
         if (hero == null || !UKismetSystemLibrary.IsValid(hero)) return false;
-        if (SessionActive) EndSession(ctx, hero);
+        if (Pending()) return false;
+        var actor = ctx as ModActor;
+        if (actor == null) return false;
+        var start = actor.Snapshot(hero);
+        Owner = start.Owner;
+        if (!Matches(ctx, hero) || !start.InventoryKnown || start.Emeralds < 0f ||
+            !ModSave.Save("RiftBaseline046", start)) return false;
+        OwnedTypes = new List<string>();
 
         var inv = GetInv(hero);
         if (inv == null) return false;
@@ -388,7 +410,7 @@ public class RiftArmory : UObject
         SwapsApplied = 0;
         ProgressionGrants = 0;
 
-        SavedOverworldEmeralds = ReadEmeralds(hero);
+        SavedOverworldEmeralds = start.Emeralds;
         ActiveMode = (preset == "none" || preset == "copy" || preset == "snapshot") ? "copy" : preset;
 
         var allBefore = inv.GetAllItems();
@@ -419,7 +441,7 @@ public class RiftArmory : UObject
         }
 
         SessionActive = true;
-        SaveRecoveryJournal();
+        if (!SaveRecoveryJournal()) { SessionActive = false; return false; }
 
         var allSlots = GetAllEquipmentSlots();
         for (int i = 0; i < allSlots.Count; i++)
@@ -441,23 +463,12 @@ public class RiftArmory : UObject
             itemsToSpawn = BuildPresetItemTags(ActiveMode);
         }
 
-        var emptyAdditional = new List<FGameplayTag>();
-        for (int i = 0; i < itemsToSpawn.Count; i++)
+        foreach (var tag in itemsToSpawn)
         {
-            UActorUtil.SpawnAndEquipItem(hero, GameUI.Tag(itemsToSpawn[i]), emptyAdditional);
+            if (SpawnTracked(ctx, hero, inv, tag)) continue;
+            EndSession(ctx, hero);
+            return false;
         }
-
-        TrackNewRiftItems(inv);
-
-        if (ActiveMode == "copy" && itemsToSpawn.Count > 0 && RiftOwnedUids.Count == 0)
-        {
-            for (int i = 0; i < OriginalSlotTags.Count; i++)
-            {
-                inv.EquipItem(GameUI.Tag(OriginalSlotTags[i]), new FSWSessionUID { UID = OriginalSlotUids[i] });
-            }
-        }
-
-        SaveRecoveryJournal();
         return true;
     }
 
@@ -473,16 +484,14 @@ public class RiftArmory : UObject
         var pool = BuildProgressionPool(ActiveMode);
         if (ProgressionGrants >= pool.Count) return "";
         string nextTag = pool[ProgressionGrants];
+        if (!SpawnTracked(ctx, hero, inv, nextTag)) return "";
         ProgressionGrants++;
-        UActorUtil.SpawnAndEquipItem(hero, GameUI.Tag(nextTag), new List<FGameplayTag>());
-        TrackNewRiftItems(inv);
-        SaveRecoveryJournal();
         return nextTag;
     }
 
-    public bool ImproveRiftWeapon(ABaseCharacter hero, float newPower)
+    public bool ImproveRiftWeapon(UObject ctx, ABaseCharacter hero, float newPower)
     {
-        if (!SessionActive || hero == null) return false;
+        if (!SessionActive || !Matches(ctx, hero)) return false;
         var inv = GetInv(hero);
         if (inv == null) return false;
         var eq = inv.GetEquippedItems();
@@ -511,116 +520,78 @@ public class RiftArmory : UObject
         var inv = GetInv(hero);
         if (inv == null) return false;
 
-        if (!string.IsNullOrEmpty(slotTagStr))
-        {
-            var slotTag = GameUI.Tag(slotTagStr);
-            var existingInSlot = inv.GetEquippedItemsOnSlot(slotTag);
-            inv.UnequipItemFromSlot(slotTag);
-            if (existingInSlot != null)
-            {
-                var toRemove = new List<ulong>();
-                foreach (var e in existingInSlot)
-                {
-                    ulong u = e.ItemData.SessionUID.UID;
-                    if (ContainsUlong(RiftOwnedUids, u) && !ContainsUlong(BaselineUids, u))
-                        toRemove.Add(u);
-                }
-                RemoveRiftItemsInternal(ctx, hero, inv, toRemove);
-            }
-        }
-
-        UActorUtil.SpawnAndEquipItem(hero, GameUI.Tag(newItemTagStr), new List<FGameplayTag>());
-        TrackNewRiftItems(inv);
+        // Keep displaced pieces in the journal until final readback.
+        if (!SpawnTracked(ctx, hero, inv, newItemTagStr)) return false;
         SwapsApplied++;
-        SaveRecoveryJournal();
         return true;
     }
 
-    void RemoveRiftItemsInternal(UObject ctx, ABaseCharacter hero, UInventoryManagerComponent inv, List<ulong> uidsToRemove)
+    bool ValidInventory(RiftBaseline start, RiftBaseline now, bool restored)
     {
-        if (inv == null || uidsToRemove == null || uidsToRemove.Count == 0) return;
-        var allItems = inv.GetAllItems();
-        var salvageList = new List<FSWSessionUID>();
-        var zeroStackList = new List<FSWSessionUID>();
-
-        foreach (ulong uid in uidsToRemove)
+        if (start.Owner != Owner || now.Owner != Owner || !start.InventoryKnown || !now.InventoryKnown ||
+            start.Items == null || start.Tags == null || start.Counts == null || start.Slots == null ||
+            start.Items.Count != start.Tags.Count || start.Items.Count != start.Counts.Count ||
+            start.Slots.Count != 12 || now.Slots.Count != 12 || start.Items.Count != BaselineUids.Count ||
+            start.Emeralds != SavedOverworldEmeralds || now.Emeralds < 0f ||
+            OwnedTypes == null || OwnedTypes.Count != RiftOwnedUids.Count) return false;
+        for (int i = 0; i < start.Items.Count; i++)
         {
-            if (uid == 0 || ContainsUlong(BaselineUids, uid)) continue;
-            var suid = new FSWSessionUID { UID = uid };
-            bool matchedEntry = false;
-            bool canSalvage = false;
-            if (allItems != null)
-            {
-                foreach (var entry in allItems)
-                {
-                    if (entry.ItemData.SessionUID.UID == uid)
-                    {
-                        matchedEntry = true;
-                        ESalvageOptions salvageOpt;
-                        canSalvage = UInventoryHelperLibrary.CanSalvageItem(ctx, entry.ItemData, out salvageOpt)
-                            && salvageOpt == ESalvageOptions.Enabled;
-                        break;
-                    }
-                }
-            }
-            if (matchedEntry && canSalvage) salvageList.Add(suid);
-            zeroStackList.Add(suid);
+            ulong uid = start.Items[i];
+            int j = now.Items.IndexOf(uid);
+            if (j < 0 || BaselineUids[i] != uid || now.Tags[j] != start.Tags[i] || now.Counts[j] != start.Counts[i]) return false;
         }
-
-        if (salvageList.Count > 0)
+        for (int i = 0; i < RiftOwnedUids.Count; i++)
         {
-            UInventoryHelperLibrary.TrySalvageItems(hero, salvageList);
+            ulong uid = RiftOwnedUids[i];
+            int j = now.Items.IndexOf(uid);
+            if (uid == 0 || start.Items.Contains(uid) || RiftOwnedUids.IndexOf(uid) != i ||
+                (j >= 0 && (restored || now.Tags[j] != OwnedTypes[i] || now.Counts[j] != 1))) return false;
         }
-        for (int i = 0; i < zeroStackList.Count; i++)
+        for (int i = 0; i < 12; i++)
         {
-            inv.SetItemStackCount(zeroStackList[i], 0);
+            if (start.Slots[i] != 0 && !start.Items.Contains(start.Slots[i])) return false;
+            if (restored && start.Slots[i] != now.Slots[i]) return false;
         }
-
-        for (int i = 0; i < uidsToRemove.Count; i++)
-        {
-            RiftOwnedUids.Remove(uidsToRemove[i]);
-        }
-        RestoreEmeralds(hero, SavedOverworldEmeralds);
+        return true;
     }
 
-    public void EndSession(UObject ctx, ABaseCharacter hero)
+    public bool EndSession(UObject ctx, ABaseCharacter hero)
     {
-        EnsureLists();
-        if (!SessionActive) return;
+        if (!SessionActive || !Matches(ctx, hero)) return false;
+        var actor = ctx as ModActor;
         var inv = GetInv(hero);
-        if (inv != null)
-        {
-            TrackNewRiftItems(inv);
+        RiftBaseline start;
+        if (inv == null || !ModSave.Load("RiftBaseline046", out start)) return false;
+        var now = actor.Snapshot(hero);
+        if (!ValidInventory(start, now, false)) return false;
+        var slots = GetAllEquipmentSlots();
+        for (int i = 0; i < slots.Count; i++)
+            if (now.Slots[i] != 0 && now.Slots[i] != start.Slots[i]) inv.UnequipItemFromSlot(GameUI.Tag(slots[i]));
+        for (int i = 0; i < slots.Count; i++)
+            if (start.Slots[i] != 0 && now.Slots[i] != start.Slots[i])
+                inv.EquipItem(GameUI.Tag(slots[i]), new FSWSessionUID { UID = start.Slots[i] });
 
-            var allSlots = GetAllEquipmentSlots();
-            for (int i = 0; i < allSlots.Count; i++)
-            {
-                inv.UnequipItemFromSlot(GameUI.Tag(allSlots[i]));
-            }
+        var equipped = actor.Snapshot(hero);
+        if (!ValidInventory(start, equipped, false)) return false;
+        for (int i = 0; i < slots.Count; i++) if (equipped.Slots[i] != start.Slots[i]) return false;
+        foreach (var id in RiftOwnedUids)
+            if (equipped.Items.Contains(id)) inv.SetItemStackCount(new FSWSessionUID { UID = id }, 0);
 
-            for (int i = 0; i < OriginalSlotTags.Count && i < OriginalSlotUids.Count; i++)
-            {
-                inv.EquipItem(GameUI.Tag(OriginalSlotTags[i]), new FSWSessionUID { UID = OriginalSlotUids[i] });
-            }
-
-            var toDelete = new List<ulong>(RiftOwnedUids);
-            RemoveRiftItemsInternal(ctx, hero, inv, toDelete);
-        }
-        else
-        {
-            RestoreEmeralds(hero, SavedOverworldEmeralds);
-        }
-
+        float balance = ReadEmeralds(hero);
+        if (balance < 0 || !Matches(ctx, hero)) return false;
+        if (balance != start.Emeralds) RestoreEmeralds(hero, start.Emeralds);
+        actor.RestoreGrowth(hero, start);
+        var final = actor.Snapshot(hero);
+        if (!ValidInventory(start, final, true) || final.Emeralds != start.Emeralds ||
+            (start.Melee >= 0 && final.Melee != start.Melee) || (start.Ranged >= 0 && final.Ranged != start.Ranged)) return false;
+        if (!ModSave.Save(RecoverySlotName, new RiftArmoryRecoverySave { Active = false })) return false;
         SessionActive = false;
         ActiveMode = "none";
         ActiveRiftItemTags.Clear();
         EquippedPetTalismans = 0;
-        OriginalSlotTags.Clear();
-        OriginalSlotUids.Clear();
-        OriginalSlotItemTags.Clear();
-        BaselineUids.Clear();
         RiftOwnedUids.Clear();
-        ClearRecoveryJournal();
+        OwnedTypes.Clear();
+        return true;
     }
 
     public string GetSummaryText()

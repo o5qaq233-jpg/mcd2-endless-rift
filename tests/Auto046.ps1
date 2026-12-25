@@ -285,6 +285,7 @@ public class UInventoryManagerComponent : UObject
     public List<FInventoryEntry> Items = new List<FInventoryEntry>();
     public int UpgradePowerCalls;
     public int SetStackZeroCalls;
+    public bool DenyRemove;
     public static UInventoryManagerComponent GetComponent(AActor actor) { var pc = actor as APlayerCharacter; return pc != null ? pc.InventoryManagerComponent : null; }
     public List<FInventoryEntry> GetAllItems() { return new List<FInventoryEntry>(Items); }
     public List<FInventoryEntry> GetEquippedItems() { return Items.Where(e => !string.IsNullOrEmpty(e.EquippedSlot.Value)).ToList(); }
@@ -308,7 +309,7 @@ public class UInventoryManagerComponent : UObject
     }
     public void SetItemStackCount(FSWSessionUID uid, int stackAmount)
     {
-        if (stackAmount <= 0) { SetStackZeroCalls++; Items.RemoveAll(e => e.ItemData.SessionUID.UID == uid.UID); }
+        if (!DenyRemove && stackAmount <= 0) { SetStackZeroCalls++; Items.RemoveAll(e => e.ItemData.SessionUID.UID == uid.UID); }
     }
 }
 public static class UInventoryHelperLibrary
@@ -354,9 +355,11 @@ public static class UActorUtil
         if (itemTag.Contains("bow") || itemTag.Contains("Bow")) return "SW.ItemSlot.Equipment.RangedWeapon";
         return "SW.ItemSlot.Equipment.MeleeWeapon";
     }
+    public static int InterruptAt;
     public static void SpawnAndEquipItem(AActor character, FGameplayTag itemTag, List<FGameplayTag> additionalTags)
     {
         SpawnAndEquipCalls++;
+        if (InterruptAt > 0 && --InterruptAt == 0) throw new System.OperationCanceledException();
         var inv = UInventoryManagerComponent.GetComponent(character);
         if (inv == null) return;
         ulong uid = ++NextSpawnedUid;
@@ -943,6 +946,59 @@ public class AutoCheck
     {
         AutoWorld.AllExports.Clear();
 
+        foreach (float startMoney in new[] {0f,500f})
+        {
+            var trial = Fresh();
+            var ch = AutoWorld.Hero;
+            var inv0 = ch.InventoryManagerComponent;
+            var stats = ch.AbilitySystemComponent;
+            stats.emeralds = startMoney;
+            stats.mul=1.35f; stats.rangedMul=1.22f;
+            var arm0 = new RiftArmory();
+            Check(arm0.BeginSession(trial,ch,"copy"), "start with duplicate equipment / "+startMoney);
+            Check(arm0.SwapRiftItem(trial,ch,"SW.ItemSlot.Equipment.MeleeWeapon","SW.Item.Axe") &&
+                  arm0.SwapRiftItem(trial,ch,"SW.ItemSlot.Equipment.MeleeWeapon","SW.Item.Sword"), "multiple swaps");
+            stats.emeralds += 27;
+            stats.mul=1.8f; stats.rangedMul=1.9f;
+            UActorUtil.SpawnAndEquipItem(ch,GameUI.Tag("SW.Item.Sword"),new List<FGameplayTag>());
+            ulong unknown=inv0.Items.Last().ItemData.SessionUID.UID;
+            var backup = new RiftArmory();
+            foreach (var wrong in new[]{"", "test-B"})
+            {
+                AutoWorld.OwnerKey=wrong;
+                Check(!backup.RecoverIfNeeded(trial,ch) && backup.Pending() && !backup.BeginSession(trial,ch,"copy") &&
+                    stats.emeralds==startMoney+27 && inv0.SetStackZeroCalls==0, "wrong or missing identity never mutates");
+            }
+            AutoWorld.OwnerKey="test-A";
+            inv0.DenyRemove=true;
+            Check(!backup.RecoverIfNeeded(trial,ch) && backup.Pending(), "partial return retains recovery");
+            inv0.DenyRemove=false;
+            Check(backup.RecoverIfNeeded(trial,ch) && !backup.Pending() && inv0.Items.Count==4 &&
+                inv0.Items.Any(x=>x.ItemData.SessionUID.UID==unknown) && trial.AuditBaseline(ch,"cleanup")==1, "unknown same-tag pickup preserved and reported");
+            Check(stats.mul==1.35f && stats.rangedMul==1.22f && stats.emeralds==startMoney &&
+                !backup.RecoverIfNeeded(trial,ch) && inv0.SetStackZeroCalls==5 && UInventoryHelperLibrary.SalvageCalls==0, "exact growth and money, no salvage or repeated writes");
+        }
+        {
+            var trial = Fresh();
+            var ch = AutoWorld.Hero;
+            var temp = new RiftArmory();
+            ch.AbilitySystemComponent.lookup=false;
+            Check(!temp.BeginSession(trial,ch,"keeper") && !temp.Pending() && ch.AbilitySystemComponent.emeralds==500, "unknown balance refuses entry");
+            ch.AbilitySystemComponent.lookup=true;
+            ModSave.Save(RiftArmory.RecoverySlotName,new RiftArmoryRecoverySave{Active=true});
+            Check(!temp.RecoverIfNeeded(trial,ch) && temp.Pending() && !temp.BeginSession(trial,ch,"keeper"), "legacy journal preserved");
+        }
+
+        {
+            var trial = Fresh();
+            var temp = new RiftArmory();
+            UActorUtil.InterruptAt=2;
+            try { temp.BeginSession(trial,AutoWorld.Hero,"keeper"); }
+            catch (System.OperationCanceledException) {}
+            var reloaded = new RiftArmory();
+            Check(temp.RiftOwnedUids.Count==1 && reloaded.RecoverIfNeeded(trial,AutoWorld.Hero) &&
+                trial.AuditBaseline(AutoWorld.Hero,"recovered")==0, "interrupted second grant restores first grant and original slots");
+        }
         var inspect = Fresh();
         var original = inspect.Snapshot(AutoWorld.Hero);
         Check(original.InventoryKnown && original.Slots.Count == 12 && original.Slots[9] == 103 &&
