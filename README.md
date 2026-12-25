@@ -1,0 +1,22 @@
+# 无尽裂隙 · Endless Rift
+
+《我的世界：地下城 II》肉鸽 Mod。开发工作分为游戏本体、RiftLab 独立试玩、三维搭建器和两代游戏资料整理。
+
+**从 [中文任务看板](.scratch/endless-rift-roadmap/TASKBOARD.md) 开始** · [协作说明](.scratch/endless-rift-roadmap/README.md) · [当前规则](.scratch/endless-rift-roadmap/ROADMAP.md) · [模型分配](.scratch/endless-rift-roadmap/MODEL-ROUTING.md) · [资料与资产索引](.scratch/endless-rift-roadmap/KNOWLEDGE.md) · [阻塞关系](.scratch/endless-rift-roadmap/DEPENDENCIES.md)
+
+## 给新接手的 AI
+
+1. 先看[版本和资料可用性](.scratch/endless-rift-roadmap/KNOWLEDGE.md)。本次规划依据为本机 0.4.4。规划首次同步时，远程已提交的模组基线为 0.4.0（099cef8）。开展实现前核对当前工作副本。
+2. 从看板选择可认领的工单，打开原文核对依赖、模型、验收和[开发约束](.scratch/endless-rift-roadmap/ROADMAP.md#开发约束)。优先保护测试角色和主世界。
+3. 更新工单原文并刷新看板。继续使用当前 Git 仓库，避免复制多份互相矛盾的任务表。
+
+## 首批工作
+
+|方向|建议起点|
+|---|---|
+|游戏研究|[一代 Tower](.scratch/endless-rift-roadmap/issues/002-tower-evidence.md) · [二代索引](.scratch/endless-rift-roadmap/issues/003-game-index.md)|
+|角色与回城|[基线快照](.scratch/endless-rift-roadmap/issues/005-character-baseline.md) · [主世界空白](.scratch/endless-rift-roadmap/issues/011-return-world.md)|
+|场地与复测|[实机时间线](.scratch/endless-rift-roadmap/issues/001-live-telemetry.md) · [围墙](.scratch/endless-rift-roadmap/issues/012-stone-walls.md) · [怪物回中](.scratch/endless-rift-roadmap/issues/013-enemy-bounds.md)|
+|独立试玩 P1|[技术验证](.scratch/endless-rift-roadmap/issues/016-lab-feasibility.md) → [白模走动](.scratch/endless-rift-roadmap/issues/017-lab-room.md) → [残血首领](.scratch/endless-rift-roadmap/issues/018-lab-boss.md)|
+
+工单描述计划交付的行为。具体实现与试玩状态以对应工单的证据为准。
