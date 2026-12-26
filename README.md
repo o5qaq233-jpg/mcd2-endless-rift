@@ -13,7 +13,7 @@
   <img alt="无尽裂隙项目总进度条" src=".scratch/endless-rift-roadmap/assets/progress-light.svg" width="100%">
 </picture>
 
-![已完成](.scratch/endless-rift-roadmap/assets/badge-cat-done.svg) **10 张**（15.6%） · ![进行中](.scratch/endless-rift-roadmap/assets/badge-cat-progress.svg) **30 张**（46.9%） · ![未完成](.scratch/endless-rift-roadmap/assets/badge-cat-todo.svg) **24 张**（37.5%） · [打开完整三色任务看板 →](.scratch/endless-rift-roadmap/TASKBOARD.md)
+![已完成](.scratch/endless-rift-roadmap/assets/badge-cat-done.svg) **10 张**（15.6%） · ![进行中](.scratch/endless-rift-roadmap/assets/badge-cat-progress.svg) **16 张**（25.0%） · ![未完成](.scratch/endless-rift-roadmap/assets/badge-cat-todo.svg) **38 张**（59.4%） · [打开完整三色任务看板 →](.scratch/endless-rift-roadmap/TASKBOARD.md)
 <!-- PROGRESS:END -->
 
 ## 待实机验证的 0.4.6

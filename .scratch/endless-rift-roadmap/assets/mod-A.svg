@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="204" height="18" viewBox="0 0 204 18" role="img" aria-label="A · 游戏研究与知识库 100.0%">
+<defs><clipPath id="mod-A"><rect x="0" y="3" width="148" height="12" rx="6"/></clipPath></defs>
+<g clip-path="url(#mod-A)">
+  <rect x="0" y="3" width="148" height="12" fill="#2da44e"/>
+</g>
+  <text x="156" y="13" fill="#6e7781" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="11.5" font-weight="600">100.0%</text>
+</svg>

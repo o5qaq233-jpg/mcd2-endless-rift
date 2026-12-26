@@ -1,0 +1,241 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="504" viewBox="0 0 860 504" role="img" aria-label="无尽裂隙项目总进度看板">
+  <rect x="0.5" y="0.5" width="859" height="503" rx="14" fill="#ffffff" stroke="#d0d7de"/>
+  <text x="28" y="34" fill="#1f2328" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="18" font-weight="700">无尽裂隙 · 项目总进度</text>
+  <text x="28" y="54" fill="#57606a" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="12">共 64 张工单 · 推进覆盖率（已完成 + 进行中）40.6%</text>
+  <text x="832" y="40" text-anchor="end" fill="#2da44e" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="22" font-weight="800">15.6%</text>
+  <text x="832" y="56" text-anchor="end" fill="#57606a" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="11.5">已完成 10 / 64</text>
+
+  <!-- Overall 3-color stacked progress bar -->
+  <defs><clipPath id="overall-light"><rect x="28" y="74" width="804" height="20" rx="10"/></clipPath></defs>
+  <g clip-path="url(#overall-light)">
+    <rect x="28" y="74" width="125.63" height="20" fill="#2da44e"/>
+    <rect x="153.63" y="74" width="201" height="20" fill="#d97706"/>
+    <rect x="354.63" y="74" width="477.37" height="20" fill="#e5534b"/>
+  </g>
+
+  <!-- Three-color KPI legend -->
+  <rect x="28" y="105" width="256" height="30" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+  <circle cx="44" cy="120" r="5.5" fill="#2da44e"/>
+  <text x="57" y="124" fill="#1f2328" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="12.5" font-weight="700">已完成</text>
+  <text x="272" y="124" text-anchor="end" fill="#57606a" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="12" font-weight="600">10 张 (15.6%)</text>
+  <rect x="302" y="105" width="256" height="30" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+  <circle cx="318" cy="120" r="5.5" fill="#d97706"/>
+  <text x="331" y="124" fill="#1f2328" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="12.5" font-weight="700">进行中</text>
+  <text x="546" y="124" text-anchor="end" fill="#57606a" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="12" font-weight="600">16 张 (25.0%)</text>
+  <rect x="576" y="105" width="256" height="30" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+  <circle cx="592" cy="120" r="5.5" fill="#e5534b"/>
+  <text x="605" y="124" fill="#1f2328" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="12.5" font-weight="700">未完成</text>
+  <text x="820" y="124" text-anchor="end" fill="#57606a" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="12" font-weight="600">38 张 (59.4%)</text>
+
+  <line x1="28" y1="144" x2="832" y2="144" stroke="#e6ebf1"/>
+  <text x="28" y="162" fill="#1f2328" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="13" font-weight="700">全量工单状态矩阵（001–064）</text>
+  <text x="832" y="162" text-anchor="end" fill="#57606a" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="11">绿 = 已完成 · 橙 = 进行中 · 红 = 未完成</text>
+
+  <!-- 64-ticket color matrix -->
+  <rect x="33" y="176" width="44" height="22" rx="5" fill="#2da44e"/>
+  <text x="55" y="191" text-anchor="middle" fill="#ffffff" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">001</text>
+  <rect x="83" y="176" width="44" height="22" rx="5" fill="#2da44e"/>
+  <text x="105" y="191" text-anchor="middle" fill="#ffffff" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">002</text>
+  <rect x="133" y="176" width="44" height="22" rx="5" fill="#2da44e"/>
+  <text x="155" y="191" text-anchor="middle" fill="#ffffff" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">003</text>
+  <rect x="183" y="176" width="44" height="22" rx="5" fill="#2da44e"/>
+  <text x="205" y="191" text-anchor="middle" fill="#ffffff" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">004</text>
+  <rect x="233" y="176" width="44" height="22" rx="5" fill="#2da44e"/>
+  <text x="255" y="191" text-anchor="middle" fill="#ffffff" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">005</text>
+  <rect x="283" y="176" width="44" height="22" rx="5" fill="#d97706"/>
+  <text x="305" y="191" text-anchor="middle" fill="#ffffff" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">006</text>
+  <rect x="333" y="176" width="44" height="22" rx="5" fill="#d97706"/>
+  <text x="355" y="191" text-anchor="middle" fill="#ffffff" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">007</text>
+  <rect x="383" y="176" width="44" height="22" rx="5" fill="#d97706"/>
+  <text x="405" y="191" text-anchor="middle" fill="#ffffff" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">008</text>
+  <rect x="433" y="176" width="44" height="22" rx="5" fill="#2da44e"/>
+  <text x="455" y="191" text-anchor="middle" fill="#ffffff" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">009</text>
+  <rect x="483" y="176" width="44" height="22" rx="5" fill="#d97706"/>
+  <text x="505" y="191" text-anchor="middle" fill="#ffffff" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">010</text>
+  <rect x="533" y="176" width="44" height="22" rx="5" fill="#d97706"/>
+  <text x="555" y="191" text-anchor="middle" fill="#ffffff" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">011</text>
+  <rect x="583" y="176" width="44" height="22" rx="5" fill="#d97706"/>
+  <text x="605" y="191" text-anchor="middle" fill="#ffffff" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">012</text>
+  <rect x="633" y="176" width="44" height="22" rx="5" fill="#d97706"/>
+  <text x="655" y="191" text-anchor="middle" fill="#ffffff" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">013</text>
+  <rect x="683" y="176" width="44" height="22" rx="5" fill="#d97706"/>
+  <text x="705" y="191" text-anchor="middle" fill="#ffffff" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">014</text>
+  <rect x="733" y="176" width="44" height="22" rx="5" fill="#e5534b"/>
+  <text x="755" y="191" text-anchor="middle" fill="#ffffff" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">015</text>
+  <rect x="783" y="176" width="44" height="22" rx="5" fill="#2da44e"/>
+  <text x="805" y="191" text-anchor="middle" fill="#ffffff" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">016</text>
+  <rect x="33" y="204" width="44" height="22" rx="5" fill="#e5534b"/>
+  <text x="55" y="219" text-anchor="middle" fill="#ffffff" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">017</text>
+  <rect x="83" y="204" width="44" height="22" rx="5" fill="#e5534b"/>
+  <text x="105" y="219" text-anchor="middle" fill="#ffffff" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">018</text>
+  <rect x="133" y="204" width="44" height="22" rx="5" fill="#e5534b"/>
+  <text x="155" y="219" text-anchor="middle" fill="#ffffff" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">019</text>
+  <rect x="183" y="204" width="44" height="22" rx="5" fill="#e5534b"/>
+  <text x="205" y="219" text-anchor="middle" fill="#ffffff" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">020</text>
+  <rect x="233" y="204" width="44" height="22" rx="5" fill="#2da44e"/>
+  <text x="255" y="219" text-anchor="middle" fill="#ffffff" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">021</text>
+  <rect x="283" y="204" width="44" height="22" rx="5" fill="#e5534b"/>
+  <text x="305" y="219" text-anchor="middle" fill="#ffffff" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">022</text>
+  <rect x="333" y="204" width="44" height="22" rx="5" fill="#e5534b"/>
+  <text x="355" y="219" text-anchor="middle" fill="#ffffff" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">023</text>
+  <rect x="383" y="204" width="44" height="22" rx="5" fill="#e5534b"/>
+  <text x="405" y="219" text-anchor="middle" fill="#ffffff" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">024</text>
+  <rect x="433" y="204" width="44" height="22" rx="5" fill="#d97706"/>
+  <text x="455" y="219" text-anchor="middle" fill="#ffffff" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">025</text>
+  <rect x="483" y="204" width="44" height="22" rx="5" fill="#e5534b"/>
+  <text x="505" y="219" text-anchor="middle" fill="#ffffff" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">026</text>
+  <rect x="533" y="204" width="44" height="22" rx="5" fill="#d97706"/>
+  <text x="555" y="219" text-anchor="middle" fill="#ffffff" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">027</text>
+  <rect x="583" y="204" width="44" height="22" rx="5" fill="#2da44e"/>
+  <text x="605" y="219" text-anchor="middle" fill="#ffffff" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">028</text>
+  <rect x="633" y="204" width="44" height="22" rx="5" fill="#d97706"/>
+  <text x="655" y="219" text-anchor="middle" fill="#ffffff" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">029</text>
+  <rect x="683" y="204" width="44" height="22" rx="5" fill="#d97706"/>
+  <text x="705" y="219" text-anchor="middle" fill="#ffffff" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">030</text>
+  <rect x="733" y="204" width="44" height="22" rx="5" fill="#d97706"/>
+  <text x="755" y="219" text-anchor="middle" fill="#ffffff" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">031</text>
+  <rect x="783" y="204" width="44" height="22" rx="5" fill="#e5534b"/>
+  <text x="805" y="219" text-anchor="middle" fill="#ffffff" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">032</text>
+  <rect x="33" y="232" width="44" height="22" rx="5" fill="#e5534b"/>
+  <text x="55" y="247" text-anchor="middle" fill="#ffffff" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">033</text>
+  <rect x="83" y="232" width="44" height="22" rx="5" fill="#e5534b"/>
+  <text x="105" y="247" text-anchor="middle" fill="#ffffff" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">034</text>
+  <rect x="133" y="232" width="44" height="22" rx="5" fill="#e5534b"/>
+  <text x="155" y="247" text-anchor="middle" fill="#ffffff" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">035</text>
+  <rect x="183" y="232" width="44" height="22" rx="5" fill="#e5534b"/>
+  <text x="205" y="247" text-anchor="middle" fill="#ffffff" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">036</text>
+  <rect x="233" y="232" width="44" height="22" rx="5" fill="#e5534b"/>
+  <text x="255" y="247" text-anchor="middle" fill="#ffffff" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">037</text>
+  <rect x="283" y="232" width="44" height="22" rx="5" fill="#d97706"/>
+  <text x="305" y="247" text-anchor="middle" fill="#ffffff" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">038</text>
+  <rect x="333" y="232" width="44" height="22" rx="5" fill="#e5534b"/>
+  <text x="355" y="247" text-anchor="middle" fill="#ffffff" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">039</text>
+  <rect x="383" y="232" width="44" height="22" rx="5" fill="#e5534b"/>
+  <text x="405" y="247" text-anchor="middle" fill="#ffffff" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">040</text>
+  <rect x="433" y="232" width="44" height="22" rx="5" fill="#e5534b"/>
+  <text x="455" y="247" text-anchor="middle" fill="#ffffff" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">041</text>
+  <rect x="483" y="232" width="44" height="22" rx="5" fill="#e5534b"/>
+  <text x="505" y="247" text-anchor="middle" fill="#ffffff" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">042</text>
+  <rect x="533" y="232" width="44" height="22" rx="5" fill="#e5534b"/>
+  <text x="555" y="247" text-anchor="middle" fill="#ffffff" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">043</text>
+  <rect x="583" y="232" width="44" height="22" rx="5" fill="#e5534b"/>
+  <text x="605" y="247" text-anchor="middle" fill="#ffffff" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">044</text>
+  <rect x="633" y="232" width="44" height="22" rx="5" fill="#d97706"/>
+  <text x="655" y="247" text-anchor="middle" fill="#ffffff" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">045</text>
+  <rect x="683" y="232" width="44" height="22" rx="5" fill="#e5534b"/>
+  <text x="705" y="247" text-anchor="middle" fill="#ffffff" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">046</text>
+  <rect x="733" y="232" width="44" height="22" rx="5" fill="#e5534b"/>
+  <text x="755" y="247" text-anchor="middle" fill="#ffffff" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">047</text>
+  <rect x="783" y="232" width="44" height="22" rx="5" fill="#e5534b"/>
+  <text x="805" y="247" text-anchor="middle" fill="#ffffff" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">048</text>
+  <rect x="33" y="260" width="44" height="22" rx="5" fill="#e5534b"/>
+  <text x="55" y="275" text-anchor="middle" fill="#ffffff" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">049</text>
+  <rect x="83" y="260" width="44" height="22" rx="5" fill="#2da44e"/>
+  <text x="105" y="275" text-anchor="middle" fill="#ffffff" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">050</text>
+  <rect x="133" y="260" width="44" height="22" rx="5" fill="#e5534b"/>
+  <text x="155" y="275" text-anchor="middle" fill="#ffffff" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">051</text>
+  <rect x="183" y="260" width="44" height="22" rx="5" fill="#d97706"/>
+  <text x="205" y="275" text-anchor="middle" fill="#ffffff" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">052</text>
+  <rect x="233" y="260" width="44" height="22" rx="5" fill="#e5534b"/>
+  <text x="255" y="275" text-anchor="middle" fill="#ffffff" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">053</text>
+  <rect x="283" y="260" width="44" height="22" rx="5" fill="#e5534b"/>
+  <text x="305" y="275" text-anchor="middle" fill="#ffffff" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">054</text>
+  <rect x="333" y="260" width="44" height="22" rx="5" fill="#e5534b"/>
+  <text x="355" y="275" text-anchor="middle" fill="#ffffff" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">055</text>
+  <rect x="383" y="260" width="44" height="22" rx="5" fill="#e5534b"/>
+  <text x="405" y="275" text-anchor="middle" fill="#ffffff" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">056</text>
+  <rect x="433" y="260" width="44" height="22" rx="5" fill="#e5534b"/>
+  <text x="455" y="275" text-anchor="middle" fill="#ffffff" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">057</text>
+  <rect x="483" y="260" width="44" height="22" rx="5" fill="#e5534b"/>
+  <text x="505" y="275" text-anchor="middle" fill="#ffffff" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">058</text>
+  <rect x="533" y="260" width="44" height="22" rx="5" fill="#e5534b"/>
+  <text x="555" y="275" text-anchor="middle" fill="#ffffff" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">059</text>
+  <rect x="583" y="260" width="44" height="22" rx="5" fill="#e5534b"/>
+  <text x="605" y="275" text-anchor="middle" fill="#ffffff" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">060</text>
+  <rect x="633" y="260" width="44" height="22" rx="5" fill="#e5534b"/>
+  <text x="655" y="275" text-anchor="middle" fill="#ffffff" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">061</text>
+  <rect x="683" y="260" width="44" height="22" rx="5" fill="#e5534b"/>
+  <text x="705" y="275" text-anchor="middle" fill="#ffffff" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">062</text>
+  <rect x="733" y="260" width="44" height="22" rx="5" fill="#e5534b"/>
+  <text x="755" y="275" text-anchor="middle" fill="#ffffff" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">063</text>
+  <rect x="783" y="260" width="44" height="22" rx="5" fill="#e5534b"/>
+  <text x="805" y="275" text-anchor="middle" fill="#ffffff" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">064</text>
+
+  <line x1="28" y1="296" x2="832" y2="296" stroke="#e6ebf1"/>
+  <text x="28" y="312" fill="#1f2328" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="13" font-weight="700">模块进展（A–J）</text>
+  <text x="832" y="312" text-anchor="end" fill="#57606a" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="11">数值格式：已完成 / 进行中 / 未完成</text>
+
+  <!-- Per-module progress bars -->
+  <text x="28" y="339" fill="#24292f" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="12" font-weight="600">A · 游戏研究与知识库</text>
+  <defs><clipPath id="m-light-A"><rect x="190" y="330" width="166" height="10" rx="5"/></clipPath></defs>
+  <g clip-path="url(#m-light-A)">
+    <rect x="190" y="330" width="166" height="10" fill="#2da44e"/>
+  </g>
+  <text x="416" y="339" text-anchor="end" fill="#57606a" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5">4/0/0</text>
+  <text x="444" y="339" fill="#24292f" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="12" font-weight="600">B · 角色隔离与稳定性</text>
+  <defs><clipPath id="m-light-B"><rect x="606" y="330" width="166" height="10" rx="5"/></clipPath></defs>
+  <g clip-path="url(#m-light-B)">
+    <rect x="606" y="330" width="30.18" height="10" fill="#2da44e"/>
+    <rect x="636.18" y="330" width="120.73" height="10" fill="#d97706"/>
+    <rect x="756.91" y="330" width="15.09" height="10" fill="#e5534b"/>
+  </g>
+  <text x="832" y="339" text-anchor="end" fill="#57606a" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5">2/8/1</text>
+  <text x="28" y="367" fill="#24292f" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="12" font-weight="600">C · RiftLab 独立试玩</text>
+  <defs><clipPath id="m-light-C"><rect x="190" y="358" width="166" height="10" rx="5"/></clipPath></defs>
+  <g clip-path="url(#m-light-C)">
+    <rect x="190" y="358" width="36.89" height="10" fill="#2da44e"/>
+    <rect x="226.89" y="358" width="129.11" height="10" fill="#e5534b"/>
+  </g>
+  <text x="416" y="367" text-anchor="end" fill="#57606a" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5">2/0/7</text>
+  <text x="444" y="367" fill="#24292f" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="12" font-weight="600">D · 战斗与寻路</text>
+  <defs><clipPath id="m-light-D"><rect x="606" y="358" width="166" height="10" rx="5"/></clipPath></defs>
+  <g clip-path="url(#m-light-D)">
+    <rect x="606" y="358" width="27.67" height="10" fill="#2da44e"/>
+    <rect x="633.67" y="358" width="110.67" height="10" fill="#d97706"/>
+    <rect x="744.34" y="358" width="27.66" height="10" fill="#e5534b"/>
+  </g>
+  <text x="832" y="367" text-anchor="end" fill="#57606a" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5">1/4/1</text>
+  <text x="28" y="395" fill="#24292f" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="12" font-weight="600">E · 构筑与装备</text>
+  <defs><clipPath id="m-light-E"><rect x="190" y="386" width="166" height="10" rx="5"/></clipPath></defs>
+  <g clip-path="url(#m-light-E)">
+    <rect x="190" y="386" width="23.71" height="10" fill="#d97706"/>
+    <rect x="213.71" y="386" width="142.29" height="10" fill="#e5534b"/>
+  </g>
+  <text x="416" y="395" text-anchor="end" fill="#57606a" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5">0/1/6</text>
+  <text x="444" y="395" fill="#24292f" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="12" font-weight="600">F · 探索与循环</text>
+  <defs><clipPath id="m-light-F"><rect x="606" y="386" width="166" height="10" rx="5"/></clipPath></defs>
+  <g clip-path="url(#m-light-F)">
+    <rect x="606" y="386" width="23.71" height="10" fill="#d97706"/>
+    <rect x="629.71" y="386" width="142.29" height="10" fill="#e5534b"/>
+  </g>
+  <text x="832" y="395" text-anchor="end" fill="#57606a" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5">0/1/6</text>
+  <text x="28" y="423" fill="#24292f" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="12" font-weight="600">G · 手柄</text>
+  <defs><clipPath id="m-light-G"><rect x="190" y="414" width="166" height="10" rx="5"/></clipPath></defs>
+  <g clip-path="url(#m-light-G)">
+    <rect x="190" y="414" width="55.33" height="10" fill="#d97706"/>
+    <rect x="245.33" y="414" width="110.67" height="10" fill="#e5534b"/>
+  </g>
+  <text x="416" y="423" text-anchor="end" fill="#57606a" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5">0/1/2</text>
+  <text x="444" y="423" fill="#24292f" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="12" font-weight="600">H · 地图生产</text>
+  <defs><clipPath id="m-light-H"><rect x="606" y="414" width="166" height="10" rx="5"/></clipPath></defs>
+  <g clip-path="url(#m-light-H)">
+    <rect x="606" y="414" width="23.71" height="10" fill="#2da44e"/>
+    <rect x="629.71" y="414" width="23.71" height="10" fill="#d97706"/>
+    <rect x="653.42" y="414" width="118.58" height="10" fill="#e5534b"/>
+  </g>
+  <text x="832" y="423" text-anchor="end" fill="#57606a" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5">1/1/5</text>
+  <text x="28" y="451" fill="#24292f" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="12" font-weight="600">I · 视觉与结算</text>
+  <defs><clipPath id="m-light-I"><rect x="190" y="442" width="166" height="10" rx="5"/></clipPath></defs>
+  <g clip-path="url(#m-light-I)">
+    <rect x="190" y="442" width="166" height="10" fill="#e5534b"/>
+  </g>
+  <text x="416" y="451" text-anchor="end" fill="#57606a" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5">0/0/4</text>
+  <text x="444" y="451" fill="#24292f" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="12" font-weight="600">J · 验收与扩展</text>
+  <defs><clipPath id="m-light-J"><rect x="606" y="442" width="166" height="10" rx="5"/></clipPath></defs>
+  <g clip-path="url(#m-light-J)">
+    <rect x="606" y="442" width="166" height="10" fill="#e5534b"/>
+  </g>
+  <text x="832" y="451" text-anchor="end" fill="#57606a" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5">0/0/6</text>
+
+  <text x="28" y="486" fill="#57606a" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="11">自动根据 .scratch/endless-rift-roadmap/issues/*.md 实时计算 · GitHub Actions 0 Token 驱动</text>
+</svg>

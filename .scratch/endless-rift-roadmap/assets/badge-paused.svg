@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="138" height="22" viewBox="0 0 138 22" role="img" aria-label="未完成 · 暂停">
+  <rect width="138" height="22" rx="11" fill="#e5534b"/>
+  <circle cx="13.5" cy="11" r="3.6" fill="none" stroke="#ffffff" stroke-width="1.7" opacity="0.95"/>
+  <text x="78" y="14.7" text-anchor="middle" fill="#ffffff" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="11" font-weight="600">未完成 · 暂停</text>
+</svg>
