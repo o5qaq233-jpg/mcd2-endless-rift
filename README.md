@@ -4,6 +4,18 @@
 
 **从 [中文任务看板](.scratch/endless-rift-roadmap/TASKBOARD.md) 开始** · [协作说明](.scratch/endless-rift-roadmap/README.md) · [当前规则](.scratch/endless-rift-roadmap/ROADMAP.md) · [模型分配](.scratch/endless-rift-roadmap/MODEL-ROUTING.md) · [资料与资产索引](.scratch/endless-rift-roadmap/KNOWLEDGE.md) · [阻塞关系](.scratch/endless-rift-roadmap/DEPENDENCIES.md)
 
+<!-- PROGRESS:START -->
+## 项目总进度（GitHub Actions 自动刷新 · 0 Token）
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".scratch/endless-rift-roadmap/assets/progress-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset=".scratch/endless-rift-roadmap/assets/progress-light.svg">
+  <img alt="无尽裂隙项目总进度条" src=".scratch/endless-rift-roadmap/assets/progress-light.svg" width="100%">
+</picture>
+
+![已完成](.scratch/endless-rift-roadmap/assets/badge-cat-done.svg) **10 张**（15.6%） · ![进行中](.scratch/endless-rift-roadmap/assets/badge-cat-progress.svg) **30 张**（46.9%） · ![未完成](.scratch/endless-rift-roadmap/assets/badge-cat-todo.svg) **24 张**（37.5%） · [打开完整三色任务看板 →](.scratch/endless-rift-roadmap/TASKBOARD.md)
+<!-- PROGRESS:END -->
+
 ## 待实机验证的 0.4.6
 
 [源码](probes/RiftBossProbe-0.4.6/) · [试玩清单](release/RiftBossProbe-0.4.6/LIVE-VERIFY-CHECKLIST.md) · [离线证据](.scratch/endless-rift-roadmap/evidence/046-validation.md) · [独立实验台](tools/RiftLab/index.html)

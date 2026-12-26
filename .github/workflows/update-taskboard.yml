@@ -1,0 +1,56 @@
+name: 自动刷新任务看板与进度条
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - '.scratch/endless-rift-roadmap/issues/**'
+      - '.scratch/endless-rift-roadmap/refresh.mjs'
+      - '.scratch/endless-rift-roadmap/MODEL-ROUTING.md'
+      - '.github/workflows/update-taskboard.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-taskboard-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  refresh-taskboard:
+    if: github.event_name == 'workflow_dispatch' || !contains(github.event.head_commit.message, '[skip ci]')
+    runs-on: ubuntu-latest
+    steps:
+      - name: 检出仓库
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: 配置 Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: 自动计算三色状态与 SVG 进度条（0 Token）
+        run: |
+          node .scratch/endless-rift-roadmap/refresh.mjs
+          node .scratch/endless-rift-roadmap/refresh.mjs --check
+
+      - name: 如有变动则自动提交回 main
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add \
+            .scratch/endless-rift-roadmap/TASKBOARD.md \
+            .scratch/endless-rift-roadmap/DEPENDENCIES.md \
+            .scratch/endless-rift-roadmap/assets \
+            README.md
+          if git diff --cached --quiet; then
+            echo "看板与进度条已是最新，无需提交。"
+            exit 0
+          fi
+          git commit -m "chore(roadmap): 自动刷新三色看板与进度条 [skip ci]"
+          git pull --rebase origin main
+          git push origin HEAD:main
