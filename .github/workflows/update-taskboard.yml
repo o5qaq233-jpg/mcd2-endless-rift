@@ -47,8 +47,7 @@ jobs:
             README.md \
             docs/board \
             .scratch/endless-rift-roadmap/TASKBOARD.md \
-            .scratch/endless-rift-roadmap/DEPENDENCIES.md \
-            .scratch/endless-rift-roadmap/assets
+            .scratch/endless-rift-roadmap/DEPENDENCIES.md
           if git diff --cached --quiet; then
             echo "看板与进度条已是最新，无需提交。"
             exit 0

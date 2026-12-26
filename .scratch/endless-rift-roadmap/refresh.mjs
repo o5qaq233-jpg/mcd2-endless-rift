@@ -496,7 +496,7 @@ generatedFiles.push({
   content: edges.join('\n') + '\n',
 })
 
-// 4. Root README.md top prominent progress section + collapsible full 64-task table
+// 4. Root README.md top prominent progress section + narrow-friendly 4-column expandable table
 const readmePath = join(repoRoot, 'README.md')
 const readmeSrc = readText(readmePath)
 const startMarker = '<!-- PROGRESS:START -->'
@@ -505,12 +505,13 @@ if (readmeSrc.includes(startMarker) && readmeSrc.includes(endMarker)) {
   const assetPrefix = 'docs/board/'
   const issuePrefix = '.scratch/endless-rift-roadmap/issues/'
   const depsLink = '.scratch/endless-rift-roadmap/DEPENDENCIES.md'
+  const dotLabel = {done: '🟢 已完成', progress: '🟠 进行中', todo: '🔴 未完成'}
   const allRows = [
-    '| 编号与任务 | 模块 | 状态 | 当前阶段 | 验收 | 负责人 |',
-    '|---|---|:---:|---|---:|---|',
+    '| 编号与任务 | 状态 | 阶段 | 负责人 |',
+    '|---|---:|---|---|',
   ]
   for (const t of tasks) {
-    allRows.push(`| ${fullLink(t, issuePrefix)} | ${t.group[0]} | ${badgeHtml(t.category, assetPrefix)} | ${formatStageCell(t, issuePrefix, depsLink)} | ${t.checkedCount}/${t.totalChecks} | ${t.owner} |`)
+    allRows.push(`| ${fullLink(t, issuePrefix)} | ${dotLabel[t.category]} | ${formatStageCell(t, issuePrefix, depsLink)} | ${t.owner} |`)
   }
 
   const block = [
@@ -519,12 +520,12 @@ if (readmeSrc.includes(startMarker) && readmeSrc.includes(endMarker)) {
     '',
     dashboardPicture(assetPrefix),
     '',
-    `${badgeHtml('done', assetPrefix)} **${doneCount} 张**（${pct(doneCount, totalCount)}） &nbsp;·&nbsp; ${badgeHtml('progress', assetPrefix)} **${progressCount} 张**（${pct(progressCount, totalCount)}） &nbsp;·&nbsp; ${badgeHtml('todo', assetPrefix)} **${todoCount} 张**（${pct(todoCount, totalCount)}） &nbsp;·&nbsp; **[📋 打开独立全屏任务看板 →](TASKBOARD.md)**`,
+    `🟢 **已完成 ${doneCount} 张**（${pct(doneCount, totalCount)}） · 🟠 **进行中 ${progressCount} 张**（${pct(progressCount, totalCount)}） · 🔴 **未完成 ${todoCount} 张**（${pct(todoCount, totalCount)}）`,
     '',
-    ...renderModuleSummaryTable(false),
+    '👉 **[打开完整三色任务看板表格（TASKBOARD.md） →](TASKBOARD.md)**',
     '',
     `<details>`,
-    `<summary><strong>点击在首页直接展开全部 ${totalCount} 项三色任务表（001–${String(totalCount).padStart(3, '0')}）</strong></summary>`,
+    `<summary><strong>点击在首页展开全部 ${totalCount} 项任务速查表（001–${String(totalCount).padStart(3, '0')}）</strong></summary>`,
     '',
     ...allRows,
     '',
