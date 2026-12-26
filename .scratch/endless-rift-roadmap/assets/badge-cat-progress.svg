@@ -1,5 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="84" height="22" viewBox="0 0 84 22" role="img" aria-label="进行中">
-  <rect width="84" height="22" rx="11" fill="#d97706"/>
-  <circle cx="13.5" cy="11" r="4" fill="none" stroke="#ffffff" stroke-width="1.7" opacity="0.95"/><path d="M13.5 7 A4 4 0 0 1 13.5 15 Z" fill="#ffffff"/>
-  <text x="51" y="14.7" text-anchor="middle" fill="#ffffff" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="11" font-weight="600">进行中</text>
-</svg>
