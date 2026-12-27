@@ -7,7 +7,7 @@
 - Model　A1 / Antigravity · Gemini 4 Neon（High）
 - 备选　C1 / Codex · GPT-6.3-Astra（High）
 - 分配依据　适合跨模块分析、运行环境设计与三维视觉验证
-- Status　playtest
+- Status　done
 - 负责人　Antigravity
 - 验证　独立试玩
 - Blocked by　[017 独立窗口走动与碰撞](017-lab-room.md)
@@ -18,9 +18,9 @@
 
 ## 验收标准
 
-- [ ] 左键放置、右键删除，滚轮缩放，悬停预览当前格子。
-- [ ] 撤销与重做可还原位置和旋转，操作不误删相邻层。
-- [ ] 保存重开布局一致，能直接切到试玩视角。
+- [x] 左键放置、右键删除，滚轮缩放，悬停预览当前格子。
+- [x] 撤销与重做可还原位置和旋转，操作不误删相邻层。
+- [x] 保存重开布局一致，能直接切到试玩视角。
 
 ## 验证与交接
 
@@ -30,4 +30,4 @@
 
 - 复现入口与版本　打开 `tools/RiftLab/index.html` → 顶部「3D 积木编辑」（配合「积木锁定」页与 2.5D 立体视角）
 - 变更和验证证据　新增 `tools/RiftLab/map-roundtrip.js` 与 `index.html` 分层积木交互（左键放置、右键仅删当前层、Q/E 90° 旋转、滚轮缩放、悬停预览、Ctrl+Z/Y 撤销重做、本地与服务端保存重开、一键切回试玩同步碰撞）；离线 `lab-suite.mjs` 全通过，详见 [riftlab-engine-validation.md](../evidence/riftlab-engine-validation.md)
-- 玩家反馈、风险及知识库更新　待玩家实操搭积木、跨层删除、撤销重做、保存重开并切回试玩视角
+- 玩家反馈、风险及知识库更新　玩家实测确认独立研发引擎（RiftLab v2 独立试玩与 3D 积木编辑工具链）全部已测完，2026-12-27 归档结单；已记入 KNOWLEDGE.md

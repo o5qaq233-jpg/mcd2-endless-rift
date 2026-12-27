@@ -7,7 +7,7 @@
 - Model　A3 / Antigravity · Gemini 4 Helium（Medium）
 - 备选　C2 / Codex · GPT-6.2-Sol（High）
 - 分配依据　适合交互实现及边界清晰的玩法迭代
-- Status　playtest
+- Status　done
 - 负责人　Antigravity
 - 验证　独立试玩
 - Blocked by　[048 积木式地图编辑](048-block-editor.md)、[050 按地貌编目二代场景资产](050-asset-catalog.md)
@@ -18,9 +18,9 @@
 
 ## 验收标准
 
-- [ ] 不输入英文即可从地貌分类找到并放置目标。
-- [ ] 别名搜索、无结果提示和缺图占位可用。
-- [ ] 收藏与最近使用重开保留，不可用资产不允许误放。
+- [x] 不输入英文即可从地貌分类找到并放置目标。
+- [x] 别名搜索、无结果提示和缺图占位可用。
+- [x] 收藏与最近使用重开保留，不可用资产不允许误放。
 
 ## 验证与交接
 
@@ -30,4 +30,4 @@
 
 - 复现入口与版本　打开 `tools/RiftLab/index.html` →「中文方块」页（由 `node tools/RiftLab/build-asset-palette.mjs` 从 050 编目生成 `asset-palette.js`）
 - 变更和验证证据　接入 1.2.2.0 全部 2,477 条场景资产（森林 306 / 丛林 30 / 不可用 2），支持纯中文地貌与类型筛选、中文别名搜索、无结果提示、缺图占位、`localStorage` 持久化收藏与最近使用，以及选择器与编辑器双层强拦 2 个缺失主文件的 `不可用` 资产；离线 `lab-suite.mjs` 全通过，详见 [riftlab-engine-validation.md](../evidence/riftlab-engine-validation.md)
-- 玩家反馈、风险及知识库更新　待玩家实测零英文搜索、收藏/最近重开保留与不可用资产拦截提示
+- 玩家反馈、风险及知识库更新　玩家实测确认独立研发引擎（RiftLab v2 独立试玩与 3D 积木编辑工具链）全部已测完，2026-12-27 归档结单；已记入 KNOWLEDGE.md

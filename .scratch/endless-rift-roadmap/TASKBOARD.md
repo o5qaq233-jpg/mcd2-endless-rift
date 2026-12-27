@@ -8,7 +8,7 @@
   <img alt="无尽裂隙项目总进度条" src="../../docs/board/progress-light.svg" width="100%">
 </picture>
 
-<img src="../../docs/board/done.svg" alt="已完成" width="68" height="22"> **10 张**（15.6%） &nbsp;·&nbsp; <img src="../../docs/board/progress.svg" alt="进行中" width="68" height="22"> **33 张**（51.6%） &nbsp;·&nbsp; <img src="../../docs/board/todo.svg" alt="未完成" width="68" height="22"> **21 张**（32.8%） &nbsp;·&nbsp; 当前可认领 **0** 张
+<img src="../../docs/board/done.svg" alt="已完成" width="68" height="22"> **19 张**（29.7%） &nbsp;·&nbsp; <img src="../../docs/board/progress.svg" alt="进行中" width="68" height="22"> **24 张**（37.5%） &nbsp;·&nbsp; <img src="../../docs/board/todo.svg" alt="未完成" width="68" height="22"> **21 张**（32.8%） &nbsp;·&nbsp; 当前可认领 **0** 张
 
 ## 模块进展总览
 
@@ -16,12 +16,12 @@
 |---|---|---:|---:|---:|---:|
 | A · 游戏研究与知识库 | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩 | 4 | 0 | 0 | 100.0% |
 | B · 角色隔离与稳定性 | 🟩🟩🟧🟧🟧🟧🟧🟧🟧🟥 | 2 | 8 | 1 | 18.2% |
-| C · RiftLab 独立试玩 | 🟩🟩🟧🟧🟧🟧🟧🟧🟧🟧 | 2 | 7 | 0 | 22.2% |
+| C · RiftLab 独立试玩 | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟧 | 8 | 1 | 0 | 88.9% |
 | D · 战斗与寻路 | 🟩🟩🟧🟧🟧🟧🟧🟧🟧🟥 | 1 | 4 | 1 | 16.7% |
 | E · 构筑与装备 | 🟧🟥🟥🟥🟥🟥🟥🟥🟥🟥 | 0 | 1 | 6 | 0.0% |
 | F · 探索与循环 | 🟧🟥🟥🟥🟥🟥🟥🟥🟥🟥 | 0 | 1 | 6 | 0.0% |
 | G · 手柄 | 🟧🟧🟧🟧🟧🟧🟧🟧🟧🟧 | 0 | 3 | 0 | 0.0% |
-| H · 地图生产 | 🟩🟧🟧🟧🟧🟧🟧🟧🟧🟧 | 1 | 6 | 0 | 14.3% |
+| H · 地图生产 | 🟩🟩🟩🟩🟩🟩🟧🟧🟧🟧 | 4 | 3 | 0 | 57.1% |
 | I · 视觉与结算 | 🟧🟧🟧🟧🟧🟥🟥🟥🟥🟥 | 0 | 2 | 2 | 0.0% |
 | J · 验收与扩展 | 🟧🟧🟥🟥🟥🟥🟥🟥🟥🟥 | 0 | 1 | 5 | 0.0% |
 
@@ -40,7 +40,7 @@
 | Codex | — |
 | Workbuddy · DeepSeek | — |
 
-> **待玩家试玩（33 张）**：[006](issues/006-gear-restore.md)、[007](issues/007-emerald-balance.md)、[008](issues/008-loot-isolation.md)、[010](issues/010-progress-isolation.md)、[011](issues/011-return-world.md)、[012](issues/012-stone-walls.md)、[013](issues/013-enemy-bounds.md)、[014](issues/014-battle-timeout.md)、[017](issues/017-lab-room.md)、[018](issues/018-lab-boss.md)、[019](issues/019-lab-live-data.md)、[020](issues/020-lab-reload.md)、[022](issues/022-test-director.md)、[023](issues/023-parity-check.md)、[024](issues/024-scenario-library.md)、[025](issues/025-nav-trace.md)、[027](issues/027-cover.md)、[029](issues/029-enemy-roster.md)、[030](issues/030-final-boss.md)、[031](issues/031-card-engine.md)、[038](issues/038-branching.md)、[045](issues/045-pad-loadout.md)、[046](issues/046-pad-rewards.md)、[047](issues/047-pad-routes.md)、[048](issues/048-block-editor.md)、[049](issues/049-map-roundtrip.md)、[051](issues/051-asset-picker.md)、[052](issues/052-map-scale.md)、[053](issues/053-forest.md)、[054](issues/054-jungle.md)、[055](issues/055-rift-sky.md)、[057](issues/057-hud.md)、[064](issues/064-combat-feedback.md)
+> **待玩家试玩（24 张）**：[006](issues/006-gear-restore.md)、[007](issues/007-emerald-balance.md)、[008](issues/008-loot-isolation.md)、[010](issues/010-progress-isolation.md)、[011](issues/011-return-world.md)、[012](issues/012-stone-walls.md)、[013](issues/013-enemy-bounds.md)、[014](issues/014-battle-timeout.md)、[023](issues/023-parity-check.md)、[025](issues/025-nav-trace.md)、[027](issues/027-cover.md)、[029](issues/029-enemy-roster.md)、[030](issues/030-final-boss.md)、[031](issues/031-card-engine.md)、[038](issues/038-branching.md)、[045](issues/045-pad-loadout.md)、[046](issues/046-pad-rewards.md)、[047](issues/047-pad-routes.md)、[052](issues/052-map-scale.md)、[053](issues/053-forest.md)、[054](issues/054-jungle.md)、[055](issues/055-rift-sky.md)、[057](issues/057-hud.md)、[064](issues/064-combat-feedback.md)
 
 ## A · 游戏研究与知识库
 
@@ -72,14 +72,14 @@
 | 工单 | 优先级 | 状态 | 当前阶段 | 验收 | 负责人 |
 |---|:---:|:---:|---|---:|---|
 | [016 验证 RiftLab 运行环境](issues/016-lab-feasibility.md) | P1 | <img src="../../docs/board/done.svg" alt="已完成" width="68" height="22"> | 已完成 | 3/3 | Codex |
-| [017 独立窗口走动与碰撞](issues/017-lab-room.md) | P1 | <img src="../../docs/board/progress.svg" alt="进行中" width="68" height="22"> | 待试玩 | 0/3 | Antigravity |
-| [018 一键试玩残血 Boss](issues/018-lab-boss.md) | P1 | <img src="../../docs/board/progress.svg" alt="进行中" width="68" height="22"> | 待试玩（等 [017](issues/017-lab-room.md)） | 0/3 | Antigravity |
-| [019 地图和数值即时生效](issues/019-lab-live-data.md) | P1 | <img src="../../docs/board/progress.svg" alt="进行中" width="68" height="22"> | 待试玩（等 [018](issues/018-lab-boss.md)） | 0/3 | Antigravity |
-| [020 代码变更后恢复测试起点](issues/020-lab-reload.md) | P1 | <img src="../../docs/board/progress.svg" alt="进行中" width="68" height="22"> | 待试玩（等 [018](issues/018-lab-boss.md)） | 0/3 | Antigravity |
+| [017 独立窗口走动与碰撞](issues/017-lab-room.md) | P1 | <img src="../../docs/board/done.svg" alt="已完成" width="68" height="22"> | 已完成 | 3/3 | Antigravity |
+| [018 一键试玩残血 Boss](issues/018-lab-boss.md) | P1 | <img src="../../docs/board/done.svg" alt="已完成" width="68" height="22"> | 已完成 | 3/3 | Antigravity |
+| [019 地图和数值即时生效](issues/019-lab-live-data.md) | P1 | <img src="../../docs/board/done.svg" alt="已完成" width="68" height="22"> | 已完成 | 3/3 | Antigravity |
+| [020 代码变更后恢复测试起点](issues/020-lab-reload.md) | P1 | <img src="../../docs/board/done.svg" alt="已完成" width="68" height="22"> | 已完成 | 3/3 | Antigravity |
 | [021 打通地图与首条共享规则](issues/021-shared-rules.md) | P1 | <img src="../../docs/board/done.svg" alt="已完成" width="68" height="22"> | 已完成 | 3/3 | Codex |
-| [022 AI 指定试玩状态](issues/022-test-director.md) | P1 | <img src="../../docs/board/progress.svg" alt="进行中" width="68" height="22"> | 待试玩（等 [018](issues/018-lab-boss.md)） | 0/3 | Antigravity |
-| [023 对比试玩与二代实机](issues/023-parity-check.md) | P1 | <img src="../../docs/board/progress.svg" alt="进行中" width="68" height="22"> | 待试玩（等 [018](issues/018-lab-boss.md)） | 0/3 | Antigravity |
-| [024 一键复现常用场景](issues/024-scenario-library.md) | P1 | <img src="../../docs/board/progress.svg" alt="进行中" width="68" height="22"> | 待试玩（等 [018](issues/018-lab-boss.md)） | 0/3 | Antigravity |
+| [022 AI 指定试玩状态](issues/022-test-director.md) | P1 | <img src="../../docs/board/done.svg" alt="已完成" width="68" height="22"> | 已完成 | 3/3 | Antigravity |
+| [023 对比试玩与二代实机](issues/023-parity-check.md) | P1 | <img src="../../docs/board/progress.svg" alt="进行中" width="68" height="22"> | 待试玩 | 0/3 | Antigravity |
+| [024 一键复现常用场景](issues/024-scenario-library.md) | P1 | <img src="../../docs/board/done.svg" alt="已完成" width="68" height="22"> | 已完成 | 3/3 | Antigravity |
 
 ## D · 战斗与寻路
 
@@ -128,13 +128,13 @@
 
 | 工单 | 优先级 | 状态 | 当前阶段 | 验收 | 负责人 |
 |---|:---:|:---:|---|---:|---|
-| [048 积木式地图编辑](issues/048-block-editor.md) | P1 | <img src="../../docs/board/progress.svg" alt="进行中" width="68" height="22"> | 待试玩（等 [017](issues/017-lab-room.md)） | 0/3 | Antigravity |
-| [049 保护人工精修并合并 AI 更新](issues/049-map-roundtrip.md) | P1 | <img src="../../docs/board/progress.svg" alt="进行中" width="68" height="22"> | 待试玩（等 [048](issues/048-block-editor.md)） | 0/3 | Antigravity |
+| [048 积木式地图编辑](issues/048-block-editor.md) | P1 | <img src="../../docs/board/done.svg" alt="已完成" width="68" height="22"> | 已完成 | 3/3 | Antigravity |
+| [049 保护人工精修并合并 AI 更新](issues/049-map-roundtrip.md) | P1 | <img src="../../docs/board/done.svg" alt="已完成" width="68" height="22"> | 已完成 | 3/3 | Antigravity |
 | [050 按地貌编目二代场景资产](issues/050-asset-catalog.md) | P1 | <img src="../../docs/board/done.svg" alt="已完成" width="68" height="22"> | 已完成 | 3/3 | Workbuddy · DeepSeek |
-| [051 中文方块选择器](issues/051-asset-picker.md) | P1 | <img src="../../docs/board/progress.svg" alt="进行中" width="68" height="22"> | 待试玩（等 [048](issues/048-block-editor.md)） | 0/3 | Antigravity |
+| [051 中文方块选择器](issues/051-asset-picker.md) | P1 | <img src="../../docs/board/done.svg" alt="已完成" width="68" height="22"> | 已完成 | 3/3 | Antigravity |
 | [052 大小房与通路检查](issues/052-map-scale.md) | P1 | <img src="../../docs/board/progress.svg" alt="进行中" width="68" height="22"> | 待试玩 | 0/3 | Codex |
-| [053 完整森林主题房](issues/053-forest.md) | P2 | <img src="../../docs/board/progress.svg" alt="进行中" width="68" height="22"> | 待试玩（[等 3 项](DEPENDENCIES.md)） | 0/3 | Antigravity |
-| [054 完整丛林主题房](issues/054-jungle.md) | P2 | <img src="../../docs/board/progress.svg" alt="进行中" width="68" height="22"> | 待试玩（[等 3 项](DEPENDENCIES.md)） | 0/3 | Antigravity |
+| [053 完整森林主题房](issues/053-forest.md) | P2 | <img src="../../docs/board/progress.svg" alt="进行中" width="68" height="22"> | 待试玩（等 [052](issues/052-map-scale.md)） | 0/3 | Antigravity |
+| [054 完整丛林主题房](issues/054-jungle.md) | P2 | <img src="../../docs/board/progress.svg" alt="进行中" width="68" height="22"> | 待试玩（等 [052](issues/052-map-scale.md)） | 0/3 | Antigravity |
 
 ## I · 视觉与结算
 

@@ -21,13 +21,13 @@
 |[015 实机验证离场与隔离](issues/015-isolation-check.md)|[006](issues/006-gear-restore.md)、[007](issues/007-emerald-balance.md)、[008](issues/008-loot-isolation.md)、[009](issues/009-recovery.md)、[010](issues/010-progress-isolation.md)、[011](issues/011-return-world.md)、[012](issues/012-stone-walls.md)、[013](issues/013-enemy-bounds.md)、[014](issues/014-battle-timeout.md)|[006](issues/006-gear-restore.md)、[007](issues/007-emerald-balance.md)、[008](issues/008-loot-isolation.md)、[010](issues/010-progress-isolation.md)、[011](issues/011-return-world.md)、[012](issues/012-stone-walls.md)、[013](issues/013-enemy-bounds.md)、[014](issues/014-battle-timeout.md)|[060](issues/060-run-verification.md)|
 |[016 验证 RiftLab 运行环境](issues/016-lab-feasibility.md)|—|—|[017](issues/017-lab-room.md)、[021](issues/021-shared-rules.md)|
 |[017 独立窗口走动与碰撞](issues/017-lab-room.md)|[016](issues/016-lab-feasibility.md)|—|[018](issues/018-lab-boss.md)、[048](issues/048-block-editor.md)|
-|[018 一键试玩残血 Boss](issues/018-lab-boss.md)|[017](issues/017-lab-room.md)|[017](issues/017-lab-room.md)|[019](issues/019-lab-live-data.md)、[020](issues/020-lab-reload.md)、[022](issues/022-test-director.md)、[023](issues/023-parity-check.md)、[024](issues/024-scenario-library.md)|
-|[019 地图和数值即时生效](issues/019-lab-live-data.md)|[018](issues/018-lab-boss.md)|[018](issues/018-lab-boss.md)|—|
-|[020 代码变更后恢复测试起点](issues/020-lab-reload.md)|[018](issues/018-lab-boss.md)|[018](issues/018-lab-boss.md)|—|
+|[018 一键试玩残血 Boss](issues/018-lab-boss.md)|[017](issues/017-lab-room.md)|—|[019](issues/019-lab-live-data.md)、[020](issues/020-lab-reload.md)、[022](issues/022-test-director.md)、[023](issues/023-parity-check.md)、[024](issues/024-scenario-library.md)|
+|[019 地图和数值即时生效](issues/019-lab-live-data.md)|[018](issues/018-lab-boss.md)|—|—|
+|[020 代码变更后恢复测试起点](issues/020-lab-reload.md)|[018](issues/018-lab-boss.md)|—|—|
 |[021 打通地图与首条共享规则](issues/021-shared-rules.md)|[016](issues/016-lab-feasibility.md)|—|[023](issues/023-parity-check.md)、[052](issues/052-map-scale.md)|
-|[022 AI 指定试玩状态](issues/022-test-director.md)|[018](issues/018-lab-boss.md)|[018](issues/018-lab-boss.md)|—|
-|[023 对比试玩与二代实机](issues/023-parity-check.md)|[018](issues/018-lab-boss.md)、[021](issues/021-shared-rules.md)|[018](issues/018-lab-boss.md)|—|
-|[024 一键复现常用场景](issues/024-scenario-library.md)|[018](issues/018-lab-boss.md)|[018](issues/018-lab-boss.md)|—|
+|[022 AI 指定试玩状态](issues/022-test-director.md)|[018](issues/018-lab-boss.md)|—|—|
+|[023 对比试玩与二代实机](issues/023-parity-check.md)|[018](issues/018-lab-boss.md)、[021](issues/021-shared-rules.md)|—|—|
+|[024 一键复现常用场景](issues/024-scenario-library.md)|[018](issues/018-lab-boss.md)|—|—|
 |[025 持续追踪导航与卡墙](issues/025-nav-trace.md)|[001](issues/001-live-telemetry.md)|—|[026](issues/026-pathfinding.md)|
 |[026 修复近战绕障与远程后撤](issues/026-pathfinding.md)|[025](issues/025-nav-trace.md)|[025](issues/025-nav-trace.md)|[060](issues/060-run-verification.md)|
 |[027 掩体挡箭、挡网与防跳墙](issues/027-cover.md)|—|—|[060](issues/060-run-verification.md)|
@@ -51,13 +51,13 @@
 |[045 开局选装手柄导航](issues/045-pad-loadout.md)|—|—|[046](issues/046-pad-rewards.md)、[047](issues/047-pad-routes.md)、[056](issues/056-ui-style.md)|
 |[046 奖励和装备比较手柄操作](issues/046-pad-rewards.md)|[045](issues/045-pad-loadout.md)|[045](issues/045-pad-loadout.md)|[060](issues/060-run-verification.md)|
 |[047 分支与弹窗手柄返回](issues/047-pad-routes.md)|[038](issues/038-branching.md)、[045](issues/045-pad-loadout.md)|[038](issues/038-branching.md)、[045](issues/045-pad-loadout.md)|[060](issues/060-run-verification.md)|
-|[048 积木式地图编辑](issues/048-block-editor.md)|[017](issues/017-lab-room.md)|[017](issues/017-lab-room.md)|[049](issues/049-map-roundtrip.md)、[051](issues/051-asset-picker.md)|
-|[049 保护人工精修并合并 AI 更新](issues/049-map-roundtrip.md)|[048](issues/048-block-editor.md)|[048](issues/048-block-editor.md)|[053](issues/053-forest.md)、[054](issues/054-jungle.md)|
+|[048 积木式地图编辑](issues/048-block-editor.md)|[017](issues/017-lab-room.md)|—|[049](issues/049-map-roundtrip.md)、[051](issues/051-asset-picker.md)|
+|[049 保护人工精修并合并 AI 更新](issues/049-map-roundtrip.md)|[048](issues/048-block-editor.md)|—|[053](issues/053-forest.md)、[054](issues/054-jungle.md)|
 |[050 按地貌编目二代场景资产](issues/050-asset-catalog.md)|[003](issues/003-game-index.md)|—|[051](issues/051-asset-picker.md)|
-|[051 中文方块选择器](issues/051-asset-picker.md)|[048](issues/048-block-editor.md)、[050](issues/050-asset-catalog.md)|[048](issues/048-block-editor.md)|[053](issues/053-forest.md)、[054](issues/054-jungle.md)|
+|[051 中文方块选择器](issues/051-asset-picker.md)|[048](issues/048-block-editor.md)、[050](issues/050-asset-catalog.md)|—|[053](issues/053-forest.md)、[054](issues/054-jungle.md)|
 |[052 大小房与通路检查](issues/052-map-scale.md)|[021](issues/021-shared-rules.md)|—|[053](issues/053-forest.md)、[054](issues/054-jungle.md)|
-|[053 完整森林主题房](issues/053-forest.md)|[049](issues/049-map-roundtrip.md)、[051](issues/051-asset-picker.md)、[052](issues/052-map-scale.md)|[049](issues/049-map-roundtrip.md)、[051](issues/051-asset-picker.md)、[052](issues/052-map-scale.md)|—|
-|[054 完整丛林主题房](issues/054-jungle.md)|[049](issues/049-map-roundtrip.md)、[051](issues/051-asset-picker.md)、[052](issues/052-map-scale.md)|[049](issues/049-map-roundtrip.md)、[051](issues/051-asset-picker.md)、[052](issues/052-map-scale.md)|—|
+|[053 完整森林主题房](issues/053-forest.md)|[049](issues/049-map-roundtrip.md)、[051](issues/051-asset-picker.md)、[052](issues/052-map-scale.md)|[052](issues/052-map-scale.md)|—|
+|[054 完整丛林主题房](issues/054-jungle.md)|[049](issues/049-map-roundtrip.md)、[051](issues/051-asset-picker.md)、[052](issues/052-map-scale.md)|[052](issues/052-map-scale.md)|—|
 |[055 裂隙背景与光照修整](issues/055-rift-sky.md)|—|—|—|
 |[056 统一界面视觉和选装页面](issues/056-ui-style.md)|[045](issues/045-pad-loadout.md)|[045](issues/045-pad-loadout.md)|—|
 |[057 战斗 HUD 信息层级](issues/057-hud.md)|—|—|—|

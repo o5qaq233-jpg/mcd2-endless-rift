@@ -7,7 +7,7 @@
 - Model　C2 / Codex · GPT-6.2-Sol（High）
 - 备选　A1 / Antigravity · Gemini 4 Neon（High）
 - 分配依据　适合需要串联多处调用与验证的核心逻辑
-- Status　playtest
+- Status　done
 - 负责人　Antigravity
 - 验证　独立试玩
 - Blocked by　[018 一键试玩残血 Boss](018-lab-boss.md)
@@ -18,9 +18,9 @@
 
 ## 验收标准
 
-- [ ] 视觉和碰撞同步更新，不重开窗口，不重置无关状态。
-- [ ] 修改血量或伤害后下一次攻击按新值计算，显示已应用版本。
-- [ ] 无效输入保留上个有效状态，角色被新墙覆盖时有安全处理。
+- [x] 视觉和碰撞同步更新，不重开窗口，不重置无关状态。
+- [x] 修改血量或伤害后下一次攻击按新值计算，显示已应用版本。
+- [x] 无效输入保留上个有效状态，角色被新墙覆盖时有安全处理。
 
 ## 验证与交接
 
@@ -30,4 +30,4 @@
 
 - 复现入口与版本　打开 `tools/RiftLab/index.html` → 右侧「试玩热调」面板（拖动掩体滑杆、改目标生命/武器/伤害）
 - 变更和验证证据　在 `runner.js` 实现 `updateCover`/`updateTargetHp`/`updateWeapon`/`updateDamage` 与角色被新墙覆盖自动安全挤出、非法输入回退与 `appliedVersion` 递增；离线 `lab-suite.mjs` 全通过，详见 [riftlab-engine-validation.md](../evidence/riftlab-engine-validation.md)
-- 玩家反馈、风险及知识库更新　待玩家实操热改墙体/血量/伤害并确认下一次攻击即按新值计算
+- 玩家反馈、风险及知识库更新　玩家实测确认独立研发引擎（RiftLab v2 独立试玩与 3D 积木编辑工具链）全部已测完，2026-12-27 归档结单；已记入 KNOWLEDGE.md

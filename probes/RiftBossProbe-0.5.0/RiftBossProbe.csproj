@@ -1,0 +1,11 @@
+<Project Sdk="NeoRuneExtended.Sdk/1.2.0">
+  <PropertyGroup>
+    <NeoRuneInstall>false</NeoRuneInstall>
+    <NeoRuneLiveTuning>false</NeoRuneLiveTuning>
+    <NeoRuneModName>RiftBossProbe</NeoRuneModName>
+    <NeoRuneModTitle>Endless Rift 0.5.0</NeoRuneModTitle>
+    <Version>0.5.0</Version>
+    <NeoRuneModDescription>Endless Rift 0.5.0: fixes Creeper death crash, UI menu audio ducking, reward gamepad navigation, Room 8 return/gear leak, adds test-character plain-sword reset, and streamlines codebase by over 50%.</NeoRuneModDescription>
+    <NuGetAudit>false</NuGetAudit>
+  </PropertyGroup>
+</Project>
