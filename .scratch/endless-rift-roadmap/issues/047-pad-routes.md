@@ -7,8 +7,8 @@
 - Model　C3 / Codex · GPT-6.2-Sol（Medium）
 - 备选　D1 / Workbuddy · DeepSeek-V4.1-Flash (1214)（High）
 - 分配依据　适合范围明确的工程实现与测试
-- Status　ready-for-agent
-- 负责人　待认领
+- Status　playtest
+- 负责人　Antigravity
 - 验证　二代实机
 - Blocked by　[038 只展示当前可选路线](038-branching.md)、[045 开局选装手柄导航](045-pad-loadout.md)
 
@@ -28,6 +28,6 @@
 
 范围仅限本单交付。发现额外问题时记录关联编号，避免捎带修改其他功能。
 
-- 复现入口与版本　待补
-- 变更和验证证据　待补
-- 玩家反馈、风险及知识库更新　待补
+- 复现入口与版本　`probes/RiftBossProbe-0.4.9/` + `release/RiftBossProbe-0.4.9/`，详见 [0.4.9 手柄验证记录](../evidence/049-gamepad-ui.md)
+- 变更和验证证据　在 `RiftRewardMenu` 内统一路线门（普通关 2 门 ↔ 首领前 1 门动态网格重连，过期 `door:1` 焦点自动夹紧到合法 `door:0`）与覆盖层二级弹窗栈（装备对比弹窗、退出远征二次确认弹窗）；弹窗激活期间锁死主层焦点防漏焦，关闭弹窗时通过 `Handled()` + 0.18s 反穿透保护窗吸收同帧按键并精确还原先前焦点；主层按手柄 B 唤起默认聚焦「返回」的退出确认弹窗避免静默关死 `RewardWait`；`.NET 10` Release 编译打包 0 错误，`Auto049Gamepad`（57 项，含连续 3 次开关与键鼠混用）与 `Auto049Unified` 全通过。
+- 玩家反馈、风险及知识库更新　待玩家在测试角色二代实机检验第 2 关双门、第 3 关首领单门与二级弹窗反复开关及键鼠混用表现；已登记至 `KNOWLEDGE.md`。

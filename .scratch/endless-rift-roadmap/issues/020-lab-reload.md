@@ -7,8 +7,8 @@
 - Model　C1 / Codex · GPT-6.3-Astra（High）
 - 备选　A1 / Antigravity · Gemini 4 Neon（High）
 - 分配依据　适合高风险状态恢复、原生接口或跨环境疑难问题
-- Status　ready-for-agent
-- 负责人　待认领
+- Status　playtest
+- 负责人　Antigravity
 - 验证　独立试玩
 - Blocked by　[018 一键试玩残血 Boss](018-lab-boss.md)
 
@@ -28,6 +28,6 @@
 
 范围仅限本单交付。发现额外问题时记录关联编号，避免捎带修改其他功能。
 
-- 复现入口与版本　待补
-- 变更和验证证据　待补
-- 玩家反馈、风险及知识库更新　待补
+- 复现入口与版本　运行 `powershell -ExecutionPolicy Bypass -File tools/RiftLab/start-lab.ps1` 后编辑并保存 `tools/RiftLab/combat-rules.js`
+- 变更和验证证据　新增零依赖 `tools/RiftLab/server.mjs`（`fs.watch` + VM 语法校验 + SSE 单订阅热推 + `X-RiftLab-Fallback: last-good` 错误保底）；离线 `lab-suite.mjs` 已实测热重载自动回 1 HP 初始起点、语法报错保留旧版与恢复，详见 [riftlab-engine-validation.md](../evidence/riftlab-engine-validation.md)
+- 玩家反馈、风险及知识库更新　待玩家亲自改一次规则并观察自动回到 1 HP 起点再试一击

@@ -7,8 +7,8 @@
 - Model　C2 / Codex · GPT-6.2-Sol（High）
 - 备选　A1 / Antigravity · Gemini 4 Neon（High）
 - 分配依据　适合需要串联多处调用与验证的核心逻辑
-- Status　ready-for-agent
-- 负责人　待认领
+- Status　playtest
+- 负责人　Antigravity
 - 验证　独立试玩
 - Blocked by　[048 积木式地图编辑](048-block-editor.md)
 
@@ -28,6 +28,6 @@ AI 生成地图后可手工改动，局部再生成时保留锁定区域。
 
 范围仅限本单交付。发现额外问题时记录关联编号，避免捎带修改其他功能。
 
-- 复现入口与版本　待补
-- 变更和验证证据　待补
-- 玩家反馈、风险及知识库更新　待补
+- 复现入口与版本　打开 `tools/RiftLab/index.html` →「积木锁定」页 →「加载手工桥梁示范」→「AI 局部重生成周边森林（预览差异）」
+- 变更和验证证据　在 `tools/RiftLab/map-roundtrip.js` 实现稳定 `blockId`、人工来源识别与锁定、AI 更新差异预览（新增/删除/冲突高亮）、取消严格零副作用（预览不自增全局序号）、应用保护全部锁定块并压入撤销栈；离线 `lab-suite.mjs` 已验证 5 块锁定木桥在重生成与保存重开后 100% 一致，详见 [riftlab-engine-validation.md](../evidence/riftlab-engine-validation.md)
+- 玩家反馈、风险及知识库更新　待玩家实操桥梁锁定 + 预览/取消/应用/撤销完整回环

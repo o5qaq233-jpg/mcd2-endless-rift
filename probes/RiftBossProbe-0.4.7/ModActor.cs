@@ -106,7 +106,8 @@ public class RiftBossProbeHud : ScreenWidget
     {
         var widget = UWidgetBlueprintLibrary.Create(context, Unreal.ClassOf<RiftBossProbeHud>(), World.PlayerController(context)) as RiftBossProbeHud;
         if (widget == null || !widget.Build()) return null;
-        widget.ShowAt(new FVector2D { X = 0, Y = 96 }, new FVector2D { X = 0.5f, Y = 0 }, ScreenWidget.UnderGameUI);
+        // 057: Positioned at top-center Y=88 to preserve vanilla health bar & bottom prompt space
+        widget.ShowAt(new FVector2D { X = 0, Y = 88 }, new FVector2D { X = 0.5f, Y = 0 }, ScreenWidget.UnderGameUI);
         return widget;
     }
 
@@ -157,6 +158,8 @@ public class RiftBossProbeHud : ScreenWidget
 [ModSetting.EventButton("OpenRewardMenu", "手动打开当前过关三选一/双门界面（清关后自动弹出）", ButtonText = "打开选卡/选门UI")]
 [ModSetting.EventButton("ToggleEndlessMode", "切换无尽模式（打通8关后继续进入第2+区段）", ButtonText = "切换无尽模式")]
 [ModSetting.EventButton("ExchangeSigils60", "营地兑换：60印记定向部位（写入独立模组存档）", ButtonText = "60印记兑换")]
+[ModSetting.EventButton("ToggleHudDebug", "057 HUD：切换是否显示底部调试信息行（默认隐藏）", ButtonText = "切换HUD调试信息")]
+[ModSetting.EventButton("ToggleFeedbackMute", "064 视听反馈：切换静音模式（静音时保留视觉提示）", ButtonText = "切换裂隙音效静音")]
 [ModSetting.EventButton("ExitRift", "退出裂隙并返回主世界，请核对背包与绿宝石", ButtonText = "退出并回主世界")]
 [ModSetting.EventButton("BossStop", "立即停止当前裂隙并清理全部敌人", ButtonText = "停止并清理")]
 
@@ -283,6 +286,9 @@ public partial class ModActor : AActor, IModSettings
     RiftLootGuard lootGuard;
     RiftEnemyRoster enemyRoster;
     RiftFinalBoss finalBoss;
+    RiftAtmosphereGuard atmosphereGuard;
+    RiftHudFormatter hudFormatter;
+    RiftFeedbackDirector feedbackDirector;
     List<FVector> activeWaveSpawnPoints;
     string activeCompositionId = "none";
     bool r8TargetBossPassed;
@@ -867,30 +873,85 @@ public partial class ModActor : AActor, IModSettings
         return issue;
     }
 
+    RiftAtmosphereGuard EnsureAtmosphereGuard()
+    {
+        if (atmosphereGuard == null || !UKismetSystemLibrary.IsValid(atmosphereGuard))
+        {
+            atmosphereGuard = UGameplayStatics.SpawnObject(Unreal.ClassOf<RiftAtmosphereGuard>(), this) as RiftAtmosphereGuard;
+        }
+        return atmosphereGuard;
+    }
+
+    RiftHudFormatter EnsureHudFormatter()
+    {
+        if (hudFormatter == null || !UKismetSystemLibrary.IsValid(hudFormatter))
+        {
+            hudFormatter = UGameplayStatics.SpawnObject(Unreal.ClassOf<RiftHudFormatter>(), this) as RiftHudFormatter;
+        }
+        return hudFormatter;
+    }
+
+    RiftFeedbackDirector EnsureFeedbackDirector()
+    {
+        if (feedbackDirector == null || !UKismetSystemLibrary.IsValid(feedbackDirector))
+        {
+            feedbackDirector = UGameplayStatics.SpawnObject(Unreal.ClassOf<RiftFeedbackDirector>(), this) as RiftFeedbackDirector;
+        }
+        return feedbackDirector;
+    }
+
     void UpdateHud()
     {
         if (stopped) return;
-        if (hud == null) hud = RiftBossProbeHud.Open(this);
+        var fmt = EnsureHudFormatter();
+        // 057: Strictly enforce single HUD instance (never duplicate panels on re-enter)
+        if (hud == null || !UKismetSystemLibrary.IsValid(hud))
+        {
+            hud = RiftBossProbeHud.Open(this);
+            if (hud != null && fmt != null) fmt.RecordPanelOpened();
+        }
         if (hud == null) return;
         if ((state == Completed || state == Halted) && saved != "")
         {
-            hud.SetStatus(saved);
+            hud.SetStatus(RiftHudFormatter.ClampText(saved, RiftHudFormatter.MaxLineChars));
             return;
         }
         ApplyHudBiomeAccent();
-        var arm = EnsureArmory();
+        var fb = EnsureFeedbackDirector();
+        string cueText = fb != null ? fb.LastVisualCue : "";
         if (heroInRiftMap || allowMultiRun)
         {
-            string kindCn = IsBossRoom(roundNo) ? "首领战" : ("第 " + Num(waveIndex) + "/" + Num(wavesInRoom) + " 波");
-            string armMode = (arm != null && arm.SessionActive) ? (arm.ActiveMode == "copy" ? "自带复制" : arm.ActiveMode) : "待激活";
-            int armCnt = arm != null ? arm.RiftOwnedUids.Count : 0;
-            int petCnt = arm != null ? arm.EquippedPetTalismans : 0;
-            string compTag = activeCompositionId != "none" ? (" · 敌群:" + activeCompositionId) : "";
-            string fbNote = (RoomSlotInSector(roundNo) == 8 && r8FallbackUsed) ? " [降级女巫·未计目标首领]" : "";
-            string s = "【无尽裂隙 0.4.7】第 " + Num(roundNo) + "/" + Num(ActiveRoomLimit()) + " 关 · " + RoomName(roundNo) + " · " + kindCn + compTag + fbNote + "  |  剩余敌人：" + Num(activeEnemies.Count) + "/" + Num(expectedWaveSpawnCount) + "\n";
-            s += "独立装备库：" + armMode + "（" + Num(armCnt) + "件 · 宠物护符" + Num(petCnt) + "） |  倍率：" + HpText(currentAppliedMul) + "x  |  图腾：" + Num(totemCount) + "/1  |  碎片：" + Num(shards) + "  |  印记：" + Num(sigils) + "\n";
-            s += "生命：" + HpText(lastHeroHealth) + "  |  已清房间：" + Num(clearedRooms) + "  |  积分：" + Num(virtualScore) + "  |  状态：" + (state == RewardWait ? "等待选卡/选门" : (state == LoadoutWait ? "等待选装" : (heroInRiftMap ? "裂隙激战中" : "准备进入裂隙")));
-            hud.SetStatus(s);
+            if (fmt != null)
+            {
+                string formatted = fmt.FormatCombatHud(
+                    roundNo,
+                    ActiveRoomLimit(),
+                    RoomSlotInSector(roundNo),
+                    RoomName(roundNo),
+                    IsBossRoom(roundNo),
+                    false,
+                    -1,
+                    state == LoadoutWait,
+                    state == RewardWait,
+                    waveIndex,
+                    wavesInRoom,
+                    activeEnemies.Count,
+                    expectedWaveSpawnCount,
+                    shards,
+                    totemCount,
+                    currentAppliedMul,
+                    clearedRooms,
+                    r8FallbackUsed,
+                    activeCompositionId,
+                    stateText,
+                    cueText);
+                hud.SetStatus(formatted);
+                return;
+            }
+        }
+        if (fmt != null && !fmt.ShowDebugInfo)
+        {
+            hud.SetStatus(RiftHudFormatter.ClampText("无尽裂隙 · 准备就绪（按 Mods 菜单进入）", RiftHudFormatter.MaxLineChars));
             return;
         }
         string kindText = IsBossRoom(roundNo) ? "BOSS" : "MOBS";
@@ -901,9 +962,15 @@ public partial class ModActor : AActor, IModSettings
 
     void HideHud()
     {
-        if (hud == null) return;
-        hud.Hide();
+        if (hud != null && UKismetSystemLibrary.IsValid(hud))
+        {
+            hud.Hide();
+        }
         hud = null;
+        if (hudFormatter != null && UKismetSystemLibrary.IsValid(hudFormatter))
+        {
+            hudFormatter.RecordPanelClosed();
+        }
     }
 
     float LegacyHealth(ABaseCharacter character)
@@ -1110,6 +1177,8 @@ public partial class ModActor : AActor, IModSettings
                 {
                     waveKilledCount++;
                     newlyDead.Add(foe);
+                    var fbKill1 = EnsureFeedbackDirector();
+                    if (fbKill1 != null) fbKill1.TriggerKill(this, roomSafeFloorLocation, IsBossRoom(roundNo), "r" + Num(roundNo) + "_w" + Num(waveIndex) + "_k" + Num(waveKilledCount), World.RealTime(this));
                 }
                 else
                 {
@@ -1126,6 +1195,8 @@ public partial class ModActor : AActor, IModSettings
             {
                 waveKilledCount++;
                 newlyDead.Add(foe);
+                var fbKill2 = EnsureFeedbackDirector();
+                if (fbKill2 != null) fbKill2.TriggerKill(this, foe.K2_GetActorLocation(), IsBossRoom(roundNo), "r" + Num(roundNo) + "_w" + Num(waveIndex) + "_k" + Num(waveKilledCount), World.RealTime(this));
             }
         }
         foreach (var d in newlyDead)
@@ -1809,52 +1880,23 @@ public partial class ModActor : AActor, IModSettings
     /// </summary>
     void ApplyRiftDimensionLighting(FVector roomCenter, int roomSlot)
     {
-        if (riftLightingVolume == null || !UKismetSystemLibrary.IsValid(riftLightingVolume))
+        var atm = EnsureAtmosphereGuard();
+        if (atm != null)
         {
-            riftLightingVolume = World.Spawn(this, Unreal.ClassOf<ABlendableLightingVolume>(), roomCenter) as ABlendableLightingVolume;
+            dimensionLightingActive = atm.ApplyLighting(this, roomCenter, roomSlot);
+            return;
         }
-        if (riftLightingVolume != null && UKismetSystemLibrary.IsValid(riftLightingVolume))
-        {
-            riftLightingVolume.bUnbound = true;
-            riftLightingVolume.Priority = 1000f;
-            riftLightingVolume.BlendWeight = 1.0f;
-            riftLightingVolume.BlendRadius = 0f;
-            string presetTag = (roomSlot == 4 || roomSlot == 8) ? "SW.Lighting.DeepDark" : "SW.Lighting.DeepDark.Amethyst";
-            riftLightingVolume.AreaPreset = GameUI.Tag(presetTag);
-            riftLightingVolume.bEnabled = true;
-            dimensionLightingActive = true;
-        }
-
-        if (riftPostProcessVolume == null || !UKismetSystemLibrary.IsValid(riftPostProcessVolume))
-        {
-            riftPostProcessVolume = World.Spawn(this, Unreal.ClassOf<APostProcessVolume>(), roomCenter) as APostProcessVolume;
-        }
-        if (riftPostProcessVolume != null && UKismetSystemLibrary.IsValid(riftPostProcessVolume))
-        {
-            riftPostProcessVolume.bUnbound = true;
-            riftPostProcessVolume.Priority = 950f;
-            riftPostProcessVolume.BlendWeight = 0.65f;
-            var pp = riftPostProcessVolume.Settings;
-            pp.bOverride_VignetteIntensity = true;
-            pp.VignetteIntensity = 0.48f;
-            riftPostProcessVolume.Settings = pp;
-            riftPostProcessVolume.bEnabled = true;
-        }
+        dimensionLightingActive = false;
     }
 
     void ClearRiftDimensionLighting()
     {
-        if (riftLightingVolume != null && UKismetSystemLibrary.IsValid(riftLightingVolume))
+        if (atmosphereGuard != null && UKismetSystemLibrary.IsValid(atmosphereGuard))
         {
-            riftLightingVolume.bEnabled = false;
-            riftLightingVolume.K2_DestroyActor();
+            atmosphereGuard.ClearAllLighting(true);
+            if (sessionKey != "") WriteFile(atmosphereGuard.BuildTelemetryMarker(sessionKey, runNumber, cameraSnapCount));
         }
         riftLightingVolume = null;
-        if (riftPostProcessVolume != null && UKismetSystemLibrary.IsValid(riftPostProcessVolume))
-        {
-            riftPostProcessVolume.bEnabled = false;
-            riftPostProcessVolume.K2_DestroyActor();
-        }
         riftPostProcessVolume = null;
         dimensionLightingActive = false;
     }
@@ -2137,37 +2179,19 @@ public partial class ModActor : AActor, IModSettings
     }
 
     /// <summary>
-    /// Plays authentic MCD2 native mob-spawn visuals & audio:
-    /// 1) GameplayCue.SW.HandleOnSpawnEffects (GCN_Generic_OnSpawn -> NS_Pre_Spawn_Circle ground ring)
-    /// 2) /Game/Spicewood/FX/Mob/NS_GenericMobSpawn Niagara burst
-    /// 3) /Game/Spicewood/Audio/Wwise/Events/SpiceWood/Mobs/Mob_spawn/Spawn/sfx_mob_spawn_medium/large_Play
+    /// 064 · Plays managed MCD2 native mob-spawn visuals & audio with dedup, concurrency cap, canonical lowercase Spicewood paths & muted visual preservation.
     /// </summary>
     void PlayNativeMobSpawnFx(AActor mob, FVector loc, bool isBoss)
     {
-        if (mob != null && UKismetSystemLibrary.IsValid(mob))
+        var fb = EnsureFeedbackDirector();
+        if (fb != null)
         {
-            var cueTag = GameUI.Tag("GameplayCue.SW.HandleOnSpawnEffects");
-            UGameplayCueFunctionLibrary.ExecuteGameplayCueOnActor(mob, cueTag, new FGameplayCueParameters { OriginalTag = cueTag });
-        }
-        var spawnVfx = Unreal.ObjectAt<UNiagaraSystem>("/Game/Spicewood/FX/Mob/NS_GenericMobSpawn.NS_GenericMobSpawn");
-        if (spawnVfx != null)
-        {
-            UNiagaraFunctionLibrary.SpawnSystemAtLocation(
-                this, spawnVfx, loc, new FRotator(),
-                new FVector { X = 1.0, Y = 1.0, Z = 1.0 },
-                true, true, ENCPoolMethod.None, true
-            );
-        }
-        var spawnSfx = isBoss
-            ? Unreal.ObjectAt<UAkAudioEvent>("/Game/Spicewood/Audio/Wwise/Events/SpiceWood/Mobs/Mob_spawn/Spawn/sfx_mob_spawn_large_Play.sfx_mob_spawn_large_Play")
-            : Unreal.ObjectAt<UAkAudioEvent>("/Game/Spicewood/Audio/Wwise/Events/SpiceWood/Mobs/Mob_spawn/Spawn/sfx_mob_spawn_medium_Play.sfx_mob_spawn_medium_Play");
-        if (spawnSfx != null)
-        {
-            UMSAudioStatics.PostEventAtLocation(
-                this, spawnSfx,
-                GameUI.Tag("SW.Audio.Category.Mob.Hostile.Type1.Spawn"),
-                loc, new FRotator()
-            );
+            string key = "r" + Num(roundNo) + "_w" + Num(waveIndex) + "_m" + Num(nativeMobSpawnFxCount);
+            if (fb.TriggerSpawn(this, mob, loc, isBoss, key, World.RealTime(this)))
+            {
+                nativeMobSpawnFxCount++;
+            }
+            return;
         }
         nativeMobSpawnFxCount++;
     }
@@ -2262,6 +2286,12 @@ public partial class ModActor : AActor, IModSettings
                 {
                     heroInRiftMap = true;
                     activeMapSource = "whitebox";
+                    var fbTp = EnsureFeedbackDirector();
+                    if (fbTp != null)
+                    {
+                        fbTp.StopAllFeedback(this);
+                        fbTp.TriggerTeleport(this, entrySpot, true, "enter_r" + Num(room) + "_" + Num(runNumber), World.RealTime(this));
+                    }
                     ApplyRiftDimensionLighting(roomCenter, roomSlot);
                     ActivateRiftNavigation(hero, roomCenter);
                     StartNavReport();
@@ -2347,6 +2377,15 @@ public partial class ModActor : AActor, IModSettings
             ? "【本关强化已锁定】已跳过本关三选一（当前倍率：" + HpText(currentAppliedMul) + "x）"
             : ("【本关强化已锁定】已领取：" + GetCardLabel(pick) + gearSuffix + "（倍率 " + HpText(beforeMul) + "x → " + HpText(currentAppliedMul) + "x）");
         WriteFile("RGC046_" + sessionKey + "_" + Num(runNumber) + "_r" + Num(roundNo) + "_" + (cardIsBossOffer ? "boss" : "normal") + "_p" + Num(pick) + "_" + cardId + "_rr" + (rerollUsedThisRoom ? "1" : "0") + ".png");
+        if (pick > 0)
+        {
+            var fbUp = EnsureFeedbackDirector();
+            if (fbUp != null)
+            {
+                var upLoc = heroNow != null ? heroNow.K2_GetActorLocation() : roomSafeFloorLocation;
+                fbUp.TriggerUpgrade(this, upLoc, GetCardLabel(pick), "card_r" + Num(roundNo) + "_p" + Num(pick), World.RealTime(this));
+            }
+        }
         WriteLedgerMarker();
         Say(lastClaimedCardBanner, 5f);
         UpdateHud();
@@ -2453,6 +2492,12 @@ public partial class ModActor : AActor, IModSettings
         if (arenaBuilder != null && UKismetSystemLibrary.IsValid(arenaBuilder)) arenaBuilder.ClearArena();
         if (lootGuard != null && lootGuard.SessionActive) lootGuard.EndRiftSession();
         if (finalBoss != null) finalBoss.EndEncounter();
+        if (feedbackDirector != null && UKismetSystemLibrary.IsValid(feedbackDirector))
+        {
+            feedbackDirector.StopAllFeedback(this);
+            if (sessionKey != "") WriteFile(feedbackDirector.BuildTelemetryMarker(sessionKey, runNumber));
+        }
+        HideHud();
         heroInRiftMap = false;
         activeMapSource = "overworld";
         riftMapRequested = false;
@@ -2490,6 +2535,8 @@ public partial class ModActor : AActor, IModSettings
         bool landed = moved && dx * dx + dy * dy < 22500.0 && dz > -100.0 && dz < 100.0 && GroundNear(hero, pos);
         if (landed)
         {
+            var fbRet = EnsureFeedbackDirector();
+            if (fbRet != null) fbRet.TriggerTeleport(this, pos, false, "return_" + Num(runNumber) + "_" + Num(returnAttempts), now);
             SeedHeroSafePositions(hero, pos);
             ReleaseRoom();
         }
@@ -3663,6 +3710,28 @@ public partial class ModActor : AActor, IModSettings
         if (id == "BossRestart" || id == "EnterRift") { startMode = "hero"; selectedPreset = "copy"; RequestRestart(true); return; }
         if (id == "DirectEnterRift") { startMode = "hero"; selectedPreset = "copy"; RequestRestart(false); return; }
         if (id == "OpenRewardMenu") { if (heroInRiftMap && (state == RewardWait || cardOfferOpen)) OpenRewardMenuUi(); else Say("当前不在过关奖励阶段", 4f); return; }
+        if (id == "ToggleHudDebug")
+        {
+            var fmtDbg = EnsureHudFormatter();
+            if (fmtDbg != null)
+            {
+                fmtDbg.ShowDebugInfo = !fmtDbg.ShowDebugInfo;
+                Say("HUD 调试信息：" + (fmtDbg.ShowDebugInfo ? "已显示" : "已隐藏"), 4f);
+                UpdateHud();
+            }
+            return;
+        }
+        if (id == "ToggleFeedbackMute")
+        {
+            var fbMute = EnsureFeedbackDirector();
+            if (fbMute != null)
+            {
+                fbMute.MuteAudio = !fbMute.MuteAudio;
+                Say("裂隙反馈音效：" + (fbMute.MuteAudio ? "已静音（保留视觉提示）" : "已开启"), 4f);
+                UpdateHud();
+            }
+            return;
+        }
         if (id == "ToggleEndlessMode") { endlessMode = !endlessMode; Say("无尽模式：" + (endlessMode ? "已开启（最高32关/4区段）" : "标准8关模式"), 5f); UpdateHud(); return; }
         if (id == "ChooseDoorLeft") { chosenDoor = 0; Say("下一关路线：左门 (" + doorLeftBiome + ")", 4f); UpdateHud(); return; }
         if (id == "ChooseDoorRight") { chosenDoor = 1; Say("下一关路线：右门 (" + doorRightBiome + ")", 4f); UpdateHud(); return; }

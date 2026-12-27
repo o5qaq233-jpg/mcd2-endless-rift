@@ -7,8 +7,8 @@
 - Model　A1 / Antigravity · Gemini 4 Neon（High）
 - 备选　C1 / Codex · GPT-6.3-Astra（High）
 - 分配依据　适合跨模块分析、运行环境设计与三维视觉验证
-- Status　ready-for-agent
-- 负责人　待认领
+- Status　playtest
+- 负责人　Antigravity
 - 验证　二代实机
 - Blocked by　[049 保护人工精修并合并 AI 更新](049-map-roundtrip.md)、[051 中文方块选择器](051-asset-picker.md)、[052 大小房与通路检查](052-map-scale.md)
 
@@ -28,6 +28,6 @@
 
 范围仅限本单交付。发现额外问题时记录关联编号，避免捎带修改其他功能。
 
-- 复现入口与版本　待补
-- 变更和验证证据　待补
-- 玩家反馈、风险及知识库更新　待补
+- 复现入口与版本　打开 `tools/RiftLab/index.html` →「引擎对照」页点击「054 丛林主题房」（或在「场景指令」选择 `054 丛林主题房 · 蔓藤双路遗迹`），可切「实战引擎 v2」分别体验北道远程与南道近战包抄；离线校验：`node tools/RiftLab/theme-rooms-check.mjs`
+- 变更和验证证据　新增 `tools/RiftLab/theme-rooms.js`（`T54-JungleRuins`，4600×3600，19 块 1.2.2.0 实证丛林/遗迹资产）与报告 [053-054-theme-rooms.md](../evidence/053-054-theme-rooms.md)；离线证明封死南半场北道仍独立 A* 贯通、封死北半场南道仍独立 A* 贯通、北道长距远程视线畅通而中央遗迹阻断直射、近战卫道士绕障包抄及中央祭坛锁定防 AI 覆盖（`THEME_ROOMS_CHECK_OK`）
+- 玩家反馈、风险及知识库更新　待玩家人工编辑后在二代 1.2.2.0 实机完成丛林房战斗与切房，补记实机遮挡观感与性能表现

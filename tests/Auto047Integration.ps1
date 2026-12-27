@@ -113,9 +113,19 @@ var foe = NewBoss(startMax, "Foe_" + req.Tag.Replace(".", "_"));
             });
 '@
 
+$stubs = $stubs -replace 'public class UNiagaraComponent : UObject \{\}', 'public class UNiagaraComponent : UActorComponent {}'
+$stubs = $stubs -replace 'public static int PostEventAtLocation\(UObject ctx, UAkAudioEvent ev, FGameplayTag cat, FVector loc, FRotator rot\)\r?\n    \{\r?\n        if \(ev != null\) PostedEvents\.Add\(ev\.AssetPath\);\r?\n        return 1;\r?\n    \}', @'
+public static int PostEventAtLocation(UObject ctx, UAkAudioEvent ev, FGameplayTag cat, FVector loc, FRotator rot)
+    {
+        if (ev != null) PostedEvents.Add(ev.AssetPath);
+        return PostedEvents.Count;
+    }
+    public static void StopPlayingID(int id, AActor actor, float fade) {}
+'@
+
 $probeDir = Resolve-Path "$PSScriptRoot/../probes/RiftBossProbe-0.4.7"
 $src = ""
-foreach ($f in @("RiftArenaBuilder.cs", "RiftArmory.cs", "RiftBaseline.cs", "RiftLootGuard.cs", "RiftEnemyRoster.cs", "RiftFinalBoss.cs", "RiftMenus.cs", "RiftWaveDirector.cs", "ModActor.cs")) {
+foreach ($f in @("RiftArenaBuilder.cs", "RiftArmory.cs", "RiftBaseline.cs", "RiftLootGuard.cs", "RiftEnemyRoster.cs", "RiftFinalBoss.cs", "RiftAtmosphereGuard.cs", "RiftHudFormatter.cs", "RiftFeedbackDirector.cs", "RiftMenus.cs", "RiftWaveDirector.cs", "ModActor.cs")) {
     $src += (Get-Content -LiteralPath (Join-Path $probeDir $f) -Raw -Encoding UTF8) + "`n"
 }
 $src = $src -replace '(?m)^using .*\r?\n', ''

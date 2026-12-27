@@ -1,0 +1,11 @@
+<Project Sdk="NeoRuneExtended.Sdk/1.2.0">
+  <PropertyGroup>
+    <NeoRuneInstall>false</NeoRuneInstall>
+    <NeoRuneLiveTuning>false</NeoRuneLiveTuning>
+    <NeoRuneModName>RiftBossProbe</NeoRuneModName>
+    <NeoRuneModTitle>Endless Rift 0.4.9</NeoRuneModTitle>
+    <Version>0.4.9</Version>
+    <NeoRuneModDescription>Endless Rift 0.4.9: fixes O(N^2) combat PPT lag, removes Room 3 repeated Witches, expands Soul Knight-style 18-card weapon/artifact/totem reward pool with zero speed-stacking and real weapon power scaling, clamps Rift XP leaks, and fixes long-distance Overworld return streaming.</NeoRuneModDescription>
+    <NuGetAudit>false</NuGetAudit>
+  </PropertyGroup>
+</Project>

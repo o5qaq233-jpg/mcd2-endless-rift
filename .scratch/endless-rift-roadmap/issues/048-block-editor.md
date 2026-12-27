@@ -7,8 +7,8 @@
 - Model　A1 / Antigravity · Gemini 4 Neon（High）
 - 备选　C1 / Codex · GPT-6.3-Astra（High）
 - 分配依据　适合跨模块分析、运行环境设计与三维视觉验证
-- Status　ready-for-agent
-- 负责人　待认领
+- Status　playtest
+- 负责人　Antigravity
 - 验证　独立试玩
 - Blocked by　[017 独立窗口走动与碰撞](017-lab-room.md)
 
@@ -28,6 +28,6 @@
 
 范围仅限本单交付。发现额外问题时记录关联编号，避免捎带修改其他功能。
 
-- 复现入口与版本　待补
-- 变更和验证证据　待补
-- 玩家反馈、风险及知识库更新　待补
+- 复现入口与版本　打开 `tools/RiftLab/index.html` → 顶部「3D 积木编辑」（配合「积木锁定」页与 2.5D 立体视角）
+- 变更和验证证据　新增 `tools/RiftLab/map-roundtrip.js` 与 `index.html` 分层积木交互（左键放置、右键仅删当前层、Q/E 90° 旋转、滚轮缩放、悬停预览、Ctrl+Z/Y 撤销重做、本地与服务端保存重开、一键切回试玩同步碰撞）；离线 `lab-suite.mjs` 全通过，详见 [riftlab-engine-validation.md](../evidence/riftlab-engine-validation.md)
+- 玩家反馈、风险及知识库更新　待玩家实操搭积木、跨层删除、撤销重做、保存重开并切回试玩视角

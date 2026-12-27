@@ -1,0 +1,11 @@
+<Project Sdk="NeoRuneExtended.Sdk/1.2.0">
+  <PropertyGroup>
+    <NeoRuneInstall>false</NeoRuneInstall>
+    <NeoRuneLiveTuning>false</NeoRuneLiveTuning>
+    <NeoRuneModName>RiftBossProbe</NeoRuneModName>
+    <NeoRuneModTitle>Endless Rift 0.4.8</NeoRuneModTitle>
+    <Version>0.4.8</Version>
+    <NeoRuneModDescription>Endless Rift 0.4.8 unified playtest build: merges 0.4.6 (isolation/cards/routes/gamepad/scale) and 0.4.7 (008 loot isolation, 029 enemy roster, 030 R8 SupremeEvoker boss, 055 atmosphere, 057 HUD, 064 audio-visual feedback).</NeoRuneModDescription>
+    <NuGetAudit>false</NuGetAudit>
+  </PropertyGroup>
+</Project>

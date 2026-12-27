@@ -7,8 +7,8 @@
 - Model　C2 / Codex · GPT-6.2-Sol（High）
 - 备选　A1 / Antigravity · Gemini 4 Neon（High）
 - 分配依据　适合需要串联多处调用与验证的核心逻辑
-- Status　ready-for-agent
-- 负责人　待认领
+- Status　playtest
+- 负责人　Antigravity
 - 验证　独立试玩
 - Blocked by　[018 一键试玩残血 Boss](018-lab-boss.md)
 
@@ -28,6 +28,6 @@
 
 范围仅限本单交付。发现额外问题时记录关联编号，避免捎带修改其他功能。
 
-- 复现入口与版本　待补
-- 变更和验证证据　待补
-- 玩家反馈、风险及知识库更新　待补
+- 复现入口与版本　打开 `tools/RiftLab/index.html` → 右侧「试玩热调」面板（拖动掩体滑杆、改目标生命/武器/伤害）
+- 变更和验证证据　在 `runner.js` 实现 `updateCover`/`updateTargetHp`/`updateWeapon`/`updateDamage` 与角色被新墙覆盖自动安全挤出、非法输入回退与 `appliedVersion` 递增；离线 `lab-suite.mjs` 全通过，详见 [riftlab-engine-validation.md](../evidence/riftlab-engine-validation.md)
+- 玩家反馈、风险及知识库更新　待玩家实操热改墙体/血量/伤害并确认下一次攻击即按新值计算

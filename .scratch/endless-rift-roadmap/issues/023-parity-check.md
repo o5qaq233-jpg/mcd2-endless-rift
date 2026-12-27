@@ -7,8 +7,8 @@
 - Model　A2 / Antigravity · Gemini 4 Carbon（High）
 - 备选　C1 / Codex · GPT-6.3-Astra（High）
 - 分配依据　适合独立核查实测证据与边界条件
-- Status　ready-for-agent
-- 负责人　待认领
+- Status　playtest
+- 负责人　Antigravity
 - 验证　二代实机
 - Blocked by　[018 一键试玩残血 Boss](018-lab-boss.md)、[021 打通地图与首条共享规则](021-shared-rules.md)
 
@@ -28,6 +28,6 @@
 
 范围仅限本单交付。发现额外问题时记录关联编号，避免捎带修改其他功能。
 
-- 复现入口与版本　待补
-- 变更和验证证据　待补
-- 玩家反馈、风险及知识库更新　待补
+- 复现入口与版本　`node tools/RiftLab/parity-check.mjs --write-browser-data`；或在 `tools/RiftLab/index.html` 切换「引擎对照」页查看 023 实时矩阵（对照 `0.4.9` 源码与 RiftLab v2）
+- 变更和验证证据　新增 `tools/RiftLab/parity-check.mjs` 与 `parity-report-data.js`，并落盘可复用对照报告 [023-parity-report.md](../evidence/023-parity-report.md)；覆盖 11 项维度（共用逻辑 3 / 校准模拟 3 / 存在偏差 2 / 缺少证据 3），明确检出 `cards.json` 与 `0.4.9/RiftCardPool.cs` 的版本分叉，且 4 项故意变异自检（石柱偏移/碎片篡改/首领扣血归零/掩体移除）4/4 全部捕获，`PARITY_CHECK_OK`
+- 玩家反馈、风险及知识库更新　原版怪物 AI、GAS 技能帧判定及角色存档零污染均严格标为「缺少证据」，不标为一致；待玩家用测试角色在二代 1.2.2.0 实机复核 P04/P05/P09/P10 并回填偏差数据

@@ -7,8 +7,8 @@
 - Model　C2 / Codex · GPT-6.2-Sol（High）
 - 备选　A1 / Antigravity · Gemini 4 Neon（High）
 - 分配依据　适合需要串联多处调用与验证的核心逻辑
-- Status　ready-for-agent
-- 负责人　待认领
+- Status　playtest
+- 负责人　Antigravity
 - 验证　独立试玩
 - Blocked by　[017 独立窗口走动与碰撞](017-lab-room.md)
 
@@ -28,6 +28,6 @@
 
 范围仅限本单交付。发现额外问题时记录关联编号，避免捎带修改其他功能。
 
-- 复现入口与版本　待补
-- 变更和验证证据　待补
-- 玩家反馈、风险及知识库更新　待补
+- 复现入口与版本　`tools/RiftLab/start-lab.ps1`（默认直达 `?scenario=boss-last-hit`）或打开 `tools/RiftLab/index.html` 点「一键 1 HP 残血首领」
+- 变更和验证证据　新增 `tools/RiftLab/combat-rules.js`、`scenarios.json`（`boss-last-hit`）与 `runner.js` 单次死亡结算锁；离线 `lab-suite.mjs` 与 `view-test.cjs` 验证背对挥空 0 伤、正面一击唯一结算、连按防重结算与 R 重置再打，详见 [riftlab-engine-validation.md](../evidence/riftlab-engine-validation.md)
+- 玩家反馈、风险及知识库更新　待玩家试最后一击并确认模拟范围提示；原生 GAS/AI 受击帧仍由二代实机验收

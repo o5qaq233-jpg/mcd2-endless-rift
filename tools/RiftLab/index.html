@@ -1,30 +1,1361 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>无尽裂隙 · 一号房实验台</title>
-<style>*{box-sizing:border-box}body{background:#10151b;color:#d9e5e6;font:16px/1.7 system-ui;margin:4vh auto;width:min(95vw,1020px)}main{display:grid;grid-template-columns:2.4fr 1fr;gap:20px}aside{background:#1b242e;padding:22px;border-radius:14px}canvas{width:100%}h1{margin:.15em 0 .6em}small,output{color:#6ee0bc}input,button{width:100%;accent-color:#60c6ac}button{background:#62ddbc;border:0;color:#0a2121;padding:12px;font:bold 16px system-ui;border-radius:7px;cursor:pointer}p{color:#aabccc;font-size:14px}@media(max-width:680px){main{display:block}}</style>
-<small>RIFT LAB　 /　01　　离线模拟</small><h1>余烬之门</h1><main><canvas width="1000" height="800" id="view"></canvas><aside>
-<b>碰撞与状态试验</b><p>用 WASD 移动蓝色标记。金色标记为测试目标。调整掩体后可立即试走。</p>
-<label>掩体偏移　<output id="y"></output><input type="range" min="-960" max="960" step="10" id="wall"></label>
-<label>目标生命　<output id="h"></output><input type="range" min="1" max="100" id="hp"></label>
-<p id="pos"></p><button id="reset">重置场景　R</button><p>仅验证位置和碰撞。这里没有二代战斗、掉落或存档。</p></aside></main>
-<script src="runner.js"></script><script src="scene.js"></script><script>
-const el=id=>document.getElementById(id),ctx=el('view').getContext('2d'),keys=new Set()
-let room,last=performance.now()
-function reset(){room=createRoom(scenario);el('wall').value=room.s.map.cover[2][1];el('hp').value=room.s.target.hp;keys.clear()}
-el('reset').onclick=reset
-el('wall').oninput=e=>{const block=room.s.map.cover[2],old=block[1];block[1]=+e.target.value;if(!room.free(room.s.hero.pos)){block[1]=old;e.target.value=old}}
-el('hp').oninput=e=>room.s.target.hp=+e.target.value
-onkeydown=e=>{keys.add(e.code);if(e.code==='KeyR')reset()};onkeyup=e=>keys.delete(e.code);onblur=()=>keys.clear()
-function frame(t){
- room.move(keys.has('KeyD')-keys.has('KeyA'),keys.has('KeyS')-keys.has('KeyW'),(t-last)/1000);last=t
- const {map,hero,target}=room.s
- ctx.setTransform(.25,0,0,.25,500,400);ctx.fillStyle='#10151b';ctx.fillRect(-2000,-1600,4000,3200)
- function box([x,y,w,d],color){ctx.fillStyle=color;ctx.fillRect(x-w/2,y-d/2,w,d)}
- box([0,0,...map.size],'#24313d')
- for(let i=-1700;i<=1700;i+=100)box([i,0,2,2800],'#314150')
- for(let j=-1300;j<=1300;j+=100)box([0,j,3600,2],'#314150')
- for(const b of room.walls)box(b,'#526371')
- for(const b of map.cover)box(b,'#948b81')
- for(const [obj,color] of [[hero,'#7cd7ff'],[target,'#ffc478']]){ctx.fillStyle=color;ctx.beginPath();ctx.arc(...obj.pos,55,0,Math.PI*2);ctx.fill()}
- el('y').value=map.cover[2][1]+' cm';el('h').value=target.hp;el('pos').textContent='坐标　'+hero.pos.map(Math.round).join(' , ')+'　cm'
- requestAnimationFrame(frame)
-}
-reset();requestAnimationFrame(frame)</script></html>
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>无尽裂隙 · RiftLab 独立试玩与三维积木工作台</title>
+<style>
+  :root{
+    --bg:#0d131a;--panel:#151f29;--panel2:#1c2835;--line:#2a3a4a;
+    --text:#e1ecef;--muted:#90a6b8;--accent:#4fd1b5;--accent-ink:#07201b;
+    --gold:#f3b85b;--danger:#e56b73;--ok:#5fd08a;--warn:#e5a94c;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font:14px/1.55 system-ui,-apple-system,"Microsoft YaHei",sans-serif;height:100vh;display:flex;flex-direction:column;overflow:hidden}
+  header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;background:var(--panel);border-bottom:1px solid var(--line);flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:10px}
+  .brand h1{margin:0;font-size:16px;font-weight:700;letter-spacing:.4px}
+  .pill{display:inline-flex;align-items:center;gap:6px;padding:3px 9px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);color:var(--muted);font-size:12px}
+  .pill.accent{border-color:#2b6f62;color:var(--accent)}
+  .pill.warn{border-color:#785722;color:var(--gold)}
+  .pill.err{border-color:#7e2d35;color:var(--danger);background:#2a1418}
+  .toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  button,.btn{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:7px;padding:6px 11px;font:600 13px system-ui;cursor:pointer;transition:.12s}
+  button:hover{border-color:var(--accent)}
+  button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+  button.primary:hover{filter:brightness(1.06)}
+  button.gold{background:var(--gold);color:#241604;border-color:var(--gold)}
+  button.danger{background:#34191e;color:#f3a3a8;border-color:#74343c}
+  button.active{background:#1b3b38;border-color:var(--accent);color:var(--accent)}
+  button:disabled{opacity:.45;cursor:not-allowed}
+  #banner{display:none;padding:8px 16px;font-size:13px;border-bottom:1px solid var(--line)}
+  #banner.show{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  #banner.error{background:#2d1519;color:#ffb4ba;border-bottom-color:#6d2b33}
+  #banner.info{background:#142b28;color:#9cf0dc;border-bottom-color:#255f55}
+  main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 390px}
+  .stage-wrap{position:relative;display:flex;flex-direction:column;min-width:0;min-height:0;background:#0a0f15}
+  canvas#view{width:100%;height:100%;display:block;cursor:crosshair}
+  .hud-float{position:absolute;left:14px;top:14px;pointer-events:none;display:flex;flex-direction:column;gap:6px;max-width:520px}
+  .hud-card{background:rgba(15,22,30,.86);border:1px solid rgba(79,209,181,.25);backdrop-filter:blur(4px);padding:8px 11px;border-radius:9px;font-size:12px}
+  .hud-card b{color:var(--accent)}
+  .sim-note{position:absolute;left:14px;bottom:12px;pointer-events:none;background:rgba(15,22,30,.84);border:1px solid var(--line);padding:6px 10px;border-radius:8px;font-size:12px;color:var(--muted);max-width:720px}
+  aside{background:var(--panel);border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+  .tabs{display:grid;grid-template-columns:repeat(5,1fr);border-bottom:1px solid var(--line)}
+  .parity-row{padding:6px 8px;border-radius:6px;background:#111922;border-left:3px solid var(--line);font-size:11px;display:flex;flex-direction:column;gap:2px}
+  .parity-row.shared{border-left-color:var(--ok)}
+  .parity-row.calibrated{border-left-color:var(--accent)}
+  .parity-row.drift{border-left-color:var(--warn)}
+  .parity-row.missing{border-left-color:var(--danger)}
+  .toggle-chip{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--text);background:#101820;border:1px solid var(--line);border-radius:6px;padding:5px 8px;cursor:pointer}
+  .tabs button{border:0;border-radius:0;border-bottom:2px solid transparent;padding:10px 4px;background:transparent;color:var(--muted);font-size:12px}
+  .tabs button.active{color:var(--accent);border-bottom-color:var(--accent);background:#121b24}
+  .pane{display:none;flex:1;overflow:auto;padding:14px;gap:12px;flex-direction:column}
+  .pane.active{display:flex}
+  .card{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:11px;display:flex;flex-direction:column;gap:8px}
+  .card h3{margin:0;font-size:13px;color:var(--accent);display:flex;align-items:center;justify-content:space-between}
+  label.field{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted)}
+  .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .row > *{flex:1}
+  input[type=text],input[type=number],select,textarea{width:100%;background:#101820;color:var(--text);border:1px solid var(--line);border-radius:6px;padding:6px 8px;font:13px system-ui}
+  input[type=range]{width:100%;accent-color:var(--accent)}
+  textarea{min-height:84px;font-family:ui-monospace,Consolas,monospace;font-size:12px;resize:vertical}
+  output{color:var(--accent);font-weight:700}
+  .log-list{max-height:145px;overflow:auto;font-size:12px;display:flex;flex-direction:column;gap:4px}
+  .log-item{padding:4px 7px;border-radius:5px;background:#111922;border-left:3px solid var(--line);color:#bfd0dd}
+  .log-item.kill{border-left-color:var(--gold);color:#ffe2a8}
+  .log-item.guard{border-left-color:var(--danger)}
+  .log-item.live,.log-item.reload{border-left-color:var(--accent)}
+  .scenario-card{background:#121a23;border:1px solid var(--line);border-radius:8px;padding:9px;display:flex;flex-direction:column;gap:4px;cursor:pointer}
+  .scenario-card:hover,.scenario-card.selected{border-color:var(--accent)}
+  .scenario-card small{color:var(--muted);font-size:11px}
+  .asset-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;max-height:360px;overflow:auto}
+  .asset-item{background:#111922;border:1px solid var(--line);border-radius:8px;padding:7px;display:flex;flex-direction:column;gap:4px;cursor:pointer;position:relative}
+  .asset-item.selected{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+  .asset-item.disabled{opacity:.5;border-color:#68333a;cursor:not-allowed}
+  .thumb{height:38px;border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:11px;color:#fff;font-weight:700;position:relative;overflow:hidden}
+  .thumb::after{content:"无图占位";position:absolute;right:4px;bottom:2px;font-size:9px;opacity:.75;background:rgba(0,0,0,.45);padding:0 3px;border-radius:3px}
+  .asset-title{font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .asset-sub{font-size:11px;color:var(--muted);display:flex;justify-content:space-between;align-items:center}
+  .fav-btn{background:transparent;border:0;padding:0 4px;font-size:13px;color:var(--gold)}
+  .diff-box{font-size:12px;background:#101720;border:1px dashed var(--gold);border-radius:8px;padding:8px;display:flex;flex-direction:column;gap:6px}
+  @media(max-width:920px){main{grid-template-columns:1fr;grid-template-rows:52vh 1fr}aside{border-left:0;border-top:1px solid var(--line)}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <h1>RiftLab · 无尽裂隙独立试玩与三维搭建器</h1>
+    <span class="pill accent" id="versionPill">v1 · combat-rules-1.0</span>
+    <span class="pill" id="reloadPill">独立本地运行</span>
+  </div>
+  <div class="toolbar">
+    <button id="modePlayBtn" class="active">试玩模式</button>
+    <button id="modeSimBtn">实战引擎 v2</button>
+    <button id="modeEditBtn">3D 积木编辑</button>
+    <button id="projToggleBtn">视角：2.5D 立体</button>
+    <button id="quickBossBtn" class="gold">一键 1 HP 残血首领</button>
+    <button id="reset" class="primary">重置起点 (R)</button>
+  </div>
+</header>
+<div id="banner"><span id="bannerText"></span><button id="bannerClose">关闭</button></div>
+
+<main>
+  <div class="stage-wrap">
+    <canvas id="view" width="1100" height="820"></canvas>
+    <div class="hud-float">
+      <div class="hud-card" id="hudPrimary">初始化中...</div>
+      <div class="hud-card" id="hudSecondary">操作：WASD 移动 · 空格/左键挥砍 · R 重置 · 滚轮缩放</div>
+    </div>
+    <div class="sim-note" id="simScopeNote">
+      模拟范围：本窗口验证地图几何、防穿墙碰撞、朝向挥砍、1 HP 单次结算、热更新、AI 指令与积木锁定合并；真实 GAS 技能、怪物寻路 AI、掉落与存档隔离仍以《地下城 2》1.2.2.0 实机为准（零依赖官方游戏进程）。
+    </div>
+  </div>
+
+  <aside>
+    <div class="tabs">
+      <button class="active" data-tab="play">试玩热调</button>
+      <button data-tab="engine">引擎对照</button>
+      <button data-tab="scenarios">场景指令</button>
+      <button data-tab="editor">积木锁定</button>
+      <button data-tab="assets">中文方块</button>
+    </div>
+
+    <!-- Tab 1: 017 / 018 / 019 / 020 -->
+    <section class="pane active" id="pane-play">
+      <div class="card">
+        <h3><span>实时状态与战斗控制</span><span id="settleBadge">结算 0 次</span></h3>
+        <div id="pos" style="font-size:12px;color:var(--muted)">坐标 0 , 0 cm</div>
+        <div class="row">
+          <button id="swingBtn" class="primary">挥砍攻击 (Space)</button>
+          <button id="badMapTestBtn">校验错误地图示例</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3><span>019 · 地图与数值即时生效</span><span id="appliedVer">v1</span></h3>
+        <label class="field">
+          <span>远侧掩体 Y 偏移：<output id="y">0 cm</output></span>
+          <input type="range" min="-960" max="960" step="10" id="wall" value="0">
+        </label>
+        <label class="field">
+          <span>目标生命值：<output id="h">1</output></span>
+          <input type="range" min="1" max="200" step="1" id="hp" value="1">
+        </label>
+        <div class="row">
+          <label class="field">
+            <span>自定义目标血量</span>
+            <input type="number" id="hpInput" value="1" min="1" max="100000">
+          </label>
+          <label class="field">
+            <span>当前武器</span>
+            <select id="weaponSelect"></select>
+          </label>
+        </div>
+        <div class="row">
+          <label class="field">
+            <span>自定义武器伤害</span>
+            <input type="number" id="damageInput" value="25" min="1" max="10000">
+          </label>
+          <button id="applyDamageBtn" style="margin-top:18px">应用伤害</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3><span>事件与校验流水</span></h3>
+        <div class="log-list" id="eventLog"></div>
+      </div>
+    </section>
+
+    <!-- Tab 1.5: Sim Engine v2 + 053/054 Theme Rooms + 023 Parity -->
+    <section class="pane" id="pane-engine">
+      <div class="card">
+        <h3><span>底层战斗与寻路引擎 v2（实战沙箱）</span><span id="simStatusBadge">待启动</span></h3>
+        <div class="row">
+          <button id="simWaveR1Btn" class="primary">第 1 房常规波</button>
+          <button id="simWaveR3Btn">第 3 房风险波</button>
+        </div>
+        <div class="row">
+          <button id="simBossR4Btn" class="gold">第 4 房中段女巫</button>
+          <button id="simBossR8Btn" class="gold">第 8 房大唤魔师</button>
+        </div>
+        <div class="row">
+          <button id="simArrowBtn">远程射箭 (F/右键)</button>
+          <button id="simRollBtn">翻滚闪避 (Shift)</button>
+        </div>
+        <div class="row">
+          <label class="toggle-chip"><input type="checkbox" id="optPierceSplit"> 远程穿透+分裂</label>
+          <label class="toggle-chip"><input type="checkbox" id="optShockChain" checked> 感电连锁</label>
+          <label class="toggle-chip"><input type="checkbox" id="optWolfPet" checked> 战狼协同</label>
+        </div>
+        <div id="simMetrics" style="font-size:12px;color:var(--muted)">点击上方波次自动切入「实战引擎 v2」（A* 绕障、远程后撤、掩体挡箭、首领预警技能）。</div>
+      </div>
+
+      <div class="card">
+        <h3><span>053 / 054 完整主题房一键加载</span></h3>
+        <div class="row">
+          <button id="loadForestBtn" class="primary">053 森林主题房</button>
+          <button id="loadJungleBtn" class="primary">054 丛林主题房</button>
+        </div>
+        <div id="themeRoomHint" style="font-size:12px;color:var(--muted)">载入后同步切换房间尺度、地貌配色与锁定地标积木，可直接实战试玩或二次编辑。</div>
+      </div>
+
+      <div class="card">
+        <h3><span>023 · 试玩与二代 0.4.9 行为对照</span><span id="paritySummaryBadge"></span></h3>
+        <div id="parityMatrix" style="display:flex;flex-direction:column;gap:6px;max-height:260px;overflow:auto"></div>
+      </div>
+    </section>
+
+    <!-- Tab 2: 022 / 024 -->
+    <section class="pane" id="pane-scenarios">
+      <div class="card">
+        <h3><span>024 · 常用场景库（点击即切入）</span><span id="scenarioStats"></span></h3>
+        <div id="scenarioList" style="display:flex;flex-direction:column;gap:8px"></div>
+      </div>
+      <div class="card">
+        <h3><span>022 · AI 指定试玩状态指令</span></h3>
+        <textarea id="directiveInput">{"roomId":"R1-EmberGate","weapon":"heavy-hammer","bossName":"第八房残血首领","bossHp":1,"damage":55,"heroPos":[-210,0],"targetPos":[0,0],"seed":8808}</textarea>
+        <div class="row">
+          <button id="applyDirectiveBtn" class="primary">应用指令</button>
+          <button id="rebuildDirectiveBtn">重建同状态</button>
+          <button id="invalidDirectiveBtn" class="danger">测试非法参数</button>
+        </div>
+        <div id="directiveSummary" style="font-size:12px;color:var(--muted)">尚未加载外部 AI 指令</div>
+      </div>
+    </section>
+
+    <!-- Tab 3: 048 / 049 -->
+    <section class="pane" id="pane-editor">
+      <div class="card">
+        <h3><span>048 · 积木网格控制</span><span id="editorStats">0 块</span></h3>
+        <div class="row">
+          <label class="field">
+            <span>当前编辑层（隔离不误删相邻层）</span>
+            <select id="layerSelect">
+              <option value="0">L0 · 地面阻挡层（同步碰撞）</option>
+              <option value="1">L1 · 中层建筑</option>
+              <option value="2">L2 · 高层装饰</option>
+              <option value="3">L3 · 顶层屋檐</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>放置旋转</span>
+            <select id="rotSelect">
+              <option value="0">0°</option>
+              <option value="90">90°</option>
+              <option value="180">180°</option>
+              <option value="270">270°</option>
+            </select>
+          </label>
+        </div>
+        <div class="row">
+          <button id="undoBtn">撤销 (Ctrl+Z)</button>
+          <button id="redoBtn">重做 (Ctrl+Y)</button>
+          <button id="saveLayoutBtn" class="primary">保存布局</button>
+          <button id="loadLayoutBtn">读取保存</button>
+        </div>
+        <div style="font-size:12px;color:var(--muted)">
+          编辑模式操作：左键放置 · 右键仅删当前层 · Q/E 旋转 90° · Shift+左键锁定/解锁 · 滚轮缩放。
+        </div>
+      </div>
+
+      <div class="card">
+        <h3><span>049 · 人工精修保护与 AI 合并</span></h3>
+        <div class="row">
+          <button id="seedBridgeBtn" class="gold">加载手工桥梁示范</button>
+          <button id="lockAllManualBtn">锁定全部人工块</button>
+        </div>
+        <button id="previewAiBtn" class="primary">AI 局部重生成周边森林（预览差异）</button>
+        <div id="aiDiffPanel" class="diff-box" style="display:none">
+          <div id="aiDiffText"></div>
+          <div class="row">
+            <button id="applyAiBtn" class="primary">应用更新（保护锁定）</button>
+            <button id="cancelAiBtn" class="danger">取消（零副作用）</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 4: 051 -->
+    <section class="pane" id="pane-assets">
+      <div class="card">
+        <h3><span>051 · 二代中文方块选择器</span><span id="assetCountBadge"></span></h3>
+        <input type="text" id="assetSearch" placeholder="输入中文别名搜索，如：木桥、石墙、橡树、藤蔓、篝火、蘑菇...">
+        <div class="row">
+          <select id="biomeFilter"></select>
+          <select id="kindFilter"></select>
+        </div>
+        <div class="row">
+          <button id="tabAllAssets" class="active">全部</button>
+          <button id="tabFavAssets">⭐ 收藏</button>
+          <button id="tabRecentAssets">⏱ 最近</button>
+        </div>
+        <div id="selectedAssetHint" style="font-size:12px;color:var(--accent)">当前方块：未选</div>
+        <div class="asset-grid" id="assetGrid"></div>
+      </div>
+    </section>
+  </aside>
+</main>
+
+<script src="combat-rules.js"></script>
+<script src="runner.js"></script>
+<script src="scene.js"></script>
+<script src="scenarios-data.js"></script>
+<script src="director.js"></script>
+<script src="map-roundtrip.js"></script>
+<script src="asset-palette.js"></script>
+<script src="sim-engine.js"></script>
+<script src="theme-rooms.js"></script>
+<script src="parity-report-data.js"></script>
+<script>
+(function () {
+  const el = id => document.getElementById(id)
+  const canvas = el('view')
+  const ctx = canvas.getContext('2d')
+  const keys = new Set()
+  const storage = typeof localStorage !== 'undefined' ? localStorage : null
+
+  const STORAGE_LAYOUT = 'riftlab_editor_layout_v1'
+  const STORAGE_FAVS = 'riftlab_asset_favs_v1'
+  const STORAGE_RECENT = 'riftlab_asset_recent_v1'
+
+  let mode = 'play' // 'play' | 'sim' | 'editor'
+  let projection = 'iso' // 'iso' | 'top'
+  let zoom = 1.0
+  let hoverGrid = null
+  let aiVariant = 0
+  let currentScenarioId = 'r1-entry-default'
+  let currentDirective = null
+  let activeThemeColors = null
+  let simEngine = null
+  let activeWaveConfig = { roomSlot: 1, isRiskRoute: false, waveIdx: 1 }
+  let sseSource = null
+  let lastFrameTime = performance.now()
+
+  const palette = typeof RIFT_ASSET_PALETTE !== 'undefined'
+    ? RIFT_ASSET_PALETTE
+    : { total: 0, biomes: [], kinds: [], items: [] }
+
+  const library = (typeof RiftDirector !== 'undefined' && typeof RIFT_SCENARIO_LIBRARY !== 'undefined')
+    ? RiftDirector.loadScenarios(RIFT_SCENARIO_LIBRARY)
+    : { valid: [], skipped: [] }
+
+  // Select default usable block
+  let selectedAsset = palette.items.find(a => a.biome === 'forest' && a.kind === 'block' && a.placement === '可放置')
+    || palette.items.find(a => a.placement !== '不可用')
+    || { id: 'fallback:stone', cnName: '通用石块', biome: 'generic', kind: 'block', placement: '可放置', color: '#6b7e8c' }
+
+  let favorites = new Set(loadJsonStorage(STORAGE_FAVS, []))
+  let recents = loadJsonStorage(STORAGE_RECENT, [])
+  let assetSubTab = 'all'
+
+  // Determine initial scenario (URL query ?scenario=... or ?directive=... or default scenario)
+  const initialScenario = resolveInitialScenario()
+  const session = createLabSession(initialScenario, typeof RiftCombatRules !== 'undefined' ? RiftCombatRules : undefined)
+  const editor = typeof RiftBlockEditor !== 'undefined' ? RiftBlockEditor.createBlockEditor(loadJsonStorage(STORAGE_LAYOUT, null)) : null
+  if (editor) session.syncEditorObstacles(editor.toCollisionBoxes())
+
+  function loadJsonStorage(key, fallback) {
+    if (!storage) return fallback
+    try {
+      const raw = storage.getItem(key)
+      return raw ? JSON.parse(raw) : fallback
+    } catch { return fallback }
+  }
+
+  function saveJsonStorage(key, value) {
+    if (!storage) return
+    try { storage.setItem(key, JSON.stringify(value)) } catch {}
+  }
+
+  function resolveInitialScenario() {
+    if (typeof location !== 'undefined' && location.search && typeof URLSearchParams !== 'undefined') {
+      const params = new URLSearchParams(location.search)
+      const dirParam = params.get('directive')
+      if (dirParam && typeof RiftDirector !== 'undefined') {
+        try {
+          const parsed = JSON.parse(dirParam)
+          const built = RiftDirector.buildScenarioFromDirective(scenario, parsed)
+          if (built.ok) {
+            currentDirective = parsed
+            mode = built.mode
+            return built.scenario
+          }
+        } catch {}
+      }
+      const scId = params.get('scenario')
+      if (scId) {
+        const hit = library.valid.find(x => x.id === scId)
+        if (hit) { currentScenarioId = hit.id; return hit.scenario }
+      }
+    }
+    return scenario
+  }
+
+  function showBanner(msg, type = 'info') {
+    const b = el('banner')
+    const t = el('bannerText')
+    if (!b || !t) return
+    b.className = 'show ' + type
+    t.textContent = msg
+  }
+
+  function hideBanner() {
+    const b = el('banner')
+    if (b) b.className = ''
+  }
+  if (el('bannerClose')) el('bannerClose').onclick = hideBanner
+
+  // Tabs
+  if (typeof document !== 'undefined' && document.querySelectorAll) {
+    document.querySelectorAll('.tabs button').forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll('.tabs button').forEach(b => b.classList.remove('active'))
+        document.querySelectorAll('.pane').forEach(p => p.classList.remove('active'))
+        btn.classList.add('active')
+        const target = el('pane-' + btn.dataset.tab)
+        if (target) target.classList.add('active')
+      }
+    })
+  }
+
+  // Populate weapons
+  function populateWeapons() {
+    const sel = el('weaponSelect')
+    if (!sel || typeof RiftCombatRules === 'undefined') return
+    sel.innerHTML = ''
+    for (const w of Object.values(RiftCombatRules.WEAPONS)) {
+      const opt = document.createElement('option')
+      opt.value = w.id
+      opt.textContent = `${w.name}（伤害 ${w.damage} · 距 ${w.range}cm）`
+      sel.appendChild(opt)
+    }
+  }
+  populateWeapons()
+
+  function syncControlsFromSession() {
+    const snap = session.getSnapshot()
+    const c2 = session.room.s.map.cover[2]
+    if (el('wall') && c2) el('wall').value = c2[1]
+    if (el('hp')) el('hp').value = Math.min(200, snap.target.hp)
+    if (el('hpInput')) el('hpInput').value = snap.target.hp
+    if (el('weaponSelect')) el('weaponSelect').value = snap.hero.weapon
+    if (el('damageInput')) el('damageInput').value = snap.hero.damage
+    if (el('y') && c2) el('y').value = c2[1] + ' cm'
+    if (el('h')) el('h').value = snap.target.hp
+    if (el('appliedVer')) el('appliedVer').textContent = 'v' + snap.appliedVersion
+    if (el('versionPill')) el('versionPill').textContent = 'v' + snap.appliedVersion + ' · ' + snap.rulesVersion
+    if (el('settleBadge')) el('settleBadge').textContent = '结算 ' + snap.target.settlementCount + ' 次'
+    renderEventLog(snap.eventLog)
+  }
+
+  function renderEventLog(entries) {
+    const box = el('eventLog')
+    if (!box) return
+    box.innerHTML = ''
+    for (const item of entries.slice(0, 12)) {
+      const div = document.createElement('div')
+      div.className = 'log-item ' + item.kind
+      div.textContent = `[v${item.version}] ${item.text}`
+      box.appendChild(div)
+    }
+  }
+
+  function buildSimEngineFromCurrent(waveCfg) {
+    if (typeof RiftSimEngine === 'undefined') return null
+    const cfg = waveCfg || activeWaveConfig
+    activeWaveConfig = { ...cfg }
+    const sc = session.room.s
+    const extraObs = editor ? editor.toCollisionBoxes() : []
+    const pierceOn = !!(el('optPierceSplit') && el('optPierceSplit').checked)
+    const shockOn = !el('optShockChain') || !!el('optShockChain').checked
+    const wolfOn = !el('optWolfPet') || !!el('optWolfPet').checked
+    simEngine = RiftSimEngine.createCombatEngine({
+      size: sc.map.size,
+      cover: sc.map.cover,
+      extraObstacles: extraObs,
+      heroPos: sc.hero.pos,
+      heroHp: Math.max(120, sc.hero.hp),
+      weapon: sc.hero.weapon,
+      seed: sc.seed,
+      roomSlot: cfg.roomSlot,
+      isRiskRoute: cfg.isRiskRoute,
+      combatRules: typeof RiftCombatRules !== 'undefined' ? RiftCombatRules : undefined,
+      pierceCount: pierceOn ? 1 : 0,
+      splitArrows: pierceOn,
+      shockChain: shockOn,
+      wolfCompanion: wolfOn
+    })
+    simEngine.spawnWave(cfg.roomSlot, cfg.isRiskRoute, cfg.waveIdx || 1)
+    return simEngine
+  }
+
+  function reset() {
+    session.resetToStart()
+    if (mode === 'sim') buildSimEngineFromCurrent(activeWaveConfig)
+    keys.clear()
+    syncControlsFromSession()
+  }
+
+  function switchScenario(scObj, id) {
+    const res = session.resetToStart(scObj)
+    if (!res.ok) {
+      showBanner('地图加载失败：' + res.error, 'error')
+      return
+    }
+    currentScenarioId = id || 'custom'
+    if (typeof RiftThemeRooms !== 'undefined') {
+      const th = RiftThemeRooms.getThemeRoom(currentScenarioId)
+      activeThemeColors = th ? th.themeColors : null
+    } else {
+      activeThemeColors = null
+    }
+    if (mode === 'sim') buildSimEngineFromCurrent(activeWaveConfig)
+    hideBanner()
+    syncControlsFromSession()
+    renderScenarioList()
+  }
+
+  function loadThemeRoom(themeId) {
+    if (typeof RiftThemeRooms === 'undefined') return
+    const th = RiftThemeRooms.getThemeRoom(themeId)
+    if (!th) return
+    activeThemeColors = th.themeColors
+    if (editor) {
+      editor.loadState(th.editorLayout)
+      session.syncEditorObstacles(editor.toCollisionBoxes())
+      refreshEditorUi()
+    }
+    switchScenario(th.scenario, th.id)
+    activeThemeColors = th.themeColors
+    activeWaveConfig = { ...th.wavePreset }
+    if (mode === 'sim') buildSimEngineFromCurrent(activeWaveConfig)
+    if (el('themeRoomHint')) el('themeRoomHint').textContent = `已加载【${th.title}】：${th.summary}`
+    showBanner(`已载入 ${th.title}（${th.editorLayout.blocks.length} 块实证资产，核心地标已锁定）。`, 'info')
+  }
+
+  // Mode & top buttons
+  function setMode(nextMode) {
+    mode = nextMode
+    if (el('modePlayBtn')) el('modePlayBtn').classList.toggle('active', mode === 'play')
+    if (el('modeSimBtn')) el('modeSimBtn').classList.toggle('active', mode === 'sim')
+    if (el('modeEditBtn')) el('modeEditBtn').classList.toggle('active', mode === 'editor')
+    if ((mode === 'play' || mode === 'sim') && editor) {
+      const r = session.syncEditorObstacles(editor.toCollisionBoxes())
+      if (r.ejected) showBanner('切回试玩时检测到角色位于新增积木内，已自动安全挤出。', 'info')
+      syncControlsFromSession()
+    }
+    if (mode === 'sim' && !simEngine) buildSimEngineFromCurrent(activeWaveConfig)
+    if (el('hudSecondary')) {
+      el('hudSecondary').textContent = mode === 'sim'
+        ? '实战引擎 v2：WASD 移动 · 空格/左键近战 · F/右键射箭 · Shift 翻滚无敌帧 · Q 盾牌格挡 · R 重置波次'
+        : mode === 'play'
+          ? '试玩操作：WASD 移动 · 空格/左键挥砍 · R 重置 · 滚轮缩放'
+          : '编辑操作：左键放置 · 右键仅删当前层 · Q/E 旋转 90° · Shift+左键锁定 · 滚轮缩放'
+    }
+  }
+
+  if (el('modePlayBtn')) el('modePlayBtn').onclick = () => setMode('play')
+  if (el('modeSimBtn')) el('modeSimBtn').onclick = () => { setMode('sim'); buildSimEngineFromCurrent(activeWaveConfig) }
+  if (el('modeEditBtn')) el('modeEditBtn').onclick = () => setMode('editor')
+  if (el('projToggleBtn')) el('projToggleBtn').onclick = () => {
+    projection = projection === 'iso' ? 'top' : 'iso'
+    el('projToggleBtn').textContent = projection === 'iso' ? '视角：2.5D 立体' : '视角：2D 俯视'
+  }
+  if (el('quickBossBtn')) el('quickBossBtn').onclick = () => {
+    const bossSc = library.valid.find(x => x.id === 'boss-last-hit')
+    if (bossSc) {
+      setMode('play')
+      switchScenario(bossSc.scenario, bossSc.id)
+      showBanner('已一键进入【1 HP 残血首领】场景：按空格/左键挥砍验证单次结算，按 R 立即再试。', 'info')
+    }
+  }
+  if (el('reset')) el('reset').onclick = reset
+  if (el('swingBtn')) el('swingBtn').onclick = () => { session.swing(performance.now()); syncControlsFromSession() }
+  if (el('badMapTestBtn')) el('badMapTestBtn').onclick = () => {
+    const chk = validateScenario({ version: 99, map: { version: 1 } })
+    showBanner('错误地图拦截校验通过：' + chk.error, 'error')
+  }
+
+  // 019 live data controls
+  if (el('wall')) el('wall').oninput = e => {
+    const r = session.updateCover(2, { 1: +e.target.value })
+    if (!r.ok) {
+      showBanner(r.error, 'error')
+      e.target.value = session.room.s.map.cover[2][1]
+    } else {
+      if (r.ejected) showBanner('新墙体覆盖角色位置，已自动安全挤出到邻近空位。', 'info')
+      syncControlsFromSession()
+    }
+  }
+  if (el('hp')) el('hp').oninput = e => {
+    const r = session.updateTargetHp(+e.target.value)
+    if (!r.ok) showBanner(r.error, 'error')
+    else syncControlsFromSession()
+  }
+  if (el('hpInput')) el('hpInput').onchange = e => {
+    const r = session.updateTargetHp(e.target.value)
+    if (!r.ok) { showBanner(r.error, 'error'); e.target.value = session.room.s.target.hp }
+    else syncControlsFromSession()
+  }
+  if (el('weaponSelect')) el('weaponSelect').onchange = e => {
+    const r = session.updateWeapon(e.target.value)
+    if (!r.ok) showBanner(r.error, 'error')
+    else syncControlsFromSession()
+  }
+  if (el('applyDamageBtn')) el('applyDamageBtn').onclick = () => {
+    const r = session.updateDamage(el('damageInput').value)
+    if (!r.ok) showBanner(r.error, 'error')
+    else { hideBanner(); syncControlsFromSession() }
+  }
+
+  // 024 Scenarios UI
+  function renderScenarioList() {
+    const box = el('scenarioList')
+    if (!box) return
+    if (el('scenarioStats')) {
+      el('scenarioStats').textContent = `可用 ${library.valid.length}` + (library.skipped.length ? ` · 已跳过损坏 ${library.skipped.length}` : '')
+    }
+    box.innerHTML = ''
+    for (const item of library.valid) {
+      const card = document.createElement('div')
+      card.className = 'scenario-card' + (item.id === currentScenarioId ? ' selected' : '')
+      card.innerHTML = `<strong>${item.title}</strong><small>前置：${item.precondition}</small><small>操作：${item.actions}</small><small style="color:var(--accent)">预期：${item.expected}</small>`
+      card.onclick = () => { setMode('play'); switchScenario(item.scenario, item.id) }
+      box.appendChild(card)
+    }
+  }
+  renderScenarioList()
+
+  // 022 AI Directive UI
+  function applyDirectiveObject(obj) {
+    if (typeof RiftDirector === 'undefined') return
+    const built = RiftDirector.buildScenarioFromDirective(scenario, obj)
+    if (!built.ok) {
+      showBanner('AI 指令校验失败：' + built.error, 'error')
+      return
+    }
+    currentDirective = obj
+    setMode(built.mode)
+    switchScenario(built.scenario, 'ai-directive')
+    if (el('directiveSummary')) el('directiveSummary').textContent = '已应用：' + built.summary
+    showBanner('AI 指定试玩状态已就绪：' + built.summary, 'info')
+  }
+  if (el('applyDirectiveBtn')) el('applyDirectiveBtn').onclick = () => {
+    try { applyDirectiveObject(JSON.parse(el('directiveInput').value)) }
+    catch (err) { showBanner('指令 JSON 格式错误：' + err.message, 'error') }
+  }
+  if (el('rebuildDirectiveBtn')) el('rebuildDirectiveBtn').onclick = () => {
+    if (currentDirective) applyDirectiveObject(currentDirective)
+    else reset()
+  }
+  if (el('invalidDirectiveBtn')) el('invalidDirectiveBtn').onclick = () => {
+    applyDirectiveObject({ roomId: 'R99-Unknown', weapon: 'laser-cannon', bossHp: -5 })
+  }
+
+  // 048 / 049 Block editor UI
+  function refreshEditorUi() {
+    if (!editor) return
+    const st = editor.getState()
+    const hist = editor.getHistoryCounts()
+    const lockedCount = st.blocks.filter(b => b.locked).length
+    if (el('editorStats')) el('editorStats').textContent = `${st.blocks.length} 块（锁定 ${lockedCount}）`
+    if (el('undoBtn')) el('undoBtn').disabled = hist.undo === 0
+    if (el('redoBtn')) el('redoBtn').disabled = hist.redo === 0
+    const prop = editor.getPendingProposal()
+    const diffPanel = el('aiDiffPanel')
+    if (diffPanel) {
+      if (prop) {
+        diffPanel.style.display = 'flex'
+        el('aiDiffText').textContent = `${prop.label}：新增 ${prop.diff.added.length} · 删除 ${prop.diff.removed.length} · 更新 ${prop.diff.updated.length} · 受保护冲突 ${prop.diff.conflicts.length}`
+      } else {
+        diffPanel.style.display = 'none'
+      }
+    }
+  }
+
+  if (el('undoBtn')) el('undoBtn').onclick = () => { if (editor && editor.undo().ok) { session.syncEditorObstacles(editor.toCollisionBoxes()); refreshEditorUi() } }
+  if (el('redoBtn')) el('redoBtn').onclick = () => { if (editor && editor.redo().ok) { session.syncEditorObstacles(editor.toCollisionBoxes()); refreshEditorUi() } }
+  if (el('saveLayoutBtn')) el('saveLayoutBtn').onclick = async () => {
+    if (!editor) return
+    const st = editor.getState()
+    saveJsonStorage(STORAGE_LAYOUT, st)
+    if (typeof fetch === 'function' && typeof location !== 'undefined' && location.protocol.startsWith('http')) {
+      try { await fetch('/api/layout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(st) }) } catch {}
+    }
+    showBanner(`已保存 ${st.blocks.length} 个积木方块（含锁定状态与旋转），重开后布局保持一致。`, 'info')
+  }
+  if (el('loadLayoutBtn')) el('loadLayoutBtn').onclick = () => {
+    if (!editor) return
+    const saved = loadJsonStorage(STORAGE_LAYOUT, null)
+    if (!saved) { showBanner('本机暂无已保存的积木布局。', 'error'); return }
+    const r = editor.loadState(saved)
+    if (r.ok) { session.syncEditorObstacles(editor.toCollisionBoxes()); refreshEditorUi(); showBanner(`已恢复 ${r.count} 个积木方块。`, 'info') }
+  }
+  if (el('seedBridgeBtn')) el('seedBridgeBtn').onclick = () => {
+    if (!editor) return
+    setMode('editor')
+    editor.seedBridgeDemo()
+    session.syncEditorObstacles(editor.toCollisionBoxes())
+    refreshEditorUi()
+    showBanner('已生成 5 块人工精修木桥（全部锁定）与 4 棵旧 AI 橡树，现在可点击“AI 局部重生成周边森林”。', 'info')
+  }
+  if (el('lockAllManualBtn')) el('lockAllManualBtn').onclick = () => {
+    if (!editor) return
+    const r = editor.lockAllManual()
+    refreshEditorUi()
+    showBanner(`已锁定 ${r.count} 个手工精修地块。`, 'info')
+  }
+  if (el('previewAiBtn')) el('previewAiBtn').onclick = () => {
+    if (!editor) return
+    aiVariant++
+    const incoming = editor.buildForestRegenProposal(aiVariant)
+    editor.previewAiUpdate('AI 重生成周边森林 #' + aiVariant, incoming)
+    refreshEditorUi()
+    showBanner('已进入差异预览：绿色=新增、红色=删除、琥珀色=受保护锁定冲突。', 'info')
+  }
+  if (el('applyAiBtn')) el('applyAiBtn').onclick = () => {
+    if (!editor) return
+    const r = editor.applyAiUpdate()
+    if (r.ok) {
+      session.syncEditorObstacles(editor.toCollisionBoxes())
+      refreshEditorUi()
+      showBanner(`AI 合并已应用：新增 ${r.summary.added}、删除 ${r.summary.removed}、保护锁定冲突 ${r.summary.preservedConflicts}（可按 Ctrl+Z 一步撤销）。`, 'info')
+    }
+  }
+  if (el('cancelAiBtn')) el('cancelAiBtn').onclick = () => {
+    if (!editor) return
+    editor.cancelAiUpdate()
+    refreshEditorUi()
+    showBanner('已取消 AI 更新预览，地图无任何副作用。', 'info')
+  }
+  refreshEditorUi()
+
+  // 051 Chinese Asset Picker UI
+  function initAssetFilters() {
+    const bf = el('biomeFilter')
+    const kf = el('kindFilter')
+    if (bf) {
+      bf.innerHTML = '<option value="all">全部地貌</option>'
+      for (const b of palette.biomes) {
+        const opt = document.createElement('option')
+        opt.value = b.id
+        opt.textContent = b.label
+        bf.appendChild(opt)
+      }
+      bf.onchange = renderAssetGrid
+    }
+    if (kf) {
+      kf.innerHTML = '<option value="all">全部类型</option>'
+      for (const k of palette.kinds) {
+        const opt = document.createElement('option')
+        opt.value = k.id
+        opt.textContent = k.label
+        kf.appendChild(opt)
+      }
+      kf.onchange = renderAssetGrid
+    }
+    if (el('assetSearch')) el('assetSearch').oninput = renderAssetGrid
+    const subTabs = [['tabAllAssets', 'all'], ['tabFavAssets', 'fav'], ['tabRecentAssets', 'recent']]
+    for (const [id, key] of subTabs) {
+      if (el(id)) el(id).onclick = () => {
+        assetSubTab = key
+        for (const [oid] of subTabs) if (el(oid)) el(oid).classList.toggle('active', oid === id)
+        renderAssetGrid()
+      }
+    }
+  }
+
+  function recordRecent(assetId) {
+    recents = [assetId].concat(recents.filter(x => x !== assetId)).slice(0, 24)
+    saveJsonStorage(STORAGE_RECENT, recents)
+  }
+
+  function renderAssetGrid() {
+    const grid = el('assetGrid')
+    if (!grid) return
+    const q = (el('assetSearch')?.value || '').trim().toLowerCase()
+    const bVal = el('biomeFilter')?.value || 'all'
+    const kVal = el('kindFilter')?.value || 'all'
+    let list = palette.items
+    if (assetSubTab === 'fav') list = list.filter(a => favorites.has(a.id))
+    else if (assetSubTab === 'recent') {
+      const order = new Map(recents.map((id, i) => [id, i]))
+      list = list.filter(a => order.has(a.id)).sort((a, b) => order.get(a.id) - order.get(b.id))
+    }
+    if (bVal !== 'all') list = list.filter(a => a.biome === bVal)
+    if (kVal !== 'all') list = list.filter(a => a.kind === kVal)
+    if (q) {
+      list = list.filter(a =>
+        a.cnName.toLowerCase().includes(q) ||
+        a.aliases.toLowerCase().includes(q) ||
+        a.biomeLabel.toLowerCase().includes(q) ||
+        a.name.toLowerCase().includes(q)
+      )
+    }
+    if (el('assetCountBadge')) el('assetCountBadge').textContent = `${list.length} / ${palette.total}`
+    if (el('selectedAssetHint')) el('selectedAssetHint').textContent = '当前方块：' + selectedAsset.cnName + '（' + selectedAsset.placement + '）'
+    grid.innerHTML = ''
+    if (!list.length) {
+      const empty = document.createElement('div')
+      empty.style.cssText = 'grid-column:1/-1;padding:18px;text-align:center;color:var(--muted);font-size:12px'
+      empty.textContent = '未找到匹配的中文方块或别名，请尝试“石墙 / 木桥 / 橡树 / 藤蔓 / 篝火”。'
+      grid.appendChild(empty)
+      return
+    }
+    for (const item of list.slice(0, 60)) {
+      const unavailable = item.placement === '不可用'
+      const card = document.createElement('div')
+      card.className = 'asset-item' + (selectedAsset.id === item.id ? ' selected' : '') + (unavailable ? ' disabled' : '')
+      const isFav = favorites.has(item.id)
+      card.innerHTML = `
+        <div class="thumb" style="background:${item.color}">${item.biomeLabel} · ${item.kindLabel}</div>
+        <div class="asset-title" title="${item.cnName}">${item.cnName}</div>
+        <div class="asset-sub"><span>${unavailable ? '不可用（缺主文件）' : item.placement}</span><button class="fav-btn" type="button">${isFav ? '★' : '☆'}</button></div>`
+      const favBtn = card.querySelector('.fav-btn')
+      if (favBtn) {
+        favBtn.onclick = ev => {
+          ev.stopPropagation()
+          if (favorites.has(item.id)) favorites.delete(item.id)
+          else favorites.add(item.id)
+          saveJsonStorage(STORAGE_FAVS, [...favorites])
+          renderAssetGrid()
+        }
+      }
+      card.onclick = () => {
+        if (unavailable) {
+          showBanner('不可用资产拦截：' + item.cnName + ' 缺失主 .uasset（仅孤立 .ubulk），禁止放置。', 'error')
+          return
+        }
+        selectedAsset = item
+        recordRecent(item.id)
+        setMode('editor')
+        renderAssetGrid()
+      }
+      grid.appendChild(card)
+    }
+  }
+  initAssetFilters()
+  renderAssetGrid()
+
+  // Sim Engine v2 controls + 053/054 Theme Room loaders + 023 Parity Matrix renderer
+  function startSimWave(roomSlot, isRiskRoute) {
+    setMode('sim')
+    buildSimEngineFromCurrent({ roomSlot, isRiskRoute, waveIdx: 1 })
+    showBanner(`实战引擎 v2 已刷出第 ${roomSlot} 房（${isRiskRoute ? '风险路线' : '普通/首领'}），按空格挥砍、F/右键射箭、Shift 翻滚。`, 'info')
+  }
+  if (el('simWaveR1Btn')) el('simWaveR1Btn').onclick = () => startSimWave(1, false)
+  if (el('simWaveR3Btn')) el('simWaveR3Btn').onclick = () => startSimWave(3, true)
+  if (el('simBossR4Btn')) el('simBossR4Btn').onclick = () => startSimWave(4, false)
+  if (el('simBossR8Btn')) el('simBossR8Btn').onclick = () => startSimWave(8, false)
+  if (el('simArrowBtn')) el('simArrowBtn').onclick = () => { if (mode !== 'sim') setMode('sim'); if (simEngine) simEngine.shootArrow() }
+  if (el('simRollBtn')) el('simRollBtn').onclick = () => { if (mode !== 'sim') setMode('sim'); if (simEngine) simEngine.dodgeRoll(0, 0) }
+  for (const cid of ['optPierceSplit', 'optShockChain', 'optWolfPet']) {
+    if (el(cid)) el(cid).onchange = () => {
+      if (!simEngine) return
+      const pierceOn = !!(el('optPierceSplit') && el('optPierceSplit').checked)
+      simEngine.setBuild({
+        pierceCount: pierceOn ? 1 : 0,
+        splitArrows: pierceOn,
+        shockChain: !!(el('optShockChain') && el('optShockChain').checked),
+        wolfCompanion: !!(el('optWolfPet') && el('optWolfPet').checked)
+      })
+    }
+  }
+  if (el('loadForestBtn')) el('loadForestBtn').onclick = () => loadThemeRoom('theme-forest-053')
+  if (el('loadJungleBtn')) el('loadJungleBtn').onclick = () => loadThemeRoom('theme-jungle-054')
+
+  function renderParityMatrix() {
+    const box = el('parityMatrix')
+    if (!box || typeof RIFT_PARITY_REPORT === 'undefined') return
+    const rep = RIFT_PARITY_REPORT
+    const c = rep.summary.counts
+    if (el('paritySummaryBadge')) {
+      el('paritySummaryBadge').textContent = `共用 ${c['共用逻辑']} · 校准 ${c['校准模拟']} · 偏差 ${c['存在偏差']} · 缺证 ${c['缺少证据']}`
+    }
+    const clsMap = { '共用逻辑': 'shared', '校准模拟': 'calibrated', '存在偏差': 'drift', '缺少证据': 'missing' }
+    box.innerHTML = ''
+    for (const item of rep.items) {
+      const div = document.createElement('div')
+      div.className = 'parity-row ' + (clsMap[item.category] || '')
+      div.innerHTML = `<strong>[${item.category}] ${item.id} ${item.name}</strong><span style="color:var(--muted)">容差：${item.tolerance}</span><span>${item.detail}</span>`
+      box.appendChild(div)
+    }
+  }
+  renderParityMatrix()
+
+  // Coordinate projection (supports 2.5D isometric & 2D top-down + wheel zoom)
+  function worldToScreen(wx, wy, wz = 0) {
+    const cx = canvas.width / 2
+    const cy = canvas.height / 2
+    if (projection === 'top') {
+      const s = 0.24 * zoom
+      return [cx + wx * s, cy + wy * s]
+    }
+    const s = 0.20 * zoom
+    const sx = cx + (wx - wy) * 0.72 * s
+    const sy = cy + (wx + wy) * 0.42 * s - wz * 0.55 * s
+    return [sx, sy]
+  }
+
+  function screenToWorld(sx, sy) {
+    const cx = canvas.width / 2
+    const cy = canvas.height / 2
+    if (projection === 'top') {
+      const s = 0.24 * zoom
+      return [(sx - cx) / s, (sy - cy) / s]
+    }
+    const s = 0.20 * zoom
+    const a = (sx - cx) / (0.72 * s)
+    const b = (sy - cy) / (0.42 * s)
+    return [(a + b) / 2, (b - a) / 2]
+  }
+
+  // Keyboard & mouse interaction
+  onkeydown = e => {
+    if (e.target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return
+    keys.add(e.code)
+    if (e.code === 'KeyR') reset()
+    else if (e.code === 'Space' && mode === 'play') {
+      if (e.preventDefault) e.preventDefault()
+      session.swing(performance.now())
+      syncControlsFromSession()
+    } else if (e.code === 'Space' && mode === 'sim' && simEngine) {
+      if (e.preventDefault) e.preventDefault()
+      simEngine.meleeSwing()
+    } else if (e.code === 'KeyF' && mode === 'sim' && simEngine) {
+      simEngine.shootArrow()
+    } else if ((e.code === 'ShiftLeft' || e.code === 'ShiftRight' || e.code === 'KeyK') && mode === 'sim' && simEngine) {
+      const ix = (keys.has('KeyD') || keys.has('ArrowRight') ? 1 : 0) - (keys.has('KeyA') || keys.has('ArrowLeft') ? 1 : 0)
+      const iy = (keys.has('KeyS') || keys.has('ArrowDown') ? 1 : 0) - (keys.has('KeyW') || keys.has('ArrowUp') ? 1 : 0)
+      simEngine.dodgeRoll(ix, iy)
+    } else if (e.code === 'KeyQ' && mode === 'sim' && simEngine) {
+      simEngine.setGuard(true)
+    } else if (e.code === 'Tab') {
+      if (e.preventDefault) e.preventDefault()
+      setMode(mode === 'play' ? 'sim' : mode === 'sim' ? 'editor' : 'play')
+    } else if (mode === 'editor' && (e.code === 'KeyQ' || e.code === 'KeyE') && el('rotSelect')) {
+      const cur = Number(el('rotSelect').value) || 0
+      const next = (cur + (e.code === 'KeyE' ? 90 : 270)) % 360
+      el('rotSelect').value = String(next)
+    } else if ((e.ctrlKey || e.metaKey) && e.code === 'KeyZ' && editor) {
+      if (e.preventDefault) e.preventDefault()
+      if (editor.undo().ok) { session.syncEditorObstacles(editor.toCollisionBoxes()); refreshEditorUi() }
+    } else if ((e.ctrlKey || e.metaKey) && e.code === 'KeyY' && editor) {
+      if (e.preventDefault) e.preventDefault()
+      if (editor.redo().ok) { session.syncEditorObstacles(editor.toCollisionBoxes()); refreshEditorUi() }
+    }
+  }
+  onkeyup = e => {
+    keys.delete(e.code)
+    if (e.code === 'KeyQ' && mode === 'sim' && simEngine) simEngine.setGuard(false)
+  }
+  onblur = () => { keys.clear(); if (simEngine) simEngine.setGuard(false) }
+
+  if (canvas && canvas.addEventListener) {
+    canvas.addEventListener('contextmenu', e => e.preventDefault())
+    canvas.addEventListener('wheel', e => {
+      e.preventDefault()
+      zoom = Math.min(2.2, Math.max(0.55, zoom * (e.deltaY < 0 ? 1.08 : 0.92)))
+    }, { passive: false })
+
+    canvas.addEventListener('mousemove', e => {
+      const rect = canvas.getBoundingClientRect()
+      const sx = (e.clientX - rect.left) * (canvas.width / rect.width)
+      const sy = (e.clientY - rect.top) * (canvas.height / rect.height)
+      const [wx, wy] = screenToWorld(sx, sy)
+      if (mode === 'play') {
+        session.setFacingToward(wx, wy)
+      } else if (mode === 'sim' && simEngine) {
+        simEngine.setFacingToward(wx, wy)
+      } else {
+        hoverGrid = [Math.round(wx / 200), Math.round(wy / 200)]
+      }
+    })
+
+    canvas.addEventListener('mousedown', e => {
+      const rect = canvas.getBoundingClientRect()
+      const sx = (e.clientX - rect.left) * (canvas.width / rect.width)
+      const sy = (e.clientY - rect.top) * (canvas.height / rect.height)
+      const [wx, wy] = screenToWorld(sx, sy)
+      if (mode === 'play') {
+        if (e.button === 0) {
+          session.setFacingToward(wx, wy)
+          session.swing(performance.now())
+          syncControlsFromSession()
+        }
+        return
+      }
+      if (mode === 'sim' && simEngine) {
+        simEngine.setFacingToward(wx, wy)
+        if (e.button === 0) simEngine.meleeSwing()
+        else if (e.button === 2) simEngine.shootArrow()
+        return
+      }
+      if (!editor) return
+      const gx = Math.round(wx / 200)
+      const gy = Math.round(wy / 200)
+      const layer = Number(el('layerSelect')?.value || 0)
+      const rotation = Number(el('rotSelect')?.value || 0)
+      if (e.button === 0 && e.shiftKey) {
+        const r = editor.toggleLock(gx, gy, layer)
+        if (!r.ok) showBanner(r.error, 'error')
+        else { refreshEditorUi(); showBanner((r.block.locked ? '已锁定地块：' : '已解锁地块：') + r.block.label, 'info') }
+      } else if (e.button === 0) {
+        const r = editor.placeBlock({ gx, gy, layer, rotation, asset: selectedAsset, origin: 'manual' })
+        if (!r.ok) showBanner(r.error, 'error')
+        else { session.syncEditorObstacles(editor.toCollisionBoxes()); refreshEditorUi() }
+      } else if (e.button === 2) {
+        const r = editor.removeBlock(gx, gy, layer)
+        if (!r.ok) showBanner(r.error, 'error')
+        else { session.syncEditorObstacles(editor.toCollisionBoxes()); refreshEditorUi() }
+      }
+    })
+  }
+
+  // 020 SSE hot-reload listener (single connection, no duplicate listeners across reloads)
+  function connectHotReload() {
+    if (typeof EventSource === 'undefined' || typeof location === 'undefined' || !location.protocol.startsWith('http')) return
+    if (sseSource) { sseSource.close(); sseSource = null }
+    sseSource = new EventSource('/events')
+    sseSource.addEventListener('connected', ev => {
+      if (el('reloadPill')) { el('reloadPill').textContent = '热重载已连接'; el('reloadPill').className = 'pill accent' }
+      try {
+        const data = JSON.parse(ev.data)
+        if (data.lastError) showBanner('上次热重载失败（已保留可恢复版本）：' + data.lastError.error, 'error')
+      } catch {}
+    })
+    sseSource.addEventListener('rules-reloaded', async ev => {
+      const data = JSON.parse(ev.data)
+      try {
+        const resp = await fetch('/combat-rules.js?rev=' + data.revision, { cache: 'no-store' })
+        const code = await resp.text()
+        const mod = { exports: {} }
+        new Function('module', 'exports', code)(mod, mod.exports)
+        const r = session.hotReloadRules(mod.exports)
+        if (!r.ok) showBanner(r.error, 'error')
+        else {
+          hideBanner()
+          populateWeapons()
+          syncControlsFromSession()
+          showBanner(`代码热重载成功（#${data.revision}），已自动恢复初始起点（含 1 HP 与初始种子）。`, 'info')
+        }
+      } catch (err) {
+        showBanner('热重载应用失败（已保留上个可用版本）：' + err.message, 'error')
+      }
+    })
+    sseSource.addEventListener('reload-error', ev => {
+      const data = JSON.parse(ev.data)
+      if (el('reloadPill')) { el('reloadPill').textContent = '编译报错（保留旧版）'; el('reloadPill').className = 'pill err' }
+      showBanner(`热重载失败（已保留版本 #${data.preservedRevision}）：${data.error}`, 'error')
+    })
+    sseSource.addEventListener('directive', ev => {
+      const data = JSON.parse(ev.data)
+      if (data.directive) applyDirectiveObject(data.directive)
+    })
+  }
+  connectHotReload()
+
+  // Drawing primitives
+  function drawPoly(pts, fill, stroke, lineWidth = 1) {
+    if (!ctx.moveTo) return
+    ctx.beginPath()
+    ctx.moveTo(pts[0][0], pts[0][1])
+    for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1])
+    ctx.closePath()
+    if (fill) { ctx.fillStyle = fill; ctx.fill() }
+    if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lineWidth; ctx.stroke() }
+  }
+
+  function shade(hex, factor) {
+    if (!hex || hex[0] !== '#' || hex.length !== 7) return hex || '#556677'
+    const n = parseInt(hex.slice(1), 16)
+    const r = Math.min(255, Math.max(0, Math.round(((n >> 16) & 255) * factor)))
+    const g = Math.min(255, Math.max(0, Math.round(((n >> 8) & 255) * factor)))
+    const b = Math.min(255, Math.max(0, Math.round((n & 255) * factor)))
+    return `rgb(${r},${g},${b})`
+  }
+
+  function drawPrism(cx, cy, w, d, z0, h, color, stroke, alpha = 1) {
+    const x0 = cx - w / 2, x1 = cx + w / 2, y0 = cy - d / 2, y1 = cy + d / 2
+    if (projection === 'top') {
+      const p1 = worldToScreen(x0, y0), p2 = worldToScreen(x1, y0), p3 = worldToScreen(x1, y1), p4 = worldToScreen(x0, y1)
+      ctx.save && ctx.save()
+      ctx.globalAlpha = alpha
+      drawPoly([p1, p2, p3, p4], color, stroke || 'rgba(0,0,0,.35)', 1)
+      ctx.restore && ctx.restore()
+      return
+    }
+    const b00 = worldToScreen(x0, y0, z0), b10 = worldToScreen(x1, y0, z0), b11 = worldToScreen(x1, y1, z0), b01 = worldToScreen(x0, y1, z0)
+    const t00 = worldToScreen(x0, y0, z0 + h), t10 = worldToScreen(x1, y0, z0 + h), t11 = worldToScreen(x1, y1, z0 + h), t01 = worldToScreen(x0, y1, z0 + h)
+    ctx.save && ctx.save()
+    ctx.globalAlpha = alpha
+    drawPoly([b01, b11, t11, t01], shade(color, 0.72), stroke || 'rgba(0,0,0,.28)', 1)
+    drawPoly([b10, b11, t11, t10], shade(color, 0.56), stroke || 'rgba(0,0,0,.28)', 1)
+    drawPoly([t00, t10, t11, t01], shade(color, 1.04), stroke || 'rgba(255,255,255,.16)', 1)
+    ctx.restore && ctx.restore()
+  }
+
+  function renderScene(now) {
+    const dt = (now - lastFrameTime) / 1000
+    lastFrameTime = now
+    const ix = (keys.has('KeyD') || keys.has('ArrowRight') ? 1 : 0) - (keys.has('KeyA') || keys.has('ArrowLeft') ? 1 : 0)
+    const iy = (keys.has('KeyS') || keys.has('ArrowDown') ? 1 : 0) - (keys.has('KeyW') || keys.has('ArrowUp') ? 1 : 0)
+    if (mode === 'play') {
+      session.move(ix, iy, dt)
+    } else if (mode === 'sim' && simEngine) {
+      simEngine.step(dt, { ix, iy })
+    }
+
+    const snap = session.getSnapshot()
+    const simState = (mode === 'sim' && simEngine) ? simEngine.getState() : null
+    const { map, hero, target } = session.room.s
+    const floorCol = activeThemeColors ? activeThemeColors.floor : '#22303c'
+    const gridCol = activeThemeColors ? activeThemeColors.grid : 'rgba(130,170,200,.14)'
+    const wallCol = activeThemeColors ? activeThemeColors.wall : '#4b5b6a'
+    const coverCol = activeThemeColors ? activeThemeColors.cover : '#8e8478'
+
+    ctx.setTransform && ctx.setTransform(1, 0, 0, 1, 0, 0)
+    ctx.fillStyle = '#0a1017'
+    ctx.fillRect(0, 0, canvas.width, canvas.height)
+
+    // Floor slab
+    drawPrism(0, 0, map.size[0], map.size[1], -20, 20, floorCol, '#33485a')
+
+    // Grid lines
+    if (ctx.moveTo) {
+      ctx.strokeStyle = gridCol
+      ctx.lineWidth = 1
+      for (let x = -map.size[0] / 2; x <= map.size[0] / 2; x += 200) {
+        const a = worldToScreen(x, -map.size[1] / 2, 0), b = worldToScreen(x, map.size[1] / 2, 0)
+        ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke()
+      }
+      for (let y = -map.size[1] / 2; y <= map.size[1] / 2; y += 200) {
+        const a = worldToScreen(-map.size[0] / 2, y, 0), b = worldToScreen(map.size[0] / 2, y, 0)
+        ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke()
+      }
+    }
+
+    // Exit portal pad
+    drawPrism(map.exit[0], map.exit[1], 180, 180, 0, 18, '#38b59b', '#7ef3d9', 0.85)
+
+    // Collect depth-sorted prisms (walls + cover + editor blocks)
+    const drawables = []
+    for (const w of session.room.walls) {
+      drawables.push({ depth: w[0] + w[1], fn: () => drawPrism(w[0], w[1], w[2], w[3], 0, w[4], wallCol, '#26323d') })
+    }
+    for (const c of map.cover) {
+      drawables.push({ depth: c[0] + c[1] + 5, fn: () => drawPrism(c[0], c[1], c[2], c[3], 0, c[4], coverCol, '#3c3630') })
+    }
+    if (editor) {
+      for (const b of editor.getState().blocks) {
+        const wx = b.gx * 200, wy = b.gy * 200, z0 = b.layer * 180
+        drawables.push({
+          depth: wx + wy + b.layer * 300 + 20,
+          fn: () => {
+            drawPrism(wx, wy, 192, 192, z0, 175, b.color, b.locked ? '#f3b85b' : '#1b242c', 0.95)
+            // Orientation tick
+            const ang = (b.rotation * Math.PI) / 180
+            const p0 = worldToScreen(wx, wy, z0 + 180)
+            const p1 = worldToScreen(wx + Math.cos(ang) * 70, wy + Math.sin(ang) * 70, z0 + 180)
+            if (ctx.moveTo) {
+              ctx.strokeStyle = b.locked ? '#ffe08a' : '#d8f6ee'
+              ctx.lineWidth = 2
+              ctx.beginPath(); ctx.moveTo(p0[0], p0[1]); ctx.lineTo(p1[0], p1[1]); ctx.stroke()
+            }
+          }
+        })
+      }
+      // 049 AI diff preview overlay
+      const prop = editor.getPendingProposal()
+      if (prop) {
+        for (const a of prop.diff.added) {
+          drawables.push({ depth: a.gx * 200 + a.gy * 200 + 1200, fn: () => drawPrism(a.gx * 200, a.gy * 200, 192, 192, a.layer * 180, 175, '#41d188', '#b8ffd7', 0.55) })
+        }
+        for (const r of prop.diff.removed) {
+          drawables.push({ depth: r.gx * 200 + r.gy * 200 + 1250, fn: () => drawPrism(r.gx * 200, r.gy * 200, 198, 198, r.layer * 180, 185, '#e55c67', '#ffc2c7', 0.55) })
+        }
+        for (const c of prop.diff.conflicts) {
+          const b = c.current
+          drawables.push({ depth: b.gx * 200 + b.gy * 200 + 1300, fn: () => drawPrism(b.gx * 200, b.gy * 200, 204, 204, b.layer * 180, 192, '#f3b85b', '#fff0be', 0.45) })
+        }
+      }
+    }
+
+    if (simState) {
+      // Hazards (FangTrap / PoisonPool / Creeper fuse)
+      for (const hz of simState.hazards) {
+        drawables.push({
+          depth: hz.pos[0] + hz.pos[1] + 25,
+          fn: () => {
+            const p = worldToScreen(hz.pos[0], hz.pos[1], 8)
+            ctx.fillStyle = hz.kind === 'poison-pool' ? 'rgba(156,90,210,.28)' : 'rgba(229,107,115,.26)'
+            ctx.beginPath()
+            ctx.arc(p[0], p[1], Math.max(14, hz.radius * 0.14 * zoom), 0, Math.PI * 2)
+            ctx.fill()
+          }
+        })
+      }
+      // Enemies
+      for (const en of simState.enemies) {
+        if (en.dead) continue
+        drawables.push({
+          depth: en.pos[0] + en.pos[1] + 42,
+          fn: () => {
+            const p = worldToScreen(en.pos[0], en.pos[1], 55)
+            ctx.fillStyle = en.color || '#f3b85b'
+            ctx.beginPath()
+            ctx.arc(p[0], p[1], (en.isBoss ? 20 : 13) * zoom, 0, Math.PI * 2)
+            ctx.fill()
+            if (en.shockTimer > 0 && ctx.stroke) {
+              ctx.strokeStyle = '#6fe6ff'; ctx.lineWidth = 2
+              ctx.beginPath(); ctx.arc(p[0], p[1], (en.isBoss ? 25 : 17) * zoom, 0, Math.PI * 2); ctx.stroke()
+            }
+            if (ctx.fillText) {
+              ctx.fillStyle = en.isBoss ? '#ffe5a8' : '#dce8f2'
+              ctx.font = 'bold 11px system-ui'
+              ctx.fillText(`${en.name} ${en.hp}/${en.maxHp}`, p[0] - 34, p[1] - 20 * zoom)
+            }
+          }
+        })
+      }
+      // Friendly wolf companion
+      if (simState.wolf) {
+        drawables.push({
+          depth: simState.wolf.pos[0] + simState.wolf.pos[1] + 45,
+          fn: () => {
+            const p = worldToScreen(simState.wolf.pos[0], simState.wolf.pos[1], 40)
+            ctx.fillStyle = '#9be8c2'
+            ctx.beginPath(); ctx.arc(p[0], p[1], 10 * zoom, 0, Math.PI * 2); ctx.fill()
+            if (ctx.fillText) { ctx.fillStyle = '#b9ffdc'; ctx.font = '11px system-ui'; ctx.fillText('战狼', p[0] - 12, p[1] - 14 * zoom) }
+          }
+        })
+      }
+      // Projectiles & lightning arcs
+      for (const pr of simState.projectiles) {
+        drawables.push({
+          depth: pr.pos[0] + pr.pos[1] + 60,
+          fn: () => {
+            const p = worldToScreen(pr.pos[0], pr.pos[1], 55)
+            ctx.fillStyle = pr.owner === 'hero' ? '#7ef3d9' : (pr.kind === 'web' ? '#e5eef5' : '#ff8a80')
+            ctx.beginPath(); ctx.arc(p[0], p[1], 5 * zoom, 0, Math.PI * 2); ctx.fill()
+          }
+        })
+      }
+      for (const arc of simState.arcs) {
+        drawables.push({
+          depth: 9999,
+          fn: () => {
+            if (!ctx.moveTo) return
+            const a = worldToScreen(arc.ax, arc.ay, 55), b = worldToScreen(arc.bx, arc.by, 55)
+            ctx.strokeStyle = '#79f0ff'; ctx.lineWidth = 3
+            ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke()
+          }
+        })
+      }
+      // Sim Hero
+      drawables.push({
+        depth: simState.hero.pos[0] + simState.hero.pos[1] + 50,
+        fn: () => {
+          const sh = simState.hero
+          const p = worldToScreen(sh.pos[0], sh.pos[1], 55)
+          const fEnd = worldToScreen(sh.pos[0] + Math.cos(sh.facingRad) * 160, sh.pos[1] + Math.sin(sh.facingRad) * 160, 55)
+          ctx.fillStyle = sh.iFrameTimer > 0 ? '#b7f7e8' : (sh.guarding ? '#f3b85b' : '#7cd7ff')
+          ctx.beginPath(); ctx.arc(p[0], p[1], 15 * zoom, 0, Math.PI * 2); ctx.fill()
+          if (ctx.moveTo) {
+            ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3
+            ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(fEnd[0], fEnd[1]); ctx.stroke()
+          }
+        }
+      })
+    } else {
+      // Target / Boss (017–024 baseline view)
+      drawables.push({
+        depth: target.pos[0] + target.pos[1] + 40,
+        fn: () => {
+          const p = worldToScreen(target.pos[0], target.pos[1], 65)
+          ctx.fillStyle = snap.target.dead ? '#565d66' : '#f3b85b'
+          ctx.beginPath()
+          ctx.arc(p[0], p[1], 18 * zoom, 0, Math.PI * 2)
+          ctx.fill()
+          if (ctx.fillText) {
+            ctx.fillStyle = snap.target.dead ? '#a2adb8' : '#ffe5a8'
+            ctx.font = 'bold 12px system-ui'
+            ctx.fillText(snap.target.dead ? `${snap.target.name}（已阵亡）` : `${snap.target.name} HP ${snap.target.hp}`, p[0] - 48, p[1] - 24 * zoom)
+          }
+        }
+      })
+
+      // Hero + facing arrow + swing arc
+      drawables.push({
+        depth: hero.pos[0] + hero.pos[1] + 50,
+        fn: () => {
+          const p = worldToScreen(hero.pos[0], hero.pos[1], 55)
+          const fEnd = worldToScreen(
+            hero.pos[0] + Math.cos(snap.hero.facingRad) * 160,
+            hero.pos[1] + Math.sin(snap.hero.facingRad) * 160,
+            55
+          )
+          // Recent swing arc visual (220ms)
+          if (snap.lastSwing && now - snap.lastSwing.atMs < 240 && ctx.moveTo) {
+            const arcPts = [worldToScreen(hero.pos[0], hero.pos[1], 55)]
+            const half = (snap.lastSwing.arcHalfDeg * Math.PI) / 180
+            for (let i = -4; i <= 4; i++) {
+              const a = snap.lastSwing.facingRad + (i / 4) * half
+              arcPts.push(worldToScreen(hero.pos[0] + Math.cos(a) * snap.lastSwing.range, hero.pos[1] + Math.sin(a) * snap.lastSwing.range, 55))
+            }
+            drawPoly(arcPts, snap.lastSwing.hit ? 'rgba(243,184,91,.36)' : 'rgba(124,215,255,.22)', snap.lastSwing.hit ? '#f3b85b' : '#7cd7ff', 2)
+          }
+          ctx.fillStyle = '#7cd7ff'
+          ctx.beginPath()
+          ctx.arc(p[0], p[1], 15 * zoom, 0, Math.PI * 2)
+          ctx.fill()
+          if (ctx.moveTo) {
+            ctx.strokeStyle = '#ffffff'
+            ctx.lineWidth = 3
+            ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(fEnd[0], fEnd[1]); ctx.stroke()
+          }
+        }
+      })
+    }
+
+    // Hover preview in editor mode
+    if (mode === 'editor' && hoverGrid) {
+      const layer = Number(el('layerSelect')?.value || 0)
+      drawables.push({
+        depth: hoverGrid[0] * 200 + hoverGrid[1] * 200 + layer * 300 + 2000,
+        fn: () => drawPrism(hoverGrid[0] * 200, hoverGrid[1] * 200, 194, 194, layer * 180, 175, selectedAsset.color || '#4fd1b5', '#ffffff', 0.42)
+      })
+    }
+
+    drawables.sort((a, b) => a.depth - b.depth)
+    for (const d of drawables) d.fn()
+
+    // Live text readouts
+    if (simState) {
+      const aliveCount = simState.enemies.filter(e => !e.dead).length
+      if (el('pos')) el('pos').textContent = '坐标　' + simState.hero.pos.map(Math.round).join(' , ') + '　cm · 实战引擎 v2'
+      if (el('hudPrimary')) {
+        el('hudPrimary').innerHTML = `<b>[实战 v2] ${snap.roomId}</b> · 第 ${simState.roomSlot} 房 第 ${simState.waveIdx}/${simState.maxWaves} 波 | 英雄 HP ${simState.hero.hp}/${simState.hero.maxHp} · 存活敌群 ${aliveCount} · 击杀 ${simState.stats.kills}`
+      }
+      if (el('simStatusBadge')) el('simStatusBadge').textContent = simState.roomCleared ? '已清场' : `存活 ${aliveCount}`
+      if (el('simMetrics')) {
+        el('simMetrics').textContent = `A* 绕障步数 ${simState.stats.navDetourSteps} · 掩体挡弹 ${simState.stats.projectilesBlockedByCover} · 感电连锁 ${simState.stats.chainTriggers} · 战狼协同 ${simState.stats.wolfSynergyHits} · 首领结算 ${simState.stats.bossSettlementCount}`
+      }
+    } else {
+      if (el('pos')) el('pos').textContent = '坐标　' + hero.pos.map(Math.round).join(' , ') + '　cm · 朝向 ' + Math.round((snap.hero.facingRad * 180) / Math.PI) + '°'
+      if (el('y') && map.cover[2]) el('y').value = map.cover[2][1] + ' cm'
+      if (el('h')) el('h').value = snap.target.hp
+      if (el('hudPrimary')) {
+        el('hudPrimary').innerHTML = `<b>${snap.roomId}</b> · 种子 ${snap.seed} · 武器 ${snap.hero.weaponName}（伤 ${snap.hero.damage}） | 目标：<b>${snap.target.name}</b> HP ${snap.target.hp}/${snap.target.maxHp} · 结算 ${snap.target.settlementCount} 次`
+      }
+    }
+
+    requestAnimationFrame(renderScene)
+  }
+
+  syncControlsFromSession()
+  requestAnimationFrame(renderScene)
+})()
+</script>
+</body>
+</html>

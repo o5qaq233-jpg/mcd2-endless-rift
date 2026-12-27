@@ -4,7 +4,7 @@
 
 ## 版本与可用性
 
-[0.4.6 开发验证](evidence/046-validation.md) · [0.4.7 掉落隔离/差异敌群/第八房首领离线验证](evidence/047-loot-roster-boss.md) · [UE 与轻量环境实测](evidence/016-runtime.md) · [共享数据](../../tools/RiftLab/scene.json) · [卡池](../../tools/RiftLab/cards.json)
+[0.4.6 开发验证](evidence/046-validation.md) · [0.4.7 掉落隔离/差异敌群/第八房首领离线验证](evidence/047-loot-roster-boss.md) · [0.4.7 视觉/HUD/反馈离线验证](evidence/047-visual-hud-feedback.md) · [0.4.9 手柄 UI 全套离线验证](evidence/049-gamepad-ui.md) · [RiftLab 独立引擎与积木编辑验证](evidence/riftlab-engine-validation.md) · [023 试玩与二代实机行为对照](evidence/023-parity-report.md) · [053/054 森林与丛林主题房验证](evidence/053-054-theme-rooms.md) · [UE 与轻量环境实测](evidence/016-runtime.md) · [共享数据](../../tools/RiftLab/scene.json) · [卡池](../../tools/RiftLab/cards.json)
 
 [0.4.4 脱敏时间线](evidence/001-session-044.md) · [0.4.5 离线验证与实机缺口](evidence/045-arena.md)
 
@@ -40,7 +40,7 @@
 
 ## 试玩和地图
 
-[UE 5.6 白模工程](../../stageG017/Whitebox/RiftLab.uproject) · [八房数据](../../stageG017/Whitebox/rift_circuit_8rooms.json) · [生成及通路检查脚本](../../stageG017/Whitebox/generate_8room_whitebox.py)
+[UE 5.6.1 原生运行原版游戏与 Mod 可行性实测](research/ue5-native-host-feasibility.md) · [UE 5.6 白模工程](../../stageG017/Whitebox/RiftLab.uproject) · [八房数据](../../stageG017/Whitebox/rift_circuit_8rooms.json) · [生成及通路检查脚本](../../stageG017/Whitebox/generate_8room_whitebox.py)
 
 旧白模可作数据样本。运行前检查脚本写入目标，避免覆盖人工地图。AI 生成和用户精修使用同一版本的数据，保留稳定标识、锁定和冲突预览。与实机比较时记录同一场景、种子、血量、攻击、碰撞和死亡事件。
 
@@ -81,3 +81,9 @@
 |裂隙掉落隔离、死亡点拾取、缺口审计|MCD2 1.2.2.0 / Mod 0.4.7|`ULootDropComponent#TearDownComponent` / `UGA_DropItem` / `UWalkPickupComponent` / `RiftLootGuard` (`RGLOT047`)|[047 证据报告](evidence/047-loot-roster-boss.md) · `probes/RiftBossProbe-0.4.7/RiftLootGuard.cs`|接口可调用 + 离线 8 房仿真通过（待实机）|严禁全图清物；保留灵魂与战斗消耗品；若存在绕过地面拾取的 C++ 绿宝石直发，实机由 `RGLOT047` 显式报错|[008](issues/008-loot-isolation.md)|
 |差异化敌群编组、标签核验与出生安全校验|MCD2 1.2.2.0 / Mod 0.4.7|`SW_Mob_*.uasset`（13 核实怪池）/ `RiftEnemyRoster` (`RGROS047`)|[047 证据报告](evidence/047-loot-roster-boss.md) · `probes/RiftBossProbe-0.4.7/RiftEnemyRoster.cs`|资产存在核实 + 离线 8 房仿真通过（待实机）|无效标签在刷怪入口拦为 `invalid-tag`；0.4.4 玩家未见 R5–R8 系 R3/R7 提前结束所致，非标签缺失；实机碰撞待验|[029](issues/029-enemy-roster.md)|
 |第八房独立首领、技能核验、宠物保护与单次结算|MCD2 1.2.2.0 / Mod 0.4.7|`SW.Mob.SupremeEvoker` (`BP_Illager_SupremeEvoker_C`) / `RiftFinalBoss` (`RGBOSS047`)|[047 证据报告](evidence/047-loot-roster-boss.md) · `probes/RiftBossProbe-0.4.7/RiftFinalBoss.cs`|资产存在核实 + 离线 8 房仿真通过（待实机）|失败或 8s 超时安全降级 `SW.Mob.Witch.Type3` 且锁定 `tpass0`；排除走位 GAS 能力；显式保护玩家狼/铁傀儡宠物|[030](issues/030-final-boss.md)|
+|UE5 原生运行原版游戏与 Mod 可行性|MCD2 1.2.2.0 / UE 5.6.1|`Dungeons-WinGDK-Shipping.exe` / `1.2.2.0.json.gz` / `PrecompiledScript.Cache`|[UE5 可行性实测](research/ue5-native-host-feasibility.md)|本机实测核查（离线可复现）|无原版 C++ 模块源码与 AngelScript VM 且 `.ucas` 加密，UE 5.6.1 不能直接运行原版游戏或 Mod；明确 RiftLab 独立引擎 + UE 仅作静态预览/Cook + 二代实机三轨分工|[016](issues/016-lab-feasibility.md)、[017](issues/017-lab-room.md)|
+|RiftLab 独立试玩引擎与三维积木编辑器|RiftLab v1（零外部依赖）|`tools/RiftLab/`（`runner.js` / `combat-rules.js` / `server.mjs` / `director.js` / `map-roundtrip.js` / `asset-palette.js`）|[RiftLab 离线验证](evidence/riftlab-engine-validation.md) · `tools/RiftLab/lab-suite.mjs`|离线 10 项全量回归 + 视图测试通过（待独立试玩）|仅模拟几何碰撞/朝向挥砍/单次结算/热重载/锁定合并与 2,477 条中文资产检索；不代替二代真实 GAS/AI/存档验收|[017](issues/017-lab-room.md)、[018](issues/018-lab-boss.md)、[019](issues/019-lab-live-data.md)、[020](issues/020-lab-reload.md)、[022](issues/022-test-director.md)、[024](issues/024-scenario-library.md)、[048](issues/048-block-editor.md)、[049](issues/049-map-roundtrip.md)、[051](issues/051-asset-picker.md)|
+|6 面深渊包围盒、HUD 信息层级与四类视听反馈|MCD2 1.2.2.0 / Mod 0.4.7|`RiftAtmosphereGuard` (`RGATM047`) / `RiftHudFormatter` / `RiftFeedbackDirector` (`RGFB047`)|[047 视觉/HUD/反馈验证](evidence/047-visual-hud-feedback.md) · `tests/Auto047VisualHudFeedback.ps1`|.NET 10 Release 编译 0 错误 + 离线单测/8 房集成通过（待实机）|已修 `SpiceWood`→`Spicewood` 规范路径、增顶盖防天空穿帮、普通房藏无关倒计时与并发限流；观感与声画同步待二代实机验收|[055](issues/055-rift-sky.md)、[057](issues/057-hud.md)、[064](issues/064-combat-feedback.md)|
+|手柄选装、选卡、装备对比、动态选门与弹窗返回栈|MCD2 1.2.2.0 / Mod 0.4.9|`RiftPadNav` / `RiftLoadoutMenu` / `RiftRewardMenu` / `BP_GetDesiredFocusTarget` / `BP_OnHandleBackAction` / `RestoreGameplayControl`|[049 手柄验证](evidence/049-gamepad-ui.md) · `tests/Auto049Gamepad.ps1`|.NET 10 Release 编译打包 0 错误 + 57 项手柄回归 + 8 房统一集成通过（待实机）|需用 `ResolveRecoverKey` 优先保留记忆键避免失焦跳回首项；弹窗关闭需吸收同帧返回防穿透；摇杆手感与键鼠混用待测试角色二代实机验收|[045](issues/045-pad-loadout.md)、[046](issues/046-pad-rewards.md)、[047](issues/047-pad-routes.md)|
+|RiftLab 底层战斗寻路引擎 v2 与 023 跨端对照|RiftLab v2 / Mod 0.4.9|`tools/RiftLab/sim-engine.js` / `parity-check.mjs` / `parity-report-data.js`|[023 对照报告](evidence/023-parity-report.md) · `sim-engine-test.mjs`|离线 8 项引擎回归 + 11 项对照矩阵 + 4/4 故意变异捕获通过（待实机）|100cm A* 绕障、远程后撤、弹道掩体拦截、首领技能清理与构筑原型均为离线模拟；原生 AI/GAS 与存档隔离严格标为「缺少证据」|[023](issues/023-parity-check.md)、[026](issues/026-pathfinding.md)、[027](issues/027-cover.md)|
+|森林主题房、丛林主题房、双路遗迹与通路校验|RiftLab v2 / MCD2 1.2.2.0 资产|`tools/RiftLab/theme-rooms.js` / `theme-rooms-check.mjs`（`T53-ForestGlade`、`T54-JungleRuins`）|[053/054 主题房报告](evidence/053-054-theme-rooms.md)|39 项 1.2.2.0 实证资产核验 + 双路独立 A* 通路 + 视线与锁定保护通过（待实机）|森林中庭空地 100% 无遮挡，丛林南北双通道独立可达且中线受阻；实机遮挡观感与帧率须二代 1.2.2.0 实测确认|[053](issues/053-forest.md)、[054](issues/054-jungle.md)|

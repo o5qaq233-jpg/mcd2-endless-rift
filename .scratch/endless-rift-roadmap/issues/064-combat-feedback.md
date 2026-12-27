@@ -7,8 +7,8 @@
 - Model　A3 / Antigravity · Gemini 4 Helium（Medium）
 - 备选　C2 / Codex · GPT-6.2-Sol（High）
 - 分配依据　适合交互实现及边界清晰的玩法迭代
-- Status　ready-for-agent
-- 负责人　待认领
+- Status　playtest
+- 负责人　Antigravity
 - 验证　二代实机
 - Blocked by　[028 独立刷怪与逐个核对结果](028-wave-director.md)
 
@@ -28,6 +28,6 @@
 
 范围仅限本单交付。发现额外问题时记录关联编号，避免捎带修改其他功能。
 
-- 复现入口与版本　待补
-- 变更和验证证据　待补
-- 玩家反馈、风险及知识库更新　待补
+- 复现入口与版本　`probes/RiftBossProbe-0.4.7/`（`RiftFeedbackDirector.cs`、`ModActor.cs`，含设置按钮 `ToggleFeedbackMute`）
+- 变更和验证证据　实现刷怪/击杀/强化/传送四类反馈唯一键去重、多怪并发上限（VFX≤3 / 音频≤3）与最小间隔节流、低缩放预警（`<=0.92`）、修复 `003` 发现的 `SpiceWood`→`Spicewood` 规范小写音频路径、静音保留视觉提示、资源缺失自动降级计数及切房/离场 `StopAllFeedback`（含 `StopPlayingID`）导出 `RGFB047_*`；`.NET 10 Release` 编译 0 错误，`Auto047VisualHudFeedback` 与 `Auto047Integration` 全通过，详见 [047-visual-hud-feedback.md](../evidence/047-visual-hud-feedback.md)
+- 玩家反馈、风险及知识库更新　待玩家在测试角色二代实机验证四类声画辨识度、多怪同屏防爆音、静音视觉提示与切房退图停净；已登记至 `KNOWLEDGE.md`

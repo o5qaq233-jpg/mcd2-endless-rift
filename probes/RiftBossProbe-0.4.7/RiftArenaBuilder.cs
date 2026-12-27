@@ -208,10 +208,10 @@ public class RiftArenaBuilder : UObject
     }
 
     /// <summary>
-    /// Builds 3-layer Rift Void Enclosure strictly below AKillBlockVolume (-780cm):
-    /// Layer 1: 5-sided Opaque Unlit deep-violet-black box (500m x 500m floor at Z-1650 + 4 walls) -> 100% Overworld occlusion.
-    /// Layer 2: Rift parallax starfield floor (MI_RiftPortal / VoxelMatVoid) at Z-1520.
-    /// Layer 3: Abyssal fog veil (MI_RiftFog / Mi_DD_Depth) at Z-950.
+    /// 055 · Builds 6-sided seamless overlapping Rift Void Enclosure strictly below AKillBlockVolume (-780cm):
+    /// Layer 1: 6-sided Opaque Unlit deep-violet-black box (520m x 520m floor at Z-1650 + 4 overlapping walls + ceiling cap at Z+11500) -> 100% Overworld & sky occlusion from all edges/angles.
+    /// Layer 2: Rift parallax starfield floor (MI_RiftPortal / VoxelMatVoid) at Z-1500 (150cm above Layer 1 -> zero Z-fighting).
+    /// Layer 3: Abyssal fog veil (MI_RiftFog / Mi_DD_Depth) at Z-960 (540cm above Layer 2, 180cm below KillBlockVolume bottom at Z-780).
     /// </summary>
     void BuildVoidEnclosure(UObject ctx, UStaticMesh cubeMesh, double centerX, double centerY, double floorZ)
     {
@@ -220,14 +220,16 @@ public class RiftArenaBuilder : UObject
         var matOpaque = matUnlit != null ? matUnlit : matFallback;
         bool useTint = matUnlit != null;
 
-        // Layer 1: 5-sided opaque abyssal enclosure (floor + 4 distant perimeter walls)
-        SpawnVoidBackdropBlock(ctx, cubeMesh, matOpaque, useTint, centerX, centerY, floorZ - 1650.0, 50000.0, 50000.0, 100.0);
-        SpawnVoidBackdropBlock(ctx, cubeMesh, matOpaque, useTint, centerX - 24000.0, centerY, floorZ + 5200.0, 120.0, 50000.0, 14000.0);
-        SpawnVoidBackdropBlock(ctx, cubeMesh, matOpaque, useTint, centerX + 24000.0, centerY, floorZ + 5200.0, 120.0, 50000.0, 14000.0);
-        SpawnVoidBackdropBlock(ctx, cubeMesh, matOpaque, useTint, centerX, centerY - 24000.0, floorZ + 5200.0, 50000.0, 120.0, 14000.0);
-        SpawnVoidBackdropBlock(ctx, cubeMesh, matOpaque, useTint, centerX, centerY + 24000.0, floorZ + 5200.0, 50000.0, 120.0, 14000.0);
+        // Layer 1: 6-sided seamless overlapping opaque abyssal enclosure (floor + 4 overlapping walls + ceiling cap)
+        SpawnVoidBackdropBlock(ctx, cubeMesh, matOpaque, useTint, centerX, centerY, floorZ - 1650.0, 52000.0, 52000.0, 120.0);
+        SpawnVoidBackdropBlock(ctx, cubeMesh, matOpaque, useTint, centerX - 24000.0, centerY, floorZ + 5000.0, 200.0, 52000.0, 14500.0);
+        SpawnVoidBackdropBlock(ctx, cubeMesh, matOpaque, useTint, centerX + 24000.0, centerY, floorZ + 5000.0, 200.0, 52000.0, 14500.0);
+        SpawnVoidBackdropBlock(ctx, cubeMesh, matOpaque, useTint, centerX, centerY - 24000.0, floorZ + 5000.0, 52000.0, 200.0, 14500.0);
+        SpawnVoidBackdropBlock(ctx, cubeMesh, matOpaque, useTint, centerX, centerY + 24000.0, floorZ + 5000.0, 52000.0, 200.0, 14500.0);
+        // 055 Ceiling cap prevents overworld sky bleed during high camera angles & room transitions
+        SpawnVoidBackdropBlock(ctx, cubeMesh, matOpaque, useTint, centerX, centerY, floorZ + 11500.0, 52000.0, 52000.0, 120.0);
 
-        // Layer 2: Native Rift parallax starfield floor below KillBlockVolume
+        // Layer 2: Native Rift parallax starfield floor (150cm above Layer 1 floor -> zero Z-fighting)
         var matPortal = Unreal.ObjectAt<UMaterialInterface>("/Game/Spicewood/Art/Blueprints/Rift/Materials/MI_RiftPortal.MI_RiftPortal");
         if (matPortal == null)
         {
@@ -235,10 +237,10 @@ public class RiftArenaBuilder : UObject
         }
         if (matPortal != null)
         {
-            SpawnVoidBackdropBlock(ctx, cubeMesh, matPortal, false, centerX, centerY, floorZ - 1520.0, 36000.0, 36000.0, 20.0);
+            SpawnVoidBackdropBlock(ctx, cubeMesh, matPortal, false, centerX, centerY, floorZ - 1500.0, 36000.0, 36000.0, 20.0);
         }
 
-        // Layer 3: Translucent Rift abyss fog veil at Z-950 (still 170cm below AKillBlockVolume bottom at Z-780)
+        // Layer 3: Translucent Rift abyss fog veil at Z-960 (540cm above Layer 2, 180cm below AKillBlockVolume bottom at Z-780)
         var matFog = Unreal.ObjectAt<UMaterialInterface>("/Game/Spicewood/Art/Blueprints/Rift/Materials/MI_RiftFog.MI_RiftFog");
         if (matFog == null)
         {
@@ -246,7 +248,7 @@ public class RiftArenaBuilder : UObject
         }
         if (matFog != null)
         {
-            SpawnVoidBackdropBlock(ctx, cubeMesh, matFog, false, centerX, centerY, floorZ - 950.0, 24000.0, 24000.0, 10.0);
+            SpawnVoidBackdropBlock(ctx, cubeMesh, matFog, false, centerX, centerY, floorZ - 960.0, 24000.0, 24000.0, 10.0);
         }
     }
 

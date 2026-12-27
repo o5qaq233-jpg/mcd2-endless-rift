@@ -7,8 +7,8 @@
 - Model　D1 / Workbuddy · DeepSeek-V4.1-Flash (1214)（High）
 - 备选　C3 / Codex · GPT-6.2-Sol（Medium）
 - 分配依据　适合规则明确的数据处理、批量生成与回归检查
-- Status　ready-for-agent
-- 负责人　待认领
+- Status　playtest
+- 负责人　Antigravity
 - 验证　独立试玩
 - Blocked by　[018 一键试玩残血 Boss](018-lab-boss.md)
 
@@ -28,6 +28,6 @@
 
 范围仅限本单交付。发现额外问题时记录关联编号，避免捎带修改其他功能。
 
-- 复现入口与版本　待补
-- 变更和验证证据　待补
-- 玩家反馈、风险及知识库更新　待补
+- 复现入口与版本　打开 `tools/RiftLab/index.html` → 右侧「场景指令」页选择预设场景（数据文件 `tools/RiftLab/scenarios.json`）
+- 变更和验证证据　内置最后一击、贴墙移动、武器伤害对比与一号房标准起点 4 套场景（每项含前置/操作/预期）；`director.js#loadScenarios` 经 `lab-suite.mjs` 实测单条跳过损坏场景且其余场景正常可用，详见 [riftlab-engine-validation.md](../evidence/riftlab-engine-validation.md)
+- 玩家反馈、风险及知识库更新　待玩家逐一点击预设并连续按 R 验证重置一致性
