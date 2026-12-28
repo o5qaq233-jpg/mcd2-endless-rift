@@ -44,6 +44,9 @@ $stubs = $null
 Invoke-Expression $stubBuilder
 
 # Patch stubs for 0.5.0 APIs cleanly
+$stubs = $stubs -replace 'public class FName \{[^\r\n]+\}', 'public class FName { public string Value = ""; public override string ToString() { return Value ?? ""; } public static implicit operator FName(string s) { return new FName { Value = s ?? "" }; } public static bool operator ==(FName a, string b) { return (!object.ReferenceEquals(a, null) ? (a.Value ?? "") : "") == (b ?? ""); } public static bool operator !=(FName a, string b) { return !(a == b); } public override bool Equals(object o) { return o is FName f && (Value ?? "") == (f.Value ?? ""); } public override int GetHashCode() { return (Value ?? "").GetHashCode(); } }'
+$stubs = $stubs -replace 'public class FKey \{ public string KeyName = ""; \}', 'public class FKey { public FName KeyName = ""; }'
+$stubs = $stubs -replace 'public static FKey GetKey\(FKeyEvent e\) \{ return new FKey \{ KeyName = e\.KeyName \?\? "" \}; \}', 'public static FKey GetKey(FKeyEvent e) { return new FKey { KeyName = e.KeyName ?? "" }; }'
 $stubs = $stubs -replace 'public abstract class ModMenu : UCommonActivatableWidget', 'public abstract class ModMenu : USpicewoodActivatableWidget'
 $stubs = $stubs -replace 'public static List<ModMenu> OpenedMenus = new List<ModMenu>\(\);', 'public static List<UCommonActivatableWidget> OpenedMenus = new List<UCommonActivatableWidget>();'
 $stubs = $stubs -replace 'public static UBorder Panel\(', 'public static UWidgetTree Tree(UCommonActivatableWidget w) { return w != null ? w.WidgetTree : null; } public static UBorder Panel('
@@ -52,8 +55,9 @@ $stubs = $stubs -replace 'public static class Sounds \{[^\r\n]+\}', 'public stat
 if ($stubs -notmatch 'public static class Sounds') {
     $stubs += "`npublic static class Sounds { public const string MenuOpenTag = ""SW.UI.WidgetName.SystemMenu.Audio.Activate""; public const string MenuCloseTag = ""SW.UI.WidgetName.SystemMenu.Audio.Deactivate""; public static List<string> PlayedTags = new List<string>(); public static void Click(UObject ctx) {} public static void Hover(UObject ctx) {} public static void Play(UObject ctx, string tag) { PlayedTags.Add(tag); } }"
 }
-$stubs = $stubs -replace 'public List<FInventoryEntry> Items = new List<FInventoryEntry>\(\);', 'public List<FInventoryEntry> Items = new List<FInventoryEntry>(); public HashSet<ulong> Favourited = new HashSet<ulong>(); public bool ForceEquipFail; public bool IsItemFavourited(FSWSessionUID id) { return Favourited.Contains(id.UID); } public bool FavouriteItem(FSWSessionUID id, bool fav) { if (fav) Favourited.Add(id.UID); else Favourited.Remove(id.UID); return true; }'
-$stubs = $stubs -replace 'public bool EquipItem\(FGameplayTag slot, FSWSessionUID uid\)\r?\n\s*\{', "public bool EquipItem(FGameplayTag slot, FSWSessionUID uid) { if (ForceEquipFail) return false;"
+$stubs = $stubs -replace 'public List<FInventoryEntry> Items = new List<FInventoryEntry>\(\);', 'public List<FInventoryEntry> Items = new List<FInventoryEntry>(); public HashSet<ulong> Favourited = new HashSet<ulong>(); public bool ForceEquipFail; bool HasUid(ulong u) { for (int i = 0; i < Items.Count; i++) if (Items[i].ItemData.SessionUID.UID == u) return true; return false; } public bool IsItemFavourited(FSWSessionUID id) { if (!HasUid(id.UID)) throw new NullReferenceException("MCD2_NATIVE_CRASH_0x0: IsItemFavourited dereferenced null FInventoryEntry* for stale/deleted UID " + id.UID); return Favourited.Contains(id.UID); } public bool FavouriteItem(FSWSessionUID id, bool fav) { if (!HasUid(id.UID)) throw new NullReferenceException("MCD2_NATIVE_CRASH_0x0: FavouriteItem dereferenced null FInventoryEntry* for UID " + id.UID); if (fav) Favourited.Add(id.UID); else Favourited.Remove(id.UID); return true; }'
+$stubs = $stubs -replace 'public void SetItemStackCount\(FSWSessionUID uid, int stackAmount\)\r?\n\s*\{', 'public void SetItemStackCount(FSWSessionUID uid, int stackAmount) { if (!HasUid(uid.UID)) throw new NullReferenceException("MCD2_NATIVE_CRASH_0x0: SetItemStackCount called on stale/deleted UID " + uid.UID);'
+$stubs = $stubs -replace 'public bool EquipItem\(FGameplayTag slot, FSWSessionUID uid\)\r?\n\s*\{', "public bool EquipItem(FGameplayTag slot, FSWSessionUID uid) { if (!HasUid(uid.UID)) throw new NullReferenceException(""MCD2_NATIVE_CRASH_0x0: EquipItem called on stale/deleted UID "" + uid.UID); if (ForceEquipFail) return false;"
 $stubs = $stubs -replace 'public void K2_DestroyActor\(\)\s*\{', 'public static int TotalDestroyActorCalls; public void K2_DestroyActor() { TotalDestroyActorCalls++;'
 $stubs = $stubs -replace 'public static void DeprecatedActorTeardown\(AActor actor\)', 'public static int TotalDeprecatedTeardownCalls; public static void DeprecatedActorTeardown(AActor actor)'
 $stubs = $stubs -replace 'DeprecatedActorTeardown\(AActor actor\) \{ AutoWorld\.Cleanups\+\+; \}', 'DeprecatedActorTeardown(AActor actor) { TotalDeprecatedTeardownCalls++; AutoWorld.Cleanups++; }'
@@ -213,7 +217,6 @@ public static class Auto050Tests
             Check(ok, "Bug1: ResetTestCharacterToPlainSword returned true");
             Check(removed == 6, "Bug1: removed all 6 non-currency/non-cosmetic gear items (got " + removed + ")");
             Check(kept == "SW.Item.Sword", "Bug1: kept tag is SW.Item.Sword");
-            Check(!inv.Favourited.Contains(102), "Bug1: unfavourited starred/locked item before deletion");
             bool hasSword = false, hasCurrency = false, hasCosmetic = false, hasOldGear = false;
             foreach (var it in inv.Items)
             {
@@ -240,6 +243,23 @@ public static class Auto050Tests
                 foreach (var it in inv.Items) if (it.ItemData.SessionUID.UID == rid) stillInBag = true;
                 Check(!stillInBag, "Bug1: RiftOwnedUid " + rid + " unconditionally deleted even when re-equip failed!");
             }
+
+            // Also test stale-session RecoverIfNeeded with deleted/non-existent RiftOwnedUids (exact 2026-12-28 19:49:40 crash repro!)
+            ModSave.Save("RiftArmoryJournal046", new RiftArmoryRecoverySave
+            {
+                Active = true,
+                Owner = AutoWorld.OwnerKey,
+                Mode = "vanguard",
+                SavedEmeralds = 100f,
+                OriginalSlotTags = new List<string> { "SW.ItemSlot.Equipment.MeleeWeapon" },
+                OriginalSlotUids = new List<ulong> { 999999 }, // stale old session UID no longer in bag!
+                OriginalSlotItemTags = new List<string> { "SW.Item.Sword" },
+                BaselineUids = new List<ulong> { 999999 },
+                RiftOwnedUids = new List<ulong> { 888881, 888882 }, // stale old Rift UIDs no longer in bag!
+                OwnedTypes = new List<string> { "SW.Item.Axe", "SW.Item.StalwartChest" }
+            });
+            arm.RecoverIfNeeded(a, hero);
+            Check(!arm.Pending(), "CrashRepro: RecoverIfNeeded with stale/deleted UIDs never crashes on null FInventoryEntry* and clears lock!");
         }
 
         // --- TEST 2: Bug #2 UI Menu Audio Ducking Fix + One-Click Restore ---
@@ -319,7 +339,7 @@ public static class Auto050Tests
             rw.OnPreviewKeyDown(new FGeometry(), new FKeyEvent { KeyName = "Gamepad_FaceButton_Bottom" });
             Check(a.IsCardClaimedThisRoom(), "Bug4: A button claimed card 3");
             Check(rw.MainNav.FocusedKey == "door:0", "Bug4: after card claim focus shifted to door:0 (got " + rw.MainNav.FocusedKey + ")");
-            Check(rw.RefreshFocusCalls >= 2, "Bug4: RequestRefreshFocus called on activate and in-place refresh");
+            Check(rw.RefreshFocusCalls >= 1, "Bug4: RequestRefreshFocus called on in-place card refresh");
 
             t += 0.25; AutoWorld.Now = t;
             rw.OnPreviewKeyDown(new FGeometry(), new FKeyEvent { KeyName = "Gamepad_FaceButton_Right" });

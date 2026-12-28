@@ -1,4 +1,4 @@
-# Rift Boss Probe 0.5.0 deployment manager. Manages only ~mods\RiftBossProbe.
+﻿# Rift Boss Probe 0.5.0 deployment manager. Manages only ~mods\RiftBossProbe.
 [CmdletBinding()]
 param(
  [Parameter(Mandatory)][ValidateSet('Install','Uninstall','Verify')][string]$Action,
@@ -8,8 +8,8 @@ Set-StrictMode -Version Latest
 $ErrorActionPreference='Stop'
 $files=[ordered]@{
  'RiftBossProbe_P.pak'='cd697b4ac59be1408b757aea4e26b20fc0451cf1e849613787ff8d07a92c3977'
- 'RiftBossProbe_P.ucas'='ca93ae0f0b3cb140c3dc19db84e6fa330957c5dbfe11da0b2fbb27682d09d052'
- 'RiftBossProbe_P.utoc'='c268c00d819b0f37408d4354fdef6ebf335647fc3cff7c2e50c2593449b26776'
+ 'RiftBossProbe_P.ucas'='48ed6acb5e5523ad1390dc31960950477ea831f381c9ee3c7d8f2a20bd62c849'
+ 'RiftBossProbe_P.utoc'='1a0da5fcba477290b2a7b44d21488444cbe6905ca89932d32c49915599709f1c'
 }
 $payload=Join-Path $PSScriptRoot 'payload'
 $bin=Join-Path $GameDir 'Dungeons\Binaries\WinGDK'
@@ -73,3 +73,4 @@ if($Action -eq 'Uninstall'){
  'Removed Rift Boss Probe 0.5.0; other mods were not modified.'
  return
 }
+

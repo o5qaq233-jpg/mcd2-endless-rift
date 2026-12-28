@@ -214,7 +214,8 @@ public class RiftArmory : UObject
         }
         if (keepUid == 0) { LastFailReason = "plain-sword-spawn-failed"; return false; }
 
-        // 3) Unfavourite & remove every other non-currency, non-cosmetic item (even Locked / Unsalvageable / Favourited items!)
+        // 3) Remove every other non-currency, non-cosmetic live item via SetItemStackCount(0)
+        //    (ONLY pass live entries returned by GetAllItems to avoid native null FInventoryEntry* dereference!)
         for (int i = 0; i < afterItems.Count; i++)
         {
             var entry = afterItems[i];
@@ -222,7 +223,6 @@ public class RiftArmory : UObject
             if (uid == 0 || uid == keepUid) continue;
             string tLow = TagStr(entry.ItemData.TypeTag).ToLowerInvariant();
             if (tLow.StartsWith("sw.item.currency.") || tLow.Contains("cosmetic") || tLow.Contains("skin")) continue;
-            if (inv.IsItemFavourited(entry.ItemData.SessionUID)) inv.FavouriteItem(entry.ItemData.SessionUID, false);
             inv.SetItemStackCount(entry.ItemData.SessionUID, 0);
             removedCount++;
         }
@@ -485,7 +485,9 @@ public class RiftArmory : UObject
         RiftBaseline start;
         if (inv == null || actor == null || !ModSave.Load("RiftBaseline046", out start)) return false;
 
-        // Step 1: Unequip any Rift-owned items, unfavourite if needed, and UNCONDITIONALLY delete all RiftOwnedUids FIRST!
+        // Step 1: Unequip any Rift-owned items and UNCONDITIONALLY delete every LIVE RiftOwnedUid FIRST!
+        // IMPORTANT: ONLY pass live FSWSessionUID entries returned by GetAllItems() — NEVER call native
+        // UInventoryManagerComponent methods on stale or already-deleted UIDs (causes 0x0 null-entry AV in 1.2.2.0!).
         for (int i = 0; i < AllSlots.Length; i++) inv.UnequipItemFromSlot(GameUI.Tag(AllSlots[i]));
         var liveItems = inv.GetAllItems();
         if (liveItems != null)
@@ -493,25 +495,20 @@ public class RiftArmory : UObject
             for (int i = 0; i < liveItems.Count; i++)
             {
                 ulong uid = liveItems[i].ItemData.SessionUID.UID;
-                if (RiftOwnedUids.Contains(uid))
-                {
-                    if (inv.IsItemFavourited(liveItems[i].ItemData.SessionUID)) inv.FavouriteItem(liveItems[i].ItemData.SessionUID, false);
+                if (uid != 0 && RiftOwnedUids.Contains(uid))
                     inv.SetItemStackCount(liveItems[i].ItemData.SessionUID, 0);
-                }
             }
         }
-        // Second sweep directly by saved RiftOwnedUids in case GetAllItems missed an entry
-        for (int i = 0; i < RiftOwnedUids.Count; i++)
-            if (RiftOwnedUids[i] != 0)
-            {
-                var sid = new FSWSessionUID { UID = RiftOwnedUids[i] };
-                if (inv.IsItemFavourited(sid)) inv.FavouriteItem(sid, false);
-                inv.SetItemStackCount(sid, 0);
-            }
 
-        // Step 2: Re-equip original Overworld slots
+        // Step 2: Re-equip original Overworld slots (ONLY if the baseline UID is still present in live inventory!)
+        var remainItems = inv.GetAllItems();
+        var liveUidSet = new List<ulong>();
+        if (remainItems != null)
+            for (int i = 0; i < remainItems.Count; i++)
+                if (remainItems[i].ItemData.SessionUID.UID != 0) liveUidSet.Add(remainItems[i].ItemData.SessionUID.UID);
         for (int i = 0; i < AllSlots.Length && start.Slots != null && i < start.Slots.Count; i++)
-            if (start.Slots[i] != 0) inv.EquipItem(GameUI.Tag(AllSlots[i]), new FSWSessionUID { UID = start.Slots[i] });
+            if (start.Slots[i] != 0 && liveUidSet.Contains(start.Slots[i]))
+                inv.EquipItem(GameUI.Tag(AllSlots[i]), new FSWSessionUID { UID = start.Slots[i] });
 
         // Step 3: Restore Emeralds, clamp XP, and restore combat multipliers
         float bal = ReadEmeralds(hero);

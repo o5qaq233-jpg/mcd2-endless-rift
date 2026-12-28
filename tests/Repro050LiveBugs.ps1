@@ -79,6 +79,14 @@ if ($modActor -notmatch 'returnSafetyPad') {
     $failures.Add("BUG5_RED: TryReturn lacks temporary Overworld streaming safety pad to prevent fall-back-to-Rift during World Partition wake")
 }
 
+# --- Check 5b: 0.5.0 Crash Regression Guards (no IsItemFavourited on stale UIDs, no FKeyEvent passed to helper BP fn) ---
+if ($armory -match 'IsItemFavourited\s*\(' -or $armory -match 'FavouriteItem\s*\(') {
+    $failures.Add("CRASH_GUARD_RED: RiftArmory calls native IsItemFavourited/FavouriteItem (null FInventoryEntry* AV 0x0 on stale UIDs)")
+}
+if ($menus -match 'HandleMenuKey\s*\(\s*FKeyEvent') {
+    $failures.Add("CRASH_GUARD_RED: RiftMenus passes opaque FKeyEvent across Blueprint helper function")
+}
+
 # --- Check 6: Code size reduction check (target <= 5400 lines vs 0.4.9's 10,577 lines) ---
 $totalLines = (Get-ChildItem $dir -Filter '*.cs' | ForEach-Object { (Get-Content $_.FullName).Count } | Measure-Object -Sum).Sum
 Write-Host "TOTAL_CS_LINES ($ProbeDir): $totalLines"

@@ -365,28 +365,21 @@ public abstract class RiftMenuBase : USpicewoodActivatableWidget
         var pc = World.PlayerController(this);
         var nav = ActiveNav();
         if (nav != null && pc != null && UKismetSystemLibrary.IsValid(pc))
-        {
             nav.EnsureFocus(pc, nav.FocusedKey, RememberTopRow());
-            var btn = nav.GetButton(nav.FocusedKey);
-            UWidget target = btn != null ? (UWidget)btn : this;
-            UWidgetBlueprintLibrary.SetInputMode_GameAndUIEx(pc, target, EMouseLockMode.DoNotLock, false, false);
-        }
-        RequestRefreshFocus();
     }
 
-    FEventReply HandleMenuKey(FKeyEvent ev)
+    // Never pass opaque FKeyEvent/FEventReply across Blueprint helper calls: extract plain (FName, bool) in event directly!
+    bool HandleMenuKeyName(FName key, bool isRep)
     {
-        var key = UKismetInputLibrary.GetKey(ev).KeyName;
-        bool isRep = UKismetInputLibrary.InputEvent_IsRepeat(UWidgetBlueprintLibrary.GetInputEventFromKeyEvent(ev));
         if (key == "Escape" || key == "Gamepad_FaceButton_Right")
         {
-            if (isRep) return UWidgetBlueprintLibrary.Handled();
+            if (isRep) return true;
             OnBackAction();
             padKeyHandledCount++;
-            return UWidgetBlueprintLibrary.Handled();
+            return true;
         }
         var nav = ActiveNav();
-        if (nav == null) return UWidgetBlueprintLibrary.Unhandled();
+        if (nav == null) return false;
 
         int dRow = 0, dCol = 0;
         if (key == "Gamepad_DPad_Left" || key == "Gamepad_LeftStick_Left" || key == "Left") dCol = -1;
@@ -395,24 +388,35 @@ public abstract class RiftMenuBase : USpicewoodActivatableWidget
         else if (key == "Gamepad_DPad_Down" || key == "Gamepad_LeftStick_Down" || key == "Down") dRow = 1;
         else if (key == "Gamepad_FaceButton_Bottom" || key == "Enter" || key == "SpaceBar")
         {
-            if (isRep) return UWidgetBlueprintLibrary.Handled();
+            if (isRep) return true;
             string fk = nav.FocusedKey;
             if (!string.IsNullOrEmpty(fk)) { Sounds.Click(this); TriggerFocusedKey(fk); padKeyHandledCount++; }
-            return UWidgetBlueprintLibrary.Handled();
+            return true;
         }
-        else return UWidgetBlueprintLibrary.Unhandled();
+        else return false;
 
         double now = World.RealTime(this);
-        if (isRep && lastNavMoveAt > 0.0 && now > lastNavMoveAt && (now - lastNavMoveAt) < 0.14) return UWidgetBlueprintLibrary.Handled();
+        if (isRep && lastNavMoveAt > 0.0 && now > lastNavMoveAt && (now - lastNavMoveAt) < 0.14) return true;
         lastNavMoveAt = now;
         nav.Move(dRow, dCol, World.PlayerController(this), RememberTopRow());
         Sounds.Hover(this);
         padKeyHandledCount++;
-        return UWidgetBlueprintLibrary.Handled();
+        return true;
     }
 
-    public override FEventReply OnPreviewKeyDown(FGeometry g, FKeyEvent e) { return HandleMenuKey(e); }
-    public override FEventReply OnKeyDown(FGeometry g, FKeyEvent e) { return HandleMenuKey(e); }
+    public override FEventReply OnPreviewKeyDown(FGeometry g, FKeyEvent e)
+    {
+        var key = UKismetInputLibrary.GetKey(e).KeyName;
+        bool isRep = UKismetInputLibrary.InputEvent_IsRepeat(UWidgetBlueprintLibrary.GetInputEventFromKeyEvent(e));
+        return HandleMenuKeyName(key, isRep) ? UWidgetBlueprintLibrary.Handled() : UWidgetBlueprintLibrary.Unhandled();
+    }
+
+    public override FEventReply OnKeyDown(FGeometry g, FKeyEvent e)
+    {
+        var key = UKismetInputLibrary.GetKey(e).KeyName;
+        bool isRep = UKismetInputLibrary.InputEvent_IsRepeat(UWidgetBlueprintLibrary.GetInputEventFromKeyEvent(e));
+        return HandleMenuKeyName(key, isRep) ? UWidgetBlueprintLibrary.Handled() : UWidgetBlueprintLibrary.Unhandled();
+    }
 
     protected ModActor FindMod()
     {
@@ -508,8 +512,7 @@ public class RiftLoadoutMenu : RiftMenuBase
         if (inner == null) return null;
         float w = 236f;
         AddV(inner, WrapText(tree, role, 15, acc, w, ETextJustify.Center), 6f, EHorizontalAlignment.HAlign_Fill);
-        AddV(inner, WrapText(tree, title, 25, Ui.Color(1f, 0.96f, 0.88f, 1f), w, ETextJustify.Center), 10f, EHorizontalAlignment.HAlign_Fill);
-        AddV(inner, Ui.Panel(tree, null, acc, 2f), 10f, EHorizontalAlignment.HAlign_Fill);
+        AddV(inner, WrapText(tree, title, 25, Ui.Color(1f, 0.96f, 0.88f, 1f), w, ETextJustify.Center), 16f, EHorizontalAlignment.HAlign_Fill);
         AddV(inner, WrapBox(tree, WrapText(tree, gear + "\n" + tip, 16, Ui.Color(0.92f, 0.96f, 1f, 1f), w, ETextJustify.Center), w, 175f), 10f, EHorizontalAlignment.HAlign_Center);
         var btn = WithSounds(Ui.Button(tree, btnTxt, 19));
         if (btn != null) { btn.SetBackgroundColor(btnCol); outBtn = btn; AddV(inner, btn, 0f, EHorizontalAlignment.HAlign_Fill); }
@@ -664,8 +667,7 @@ public class RiftRewardMenu : RiftMenuBase
         float w = 318f;
         AddV(inner, WrapText(tree, idx, 17, acc, w, ETextJustify.Center), 8f, EHorizontalAlignment.HAlign_Fill);
         outT = WrapText(tree, cn, 28, Ui.Color(1f, 0.96f, 0.86f, 1f), w, ETextJustify.Center);
-        AddV(inner, outT, 12f, EHorizontalAlignment.HAlign_Fill);
-        AddV(inner, Ui.Panel(tree, null, acc, 2f), 14f, EHorizontalAlignment.HAlign_Fill);
+        AddV(inner, outT, 18f, EHorizontalAlignment.HAlign_Fill);
         outB = WrapText(tree, cb, 20, Ui.Color(0.92f, 0.95f, 1f, 1f), w, ETextJustify.Center);
         AddV(inner, WrapBox(tree, outB, w, 165f), 12f, EHorizontalAlignment.HAlign_Center);
         var btn = WithSounds(Ui.Button(tree, idx + " · 选择此卡", 21));

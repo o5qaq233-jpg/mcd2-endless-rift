@@ -2,8 +2,16 @@
 
 - 版本：`RiftBossProbe-0.5.0`
 - 日期：2026-12-27
-- 源码目录：`probes/RiftBossProbe-0.5.0/`（14 个 `.cs` 文件，共 **4,978 行**；相对 `0.4.9` 基线 **10,577 行**缩减 **-52.9% / -5,599 行**）
-- 打包产物：`release/RiftBossProbe-0.5.0/`（`RiftBossProbe_P.pak` 72,791 B / `.ucas` 1,102,415 B / `.utoc` 3,417 B；`.ucas` 体积较 `0.4.11` 的 1,343,764 B 缩小 18.0%）
+- 源码目录：`probes/RiftBossProbe-0.5.0/`（14 个 `.cs` 文件，共 **4,977 行**；相对 `0.4.9` 基线 **10,577 行**缩减 **-52.9% / -5,600 行**）
+- 打包产物：`release/RiftBossProbe-0.5.0/`（`RiftBossProbe_P.pak` 72,791 B / `.ucas` 1,101,308 B / `.utoc` 3,417 B；`.ucas` 体积较 `0.4.11` 的 1,343,764 B 缩小 18.0%）
+
+## 2026-12-28 实机选职业后闪退（`0x0000000000000000` AV）根因与热修
+
+- **根因定位（已由 `RGDIFF046_s63966_reload_92.png` 时间戳 `19:49:40.003` 与崩溃时间 `19:49:40.337` 及 4 层蓝图调用栈证实）**：并非 50% 精简破坏逻辑，而是 `0.5.0` 在 `RiftArmory.EndSession()` 中新增了未实测的原生接口 `inv.IsItemFavourited(sid)` + 二次按旧 `RiftOwnedUids` 扫尾循环；当玩家带旧版残留恢复锁选完职业进入首次 `TickDetecting → RecoverIfNeeded → EndSession()` 时，把已删除/过期 UID 传入 `IsItemFavourited(sid)` 触发游戏 C++ 原生 `FInventoryEntry*` 空指针解引用（`0x0000000000000000`）。
+- **修复与次级加固**：
+  1. `RiftArmory.cs`：彻底移除 `IsItemFavourited` / `FavouriteItem` 与二次死 UID 循环；`EndSession()` 与 `ResetTestCharacterToPlainSword()` 仅对实时 `inv.GetAllItems()` 中存在的活 UID 调用 `SetItemStackCount(0)` 和 `EquipItem`。
+  2. `RiftMenus.cs`：`OnPreviewKeyDown / OnKeyDown` 原地解出 `(FName, bool)` 传给 `HandleMenuKeyName`（杜绝跨蓝图函数传不透明 C++ 结构体 `FKeyEvent` / `FEventReply`）；`BP_OnActivated` 移除递归 `RequestRefreshFocus()`；移除空子控件 `Ui.Panel(tree, null, ...)`。
+  3. 回归锁定：`Auto050Suite.ps1` 增加严格死 UID 空指针陷阱（`MCD2_NATIVE_CRASH_0x0`）与过期恢复锁回放用例（先红后绿，57/57 通过）；`Repro050LiveBugs.ps1` 增加静态红线检查。
 
 ## 修复与离线验证对照
 
